@@ -4,7 +4,7 @@
 
 ## Harmonogram projektu:
 
-I. Etap 1 (do 30 marca):
+1. Etap 1 (do 30 marca):
     - Schemat ideowy PCB.
     - Schemat płytki PCB.
     - Konfiguracja STM32F411
@@ -13,14 +13,14 @@ I. Etap 1 (do 30 marca):
     - implementacja algorytmu fuzji pomiarów z sensorów oraz algorytmów filtrujących.
     - zamówienie komponentów i płytki pcb.
 
-II. Etap 2 (do 30 kwietnia):
+2. Etap 2 (do 30 kwietnia):
     - symulacja pilota RF przez program na komputerze interfejsem UART.
     - Testy komunikacji z sensorami.
     - Testy GPS.
     - Testy z jednym silnikiem na hamowni.
     - złożenie płytki pcb.
 
-III. Etap 3 (do 30 maja):
+3. Etap 3 (do 30 maja):
     - złożenie finalnej wersji drona.
     - implementacja rzeczywistej kontroli pilotem.
     - implementacja procedur awaryjnych (awaryjne lądowanie, awaryjne przejęcie kontroli).
