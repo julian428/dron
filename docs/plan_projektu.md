@@ -4,29 +4,29 @@
 
 ## Harmonogram projektu:
 
-    1. Etap 1 (do 30 marca):
-        - Schemat ideowy PCB.
-        - Schemat płytki PCB.
-        - Konfiguracja STM32F411
-        - Początkowa implementacja sterowników do sensorów i silników.
-        - zaprojektowanie i wydruk obudowy drona.
-        - implementacja algorytmu fuzji pomiarów z sensorów oraz algorytmów filtrujących.
-        - zamówienie komponentów i płytki pcb.
+1. Etap 1 (do 30 marca):
+    - Schemat ideowy PCB.
+    - Schemat płytki PCB.
+    - Konfiguracja STM32F411
+    - Początkowa implementacja sterowników do sensorów i silników.
+    - zaprojektowanie i wydruk obudowy drona.
+    - implementacja algorytmu fuzji pomiarów z sensorów oraz algorytmów filtrujących.
+    - zamówienie komponentów i płytki pcb.
 
-    2. Etap 2 (do 30 kwietnia):
-        - symulacja pilota RF przez program na komputerze interfejsem UART.
-        - Testy komunikacji z sensorami.
-        - Testy GPS.
-        - Testy z jednym silnikiem na hamowni.
-        - złożenie płytki pcb.
+2. Etap 2 (do 30 kwietnia):
+    - symulacja pilota RF przez program na komputerze interfejsem UART.
+    - Testy komunikacji z sensorami.
+    - Testy GPS.
+    - Testy z jednym silnikiem na hamowni.
+    - złożenie płytki pcb.
 
-    3. Etap 3 (do 30 maja): Montaż końcowy drona i testy lotne w trybie autonomicznym.
-        - złożenie finalnej wersji drona.
-        - implementacja rzeczywistej kontroli pilotem.
-        - implementacja procedur awaryjnych (awaryjne lądowanie, awaryjne przejęcie kontroli).
-        - kalibracja algorytmu PID w 3 osiach (Roll, Pitch i Yaw).
-        - implementacja samodzielnego utrzymywania wysokości przez drona.
-        - implementacja trybu autonomicznego omijania przeszkód w drodze do celu.
+3. Etap 3 (do 30 maja):
+    - złożenie finalnej wersji drona.
+    - implementacja rzeczywistej kontroli pilotem.
+    - implementacja procedur awaryjnych (awaryjne lądowanie, awaryjne przejęcie kontroli).
+    - kalibracja algorytmu PID w 3 osiach (Roll, Pitch i Yaw).
+    - implementacja samodzielnego utrzymywania wysokości przez drona.
+    - implementacja trybu autonomicznego omijania przeszkód w drodze do celu.
 
 ### Specyfikacja sprzętowa:
 
@@ -50,5 +50,5 @@
 
     System omijania przeszkód: Logika analizująca 64 punkty pomiarowe z sensora VL53L5x i korygująca tor lotu.
 
-![Schemat blokowy komponentów drona]("schemat blokowy komponentów drona.svg")
-
+![Schemat blokowy komponentów drona](schemat_blokowy_komponentow_drona.svg)
+^Schemat blokowy komponentów drona
