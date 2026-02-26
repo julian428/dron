@@ -1,0 +1,18 @@
+# build
+Debug/
+Release/
+bin/
+obj/
+*.elf
+*.bin
+*.hex
+*.map
+*.list
+
+# IDE files
+.settings/
+.metadata/
+*.launch
+
+# Backup files
+*.bak
