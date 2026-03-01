@@ -67,12 +67,6 @@ void Error_Handler(void);
 #define STAT_LED_GPIO_Port GPIOC
 #define IMU_CS_Pin GPIO_PIN_4
 #define IMU_CS_GPIO_Port GPIOA
-#define IMU_SCK_Pin GPIO_PIN_5
-#define IMU_SCK_GPIO_Port GPIOA
-#define IMU_MISO_Pin GPIO_PIN_6
-#define IMU_MISO_GPIO_Port GPIOA
-#define IMU_MOSI_Pin GPIO_PIN_7
-#define IMU_MOSI_GPIO_Port GPIOA
 #define VBAT_SENSE_Pin GPIO_PIN_0
 #define VBAT_SENSE_GPIO_Port GPIOB
 #define ESC_SENSE_Pin GPIO_PIN_1

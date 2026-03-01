@@ -22,7 +22,12 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include "ssd1306.h"
+#include "ssd1306_fonts.h"
+#include "mpu6050.h"
+#include "bmp280.h"
+#include <stdio.h>
+#include <math.h>
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -45,7 +50,6 @@ ADC_HandleTypeDef hadc1;
 
 I2C_HandleTypeDef hi2c1;
 
-SPI_HandleTypeDef hspi1;
 SPI_HandleTypeDef hspi2;
 DMA_HandleTypeDef hdma_spi2_rx;
 DMA_HandleTypeDef hdma_spi2_tx;
@@ -57,7 +61,8 @@ UART_HandleTypeDef huart1;
 UART_HandleTypeDef huart6;
 
 /* USER CODE BEGIN PV */
-
+char display_buf[32]; // Bufor tekstowy dla ekranu
+uint8_t bmp_ok = 0, tof_ok = 0;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -67,7 +72,6 @@ static void MX_DMA_Init(void);
 static void MX_TIM2_Init(void);
 static void MX_ADC1_Init(void);
 static void MX_I2C1_Init(void);
-static void MX_SPI1_Init(void);
 static void MX_SPI2_Init(void);
 static void MX_USART1_UART_Init(void);
 static void MX_USART6_UART_Init(void);
@@ -113,19 +117,92 @@ int main(void)
   MX_TIM2_Init();
   MX_ADC1_Init();
   MX_I2C1_Init();
-  MX_SPI1_Init();
   MX_SPI2_Init();
   MX_USART1_UART_Init();
   MX_USART6_UART_Init();
   MX_FATFS_Init();
   /* USER CODE BEGIN 2 */
+	ssd1306_Init();
+	ssd1306_Fill(Black);
+	ssd1306_UpdateScreen();
 
-  /* USER CODE END 2 */
+	// Sprawdzenie obecności urządzeń I2C
+	if (HAL_I2C_IsDeviceReady(&hi2c1, (0x76 << 1), 3, 10) == HAL_OK) bmp_ok = 1; // BMP280 
+	if (HAL_I2C_IsDeviceReady(&hi2c1, (0x29 << 1), 3, 10) == HAL_OK) tof_ok = 1; // TOF050C
+	
+	// 1. Wybudzenie MPU-6050 (Rejestr 0x6B ustawiamy na 0)
+	(void)MPU6050_Init(&hi2c1);
+	MPU6050_t mpu = {0};
+	mpu.last_tick = HAL_GetTick();
+	(void)MPU6050_Calibrate(&hi2c1, &mpu, 1000);
+
+	// 2. Prosta inicjalizacja BMP280 (Tryb Normal, Standard Resolution)
+	BMP280_t bmp = {0};
+	(void)BMP280_Init(&hi2c1, &bmp);
+	(void)BMP280_SetBaseline(&hi2c1, &bmp, 1000);
+  
+	/* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
+		// --- ODCZYT MPU-6050 (Akcelerometr) ---
+		(void)MPU6050_Update(&hi2c1, &mpu);
+		
+		static float filtered_ax = 0, filtered_ay = 0, filtered_az = 0;
+		float alpha = 0.5f; // Współczynnik wygładzania (0.0 - 1.0)
+		filtered_ax = (alpha * mpu.ax) + ((1.0f - alpha) * filtered_ax);
+		filtered_ay = (alpha * mpu.ay) + ((1.0f - alpha) * filtered_ay);
+		filtered_az = (alpha * mpu.az) + ((1.0f - alpha) * filtered_az);
+
+		// Obliczanie kąta z akcelerometru (prosta trygonometria)
+		float pitch_acc = atan2f(filtered_ay, filtered_az) * 180 / M_PI;
+		float roll_acc = atan2f(-filtered_ax, sqrtf(filtered_ay*filtered_ay + filtered_az*filtered_az)) * 180 / M_PI;
+
+		// FILTR KOMPLEMENTARNY
+		double dt = (double)(HAL_GetTick() - mpu.last_tick)/1000;
+		mpu.last_tick = HAL_GetTick();
+		mpu.pitch = 0.98 * (mpu.pitch + mpu.gx * dt) + 0.02 * pitch_acc;
+		mpu.roll = 0.98 * (mpu.roll + mpu.gy * dt) + 0.02 * roll_acc;
+
+		// --- ODCZYT BMP280 ---
+		static float filtered_alt = 0.0f;
+		float beta = 0.05f; // Bardzo silne wygładzanie dla barometru
+		
+		(void)BMP280_Read(&hi2c1, &bmp);
+		
+		// Filtr EMA
+		filtered_alt = (beta * bmp.alt) + ((1.0f - beta) * filtered_alt);
+
+    // --- WYŚWIETLANIE NA OLED ---
+    ssd1306_Fill(Black);
+    
+    // Akcelerometr (do stabilizacji Roll/Pitch) [cite: 25]
+    ssd1306_SetCursor(2, 0);
+    sprintf(display_buf, "pitch: %d", (int)mpu.pitch);
+    ssd1306_WriteString(display_buf, Font_7x10, White);
+    
+    ssd1306_SetCursor(2, 12);
+    sprintf(display_buf, "roll: %d", (int)mpu.roll);
+    ssd1306_WriteString(display_buf, Font_7x10, White);
+
+    ssd1306_SetCursor(2, 24);
+    sprintf(display_buf, "AZ: %d", (int)(filtered_az*1000));
+    ssd1306_WriteString(display_buf, Font_7x10, White);
+
+    // Status BMP280
+		sprintf(display_buf, "Alt: %d.%02d m", (int)filtered_alt, (int)(fabsf(filtered_alt)*100)%100);
+		//sprintf(display_buf, "Alt: %d [m]", (int)bmp.alt);
+    ssd1306_SetCursor(2, 36);
+		ssd1306_WriteString(display_buf, Font_7x10, White);
+
+		sprintf(display_buf, "Temp: %d [C]", (int)bmp.temp);
+    ssd1306_SetCursor(2, 48);
+		ssd1306_WriteString(display_buf, Font_7x10, White);
+
+    ssd1306_UpdateScreen();
+    HAL_Delay(100);
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
@@ -261,44 +338,6 @@ static void MX_I2C1_Init(void)
   /* USER CODE BEGIN I2C1_Init 2 */
 
   /* USER CODE END I2C1_Init 2 */
-
-}
-
-/**
-  * @brief SPI1 Initialization Function
-  * @param None
-  * @retval None
-  */
-static void MX_SPI1_Init(void)
-{
-
-  /* USER CODE BEGIN SPI1_Init 0 */
-
-  /* USER CODE END SPI1_Init 0 */
-
-  /* USER CODE BEGIN SPI1_Init 1 */
-
-  /* USER CODE END SPI1_Init 1 */
-  /* SPI1 parameter configuration*/
-  hspi1.Instance = SPI1;
-  hspi1.Init.Mode = SPI_MODE_MASTER;
-  hspi1.Init.Direction = SPI_DIRECTION_2LINES;
-  hspi1.Init.DataSize = SPI_DATASIZE_8BIT;
-  hspi1.Init.CLKPolarity = SPI_POLARITY_LOW;
-  hspi1.Init.CLKPhase = SPI_PHASE_1EDGE;
-  hspi1.Init.NSS = SPI_NSS_SOFT;
-  hspi1.Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_8;
-  hspi1.Init.FirstBit = SPI_FIRSTBIT_MSB;
-  hspi1.Init.TIMode = SPI_TIMODE_DISABLE;
-  hspi1.Init.CRCCalculation = SPI_CRCCALCULATION_DISABLE;
-  hspi1.Init.CRCPolynomial = 10;
-  if (HAL_SPI_Init(&hspi1) != HAL_OK)
-  {
-    Error_Handler();
-  }
-  /* USER CODE BEGIN SPI1_Init 2 */
-
-  /* USER CODE END SPI1_Init 2 */
 
 }
 

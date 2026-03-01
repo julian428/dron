@@ -1,0 +1,4080 @@
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"ssd1306.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.file 1 "Core/Src/ssd1306.c"
+  20              		.section	.text.ssd1306_DegToRad,"ax",%progbits
+  21              		.align	1
+  22              		.syntax unified
+  23              		.thumb
+  24              		.thumb_func
+  26              	ssd1306_DegToRad:
+  27              	.LVL0:
+  28              	.LFB233:
+   1:Core/Src/ssd1306.c **** #include "ssd1306.h"
+   2:Core/Src/ssd1306.c **** #include <math.h>
+   3:Core/Src/ssd1306.c **** #include <stdlib.h>
+   4:Core/Src/ssd1306.c **** #include <string.h>  // For memcpy
+   5:Core/Src/ssd1306.c **** 
+   6:Core/Src/ssd1306.c **** #if defined(SSD1306_USE_I2C)
+   7:Core/Src/ssd1306.c **** 
+   8:Core/Src/ssd1306.c **** void ssd1306_Reset(void) {
+   9:Core/Src/ssd1306.c ****     /* for I2C - do nothing */
+  10:Core/Src/ssd1306.c **** }
+  11:Core/Src/ssd1306.c **** 
+  12:Core/Src/ssd1306.c **** // Send a byte to the command register
+  13:Core/Src/ssd1306.c **** void ssd1306_WriteCommand(uint8_t byte) {
+  14:Core/Src/ssd1306.c ****     HAL_I2C_Mem_Write(&SSD1306_I2C_PORT, SSD1306_I2C_ADDR, 0x00, 1, &byte, 1, HAL_MAX_DELAY);
+  15:Core/Src/ssd1306.c **** }
+  16:Core/Src/ssd1306.c **** 
+  17:Core/Src/ssd1306.c **** // Send data
+  18:Core/Src/ssd1306.c **** void ssd1306_WriteData(uint8_t* buffer, size_t buff_size) {
+  19:Core/Src/ssd1306.c ****     HAL_I2C_Mem_Write(&SSD1306_I2C_PORT, SSD1306_I2C_ADDR, 0x40, 1, buffer, buff_size, HAL_MAX_DELA
+  20:Core/Src/ssd1306.c **** }
+  21:Core/Src/ssd1306.c **** 
+  22:Core/Src/ssd1306.c **** #elif defined(SSD1306_USE_SPI)
+  23:Core/Src/ssd1306.c **** 
+  24:Core/Src/ssd1306.c **** void ssd1306_Reset(void) {
+  25:Core/Src/ssd1306.c ****     // CS = High (not selected)
+  26:Core/Src/ssd1306.c ****     HAL_GPIO_WritePin(SSD1306_CS_Port, SSD1306_CS_Pin, GPIO_PIN_SET);
+  27:Core/Src/ssd1306.c **** 
+  28:Core/Src/ssd1306.c ****     // Reset the OLED
+  29:Core/Src/ssd1306.c ****     HAL_GPIO_WritePin(SSD1306_Reset_Port, SSD1306_Reset_Pin, GPIO_PIN_RESET);
+  30:Core/Src/ssd1306.c ****     HAL_Delay(10);
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 2
+
+
+  31:Core/Src/ssd1306.c ****     HAL_GPIO_WritePin(SSD1306_Reset_Port, SSD1306_Reset_Pin, GPIO_PIN_SET);
+  32:Core/Src/ssd1306.c ****     HAL_Delay(10);
+  33:Core/Src/ssd1306.c **** }
+  34:Core/Src/ssd1306.c **** 
+  35:Core/Src/ssd1306.c **** // Send a byte to the command register
+  36:Core/Src/ssd1306.c **** void ssd1306_WriteCommand(uint8_t byte) {
+  37:Core/Src/ssd1306.c ****     HAL_GPIO_WritePin(SSD1306_CS_Port, SSD1306_CS_Pin, GPIO_PIN_RESET); // select OLED
+  38:Core/Src/ssd1306.c ****     HAL_GPIO_WritePin(SSD1306_DC_Port, SSD1306_DC_Pin, GPIO_PIN_RESET); // command
+  39:Core/Src/ssd1306.c ****     HAL_SPI_Transmit(&SSD1306_SPI_PORT, (uint8_t *) &byte, 1, HAL_MAX_DELAY);
+  40:Core/Src/ssd1306.c ****     HAL_GPIO_WritePin(SSD1306_CS_Port, SSD1306_CS_Pin, GPIO_PIN_SET); // un-select OLED
+  41:Core/Src/ssd1306.c **** }
+  42:Core/Src/ssd1306.c **** 
+  43:Core/Src/ssd1306.c **** // Send data
+  44:Core/Src/ssd1306.c **** void ssd1306_WriteData(uint8_t* buffer, size_t buff_size) {
+  45:Core/Src/ssd1306.c ****     HAL_GPIO_WritePin(SSD1306_CS_Port, SSD1306_CS_Pin, GPIO_PIN_RESET); // select OLED
+  46:Core/Src/ssd1306.c ****     HAL_GPIO_WritePin(SSD1306_DC_Port, SSD1306_DC_Pin, GPIO_PIN_SET); // data
+  47:Core/Src/ssd1306.c ****     HAL_SPI_Transmit(&SSD1306_SPI_PORT, buffer, buff_size, HAL_MAX_DELAY);
+  48:Core/Src/ssd1306.c ****     HAL_GPIO_WritePin(SSD1306_CS_Port, SSD1306_CS_Pin, GPIO_PIN_SET); // un-select OLED
+  49:Core/Src/ssd1306.c **** }
+  50:Core/Src/ssd1306.c **** 
+  51:Core/Src/ssd1306.c **** #else
+  52:Core/Src/ssd1306.c **** #error "You should define SSD1306_USE_SPI or SSD1306_USE_I2C macro"
+  53:Core/Src/ssd1306.c **** #endif
+  54:Core/Src/ssd1306.c **** 
+  55:Core/Src/ssd1306.c **** 
+  56:Core/Src/ssd1306.c **** // Screenbuffer
+  57:Core/Src/ssd1306.c **** static uint8_t SSD1306_Buffer[SSD1306_BUFFER_SIZE];
+  58:Core/Src/ssd1306.c **** 
+  59:Core/Src/ssd1306.c **** // Screen object
+  60:Core/Src/ssd1306.c **** static SSD1306_t SSD1306;
+  61:Core/Src/ssd1306.c **** 
+  62:Core/Src/ssd1306.c **** /* Fills the Screenbuffer with values from a given buffer of a fixed length */
+  63:Core/Src/ssd1306.c **** SSD1306_Error_t ssd1306_FillBuffer(uint8_t* buf, uint32_t len) {
+  64:Core/Src/ssd1306.c ****     SSD1306_Error_t ret = SSD1306_ERR;
+  65:Core/Src/ssd1306.c ****     if (len <= SSD1306_BUFFER_SIZE) {
+  66:Core/Src/ssd1306.c ****         memcpy(SSD1306_Buffer,buf,len);
+  67:Core/Src/ssd1306.c ****         ret = SSD1306_OK;
+  68:Core/Src/ssd1306.c ****     }
+  69:Core/Src/ssd1306.c ****     return ret;
+  70:Core/Src/ssd1306.c **** }
+  71:Core/Src/ssd1306.c **** 
+  72:Core/Src/ssd1306.c **** /* Initialize the oled screen */
+  73:Core/Src/ssd1306.c **** void ssd1306_Init(void) {
+  74:Core/Src/ssd1306.c ****     // Reset OLED
+  75:Core/Src/ssd1306.c ****     ssd1306_Reset();
+  76:Core/Src/ssd1306.c **** 
+  77:Core/Src/ssd1306.c ****     // Wait for the screen to boot
+  78:Core/Src/ssd1306.c ****     HAL_Delay(100);
+  79:Core/Src/ssd1306.c **** 
+  80:Core/Src/ssd1306.c ****     // Init OLED
+  81:Core/Src/ssd1306.c ****     ssd1306_SetDisplayOn(0); //display off
+  82:Core/Src/ssd1306.c **** 
+  83:Core/Src/ssd1306.c ****     ssd1306_WriteCommand(0x20); //Set Memory Addressing Mode
+  84:Core/Src/ssd1306.c ****     ssd1306_WriteCommand(0x00); // 00b,Horizontal Addressing Mode; 01b,Vertical Addressing Mode;
+  85:Core/Src/ssd1306.c ****                                 // 10b,Page Addressing Mode (RESET); 11b,Invalid
+  86:Core/Src/ssd1306.c **** 
+  87:Core/Src/ssd1306.c ****     ssd1306_WriteCommand(0xB0); //Set Page Start Address for Page Addressing Mode,0-7
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 3
+
+
+  88:Core/Src/ssd1306.c **** 
+  89:Core/Src/ssd1306.c **** #ifdef SSD1306_MIRROR_VERT
+  90:Core/Src/ssd1306.c ****     ssd1306_WriteCommand(0xC0); // Mirror vertically
+  91:Core/Src/ssd1306.c **** #else
+  92:Core/Src/ssd1306.c ****     ssd1306_WriteCommand(0xC8); //Set COM Output Scan Direction
+  93:Core/Src/ssd1306.c **** #endif
+  94:Core/Src/ssd1306.c **** 
+  95:Core/Src/ssd1306.c ****     ssd1306_WriteCommand(0x00); //---set low column address
+  96:Core/Src/ssd1306.c ****     ssd1306_WriteCommand(0x10); //---set high column address
+  97:Core/Src/ssd1306.c **** 
+  98:Core/Src/ssd1306.c ****     ssd1306_WriteCommand(0x40); //--set start line address - CHECK
+  99:Core/Src/ssd1306.c **** 
+ 100:Core/Src/ssd1306.c ****     ssd1306_SetContrast(0xFF);
+ 101:Core/Src/ssd1306.c **** 
+ 102:Core/Src/ssd1306.c **** #ifdef SSD1306_MIRROR_HORIZ
+ 103:Core/Src/ssd1306.c ****     ssd1306_WriteCommand(0xA0); // Mirror horizontally
+ 104:Core/Src/ssd1306.c **** #else
+ 105:Core/Src/ssd1306.c ****     ssd1306_WriteCommand(0xA1); //--set segment re-map 0 to 127 - CHECK
+ 106:Core/Src/ssd1306.c **** #endif
+ 107:Core/Src/ssd1306.c **** 
+ 108:Core/Src/ssd1306.c **** #ifdef SSD1306_INVERSE_COLOR
+ 109:Core/Src/ssd1306.c ****     ssd1306_WriteCommand(0xA7); //--set inverse color
+ 110:Core/Src/ssd1306.c **** #else
+ 111:Core/Src/ssd1306.c ****     ssd1306_WriteCommand(0xA6); //--set normal color
+ 112:Core/Src/ssd1306.c **** #endif
+ 113:Core/Src/ssd1306.c **** 
+ 114:Core/Src/ssd1306.c **** // Set multiplex ratio.
+ 115:Core/Src/ssd1306.c **** #if (SSD1306_HEIGHT == 128)
+ 116:Core/Src/ssd1306.c ****     // Found in the Luma Python lib for SH1106.
+ 117:Core/Src/ssd1306.c ****     ssd1306_WriteCommand(0xFF);
+ 118:Core/Src/ssd1306.c **** #else
+ 119:Core/Src/ssd1306.c ****     ssd1306_WriteCommand(0xA8); //--set multiplex ratio(1 to 64) - CHECK
+ 120:Core/Src/ssd1306.c **** #endif
+ 121:Core/Src/ssd1306.c **** 
+ 122:Core/Src/ssd1306.c **** #if (SSD1306_HEIGHT == 32)
+ 123:Core/Src/ssd1306.c ****     ssd1306_WriteCommand(0x1F); //
+ 124:Core/Src/ssd1306.c **** #elif (SSD1306_HEIGHT == 64)
+ 125:Core/Src/ssd1306.c ****     ssd1306_WriteCommand(0x3F); //
+ 126:Core/Src/ssd1306.c **** #elif (SSD1306_HEIGHT == 128)
+ 127:Core/Src/ssd1306.c ****     ssd1306_WriteCommand(0x3F); // Seems to work for 128px high displays too.
+ 128:Core/Src/ssd1306.c **** #else
+ 129:Core/Src/ssd1306.c **** #error "Only 32, 64, or 128 lines of height are supported!"
+ 130:Core/Src/ssd1306.c **** #endif
+ 131:Core/Src/ssd1306.c **** 
+ 132:Core/Src/ssd1306.c ****     ssd1306_WriteCommand(0xA4); //0xa4,Output follows RAM content;0xa5,Output ignores RAM content
+ 133:Core/Src/ssd1306.c **** 
+ 134:Core/Src/ssd1306.c ****     ssd1306_WriteCommand(0xD3); //-set display offset - CHECK
+ 135:Core/Src/ssd1306.c ****     ssd1306_WriteCommand(0x00); //-not offset
+ 136:Core/Src/ssd1306.c **** 
+ 137:Core/Src/ssd1306.c ****     ssd1306_WriteCommand(0xD5); //--set display clock divide ratio/oscillator frequency
+ 138:Core/Src/ssd1306.c ****     ssd1306_WriteCommand(0xF0); //--set divide ratio
+ 139:Core/Src/ssd1306.c **** 
+ 140:Core/Src/ssd1306.c ****     ssd1306_WriteCommand(0xD9); //--set pre-charge period
+ 141:Core/Src/ssd1306.c ****     ssd1306_WriteCommand(0x22); //
+ 142:Core/Src/ssd1306.c **** 
+ 143:Core/Src/ssd1306.c ****     ssd1306_WriteCommand(0xDA); //--set com pins hardware configuration - CHECK
+ 144:Core/Src/ssd1306.c **** #if (SSD1306_HEIGHT == 32)
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 4
+
+
+ 145:Core/Src/ssd1306.c ****     ssd1306_WriteCommand(0x02);
+ 146:Core/Src/ssd1306.c **** #elif (SSD1306_HEIGHT == 64)
+ 147:Core/Src/ssd1306.c ****     ssd1306_WriteCommand(0x12);
+ 148:Core/Src/ssd1306.c **** #elif (SSD1306_HEIGHT == 128)
+ 149:Core/Src/ssd1306.c ****     ssd1306_WriteCommand(0x12);
+ 150:Core/Src/ssd1306.c **** #else
+ 151:Core/Src/ssd1306.c **** #error "Only 32, 64, or 128 lines of height are supported!"
+ 152:Core/Src/ssd1306.c **** #endif
+ 153:Core/Src/ssd1306.c **** 
+ 154:Core/Src/ssd1306.c ****     ssd1306_WriteCommand(0xDB); //--set vcomh
+ 155:Core/Src/ssd1306.c ****     ssd1306_WriteCommand(0x20); //0x20,0.77xVcc
+ 156:Core/Src/ssd1306.c **** 
+ 157:Core/Src/ssd1306.c ****     ssd1306_WriteCommand(0x8D); //--set DC-DC enable
+ 158:Core/Src/ssd1306.c ****     ssd1306_WriteCommand(0x14); //
+ 159:Core/Src/ssd1306.c ****     ssd1306_SetDisplayOn(1); //--turn on SSD1306 panel
+ 160:Core/Src/ssd1306.c **** 
+ 161:Core/Src/ssd1306.c ****     // Clear screen
+ 162:Core/Src/ssd1306.c ****     ssd1306_Fill(Black);
+ 163:Core/Src/ssd1306.c ****     
+ 164:Core/Src/ssd1306.c ****     // Flush buffer to screen
+ 165:Core/Src/ssd1306.c ****     ssd1306_UpdateScreen();
+ 166:Core/Src/ssd1306.c ****     
+ 167:Core/Src/ssd1306.c ****     // Set default values for screen object
+ 168:Core/Src/ssd1306.c ****     SSD1306.CurrentX = 0;
+ 169:Core/Src/ssd1306.c ****     SSD1306.CurrentY = 0;
+ 170:Core/Src/ssd1306.c ****     
+ 171:Core/Src/ssd1306.c ****     SSD1306.Initialized = 1;
+ 172:Core/Src/ssd1306.c **** }
+ 173:Core/Src/ssd1306.c **** 
+ 174:Core/Src/ssd1306.c **** /* Fill the whole screen with the given color */
+ 175:Core/Src/ssd1306.c **** void ssd1306_Fill(SSD1306_COLOR color) {
+ 176:Core/Src/ssd1306.c ****     memset(SSD1306_Buffer, (color == Black) ? 0x00 : 0xFF, sizeof(SSD1306_Buffer));
+ 177:Core/Src/ssd1306.c **** }
+ 178:Core/Src/ssd1306.c **** 
+ 179:Core/Src/ssd1306.c **** /* Write the screenbuffer with changed to the screen */
+ 180:Core/Src/ssd1306.c **** void ssd1306_UpdateScreen(void) {
+ 181:Core/Src/ssd1306.c ****     // Write data to each page of RAM. Number of pages
+ 182:Core/Src/ssd1306.c ****     // depends on the screen height:
+ 183:Core/Src/ssd1306.c ****     //
+ 184:Core/Src/ssd1306.c ****     //  * 32px   ==  4 pages
+ 185:Core/Src/ssd1306.c ****     //  * 64px   ==  8 pages
+ 186:Core/Src/ssd1306.c ****     //  * 128px  ==  16 pages
+ 187:Core/Src/ssd1306.c ****     for(uint8_t i = 0; i < SSD1306_HEIGHT/8; i++) {
+ 188:Core/Src/ssd1306.c ****         ssd1306_WriteCommand(0xB0 + i); // Set the current RAM page address.
+ 189:Core/Src/ssd1306.c ****         ssd1306_WriteCommand(0x00 + SSD1306_X_OFFSET_LOWER);
+ 190:Core/Src/ssd1306.c ****         ssd1306_WriteCommand(0x10 + SSD1306_X_OFFSET_UPPER);
+ 191:Core/Src/ssd1306.c ****         ssd1306_WriteData(&SSD1306_Buffer[SSD1306_WIDTH*i],SSD1306_WIDTH);
+ 192:Core/Src/ssd1306.c ****     }
+ 193:Core/Src/ssd1306.c **** }
+ 194:Core/Src/ssd1306.c **** 
+ 195:Core/Src/ssd1306.c **** /*
+ 196:Core/Src/ssd1306.c ****  * Draw one pixel in the screenbuffer
+ 197:Core/Src/ssd1306.c ****  * X => X Coordinate
+ 198:Core/Src/ssd1306.c ****  * Y => Y Coordinate
+ 199:Core/Src/ssd1306.c ****  * color => Pixel color
+ 200:Core/Src/ssd1306.c ****  */
+ 201:Core/Src/ssd1306.c **** void ssd1306_DrawPixel(uint8_t x, uint8_t y, SSD1306_COLOR color) {
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 5
+
+
+ 202:Core/Src/ssd1306.c ****     if(x >= SSD1306_WIDTH || y >= SSD1306_HEIGHT) {
+ 203:Core/Src/ssd1306.c ****         // Don't write outside the buffer
+ 204:Core/Src/ssd1306.c ****         return;
+ 205:Core/Src/ssd1306.c ****     }
+ 206:Core/Src/ssd1306.c ****    
+ 207:Core/Src/ssd1306.c ****     // Draw in the right color
+ 208:Core/Src/ssd1306.c ****     if(color == White) {
+ 209:Core/Src/ssd1306.c ****         SSD1306_Buffer[x + (y / 8) * SSD1306_WIDTH] |= 1 << (y % 8);
+ 210:Core/Src/ssd1306.c ****     } else { 
+ 211:Core/Src/ssd1306.c ****         SSD1306_Buffer[x + (y / 8) * SSD1306_WIDTH] &= ~(1 << (y % 8));
+ 212:Core/Src/ssd1306.c ****     }
+ 213:Core/Src/ssd1306.c **** }
+ 214:Core/Src/ssd1306.c **** 
+ 215:Core/Src/ssd1306.c **** /*
+ 216:Core/Src/ssd1306.c ****  * Draw 1 char to the screen buffer
+ 217:Core/Src/ssd1306.c ****  * ch       => char om weg te schrijven
+ 218:Core/Src/ssd1306.c ****  * Font     => Font waarmee we gaan schrijven
+ 219:Core/Src/ssd1306.c ****  * color    => Black or White
+ 220:Core/Src/ssd1306.c ****  */
+ 221:Core/Src/ssd1306.c **** char ssd1306_WriteChar(char ch, SSD1306_Font_t Font, SSD1306_COLOR color) {
+ 222:Core/Src/ssd1306.c ****     uint32_t i, b, j;
+ 223:Core/Src/ssd1306.c ****     
+ 224:Core/Src/ssd1306.c ****     // Check if character is valid
+ 225:Core/Src/ssd1306.c ****     if (ch < 32 || ch > 126)
+ 226:Core/Src/ssd1306.c ****         return 0;
+ 227:Core/Src/ssd1306.c ****     
+ 228:Core/Src/ssd1306.c ****     // Char width is not equal to font width for proportional font
+ 229:Core/Src/ssd1306.c ****     const uint8_t char_width = Font.char_width ? Font.char_width[ch-32] : Font.width;
+ 230:Core/Src/ssd1306.c ****     // Check remaining space on current line
+ 231:Core/Src/ssd1306.c ****     if (SSD1306_WIDTH < (SSD1306.CurrentX + char_width) ||
+ 232:Core/Src/ssd1306.c ****         SSD1306_HEIGHT < (SSD1306.CurrentY + Font.height))
+ 233:Core/Src/ssd1306.c ****     {
+ 234:Core/Src/ssd1306.c ****         // Not enough space on current line
+ 235:Core/Src/ssd1306.c ****         return 0;
+ 236:Core/Src/ssd1306.c ****     }
+ 237:Core/Src/ssd1306.c ****     
+ 238:Core/Src/ssd1306.c ****     // Use the font to write
+ 239:Core/Src/ssd1306.c ****     for(i = 0; i < Font.height; i++) {
+ 240:Core/Src/ssd1306.c ****         b = Font.data[(ch - 32) * Font.height + i];
+ 241:Core/Src/ssd1306.c ****         for(j = 0; j < char_width; j++) {
+ 242:Core/Src/ssd1306.c ****             if((b << j) & 0x8000)  {
+ 243:Core/Src/ssd1306.c ****                 ssd1306_DrawPixel(SSD1306.CurrentX + j, (SSD1306.CurrentY + i), (SSD1306_COLOR) col
+ 244:Core/Src/ssd1306.c ****             } else {
+ 245:Core/Src/ssd1306.c ****                 ssd1306_DrawPixel(SSD1306.CurrentX + j, (SSD1306.CurrentY + i), (SSD1306_COLOR)!col
+ 246:Core/Src/ssd1306.c ****             }
+ 247:Core/Src/ssd1306.c ****         }
+ 248:Core/Src/ssd1306.c ****     }
+ 249:Core/Src/ssd1306.c ****     
+ 250:Core/Src/ssd1306.c ****     // The current space is now taken
+ 251:Core/Src/ssd1306.c ****     SSD1306.CurrentX += char_width;
+ 252:Core/Src/ssd1306.c ****     
+ 253:Core/Src/ssd1306.c ****     // Return written char for validation
+ 254:Core/Src/ssd1306.c ****     return ch;
+ 255:Core/Src/ssd1306.c **** }
+ 256:Core/Src/ssd1306.c **** 
+ 257:Core/Src/ssd1306.c **** /* Write full string to screenbuffer */
+ 258:Core/Src/ssd1306.c **** char ssd1306_WriteString(char* str, SSD1306_Font_t Font, SSD1306_COLOR color) {
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 6
+
+
+ 259:Core/Src/ssd1306.c ****     while (*str) {
+ 260:Core/Src/ssd1306.c ****         if (ssd1306_WriteChar(*str, Font, color) != *str) {
+ 261:Core/Src/ssd1306.c ****             // Char could not be written
+ 262:Core/Src/ssd1306.c ****             return *str;
+ 263:Core/Src/ssd1306.c ****         }
+ 264:Core/Src/ssd1306.c ****         str++;
+ 265:Core/Src/ssd1306.c ****     }
+ 266:Core/Src/ssd1306.c ****     
+ 267:Core/Src/ssd1306.c ****     // Everything ok
+ 268:Core/Src/ssd1306.c ****     return *str;
+ 269:Core/Src/ssd1306.c **** }
+ 270:Core/Src/ssd1306.c **** 
+ 271:Core/Src/ssd1306.c **** /* Position the cursor */
+ 272:Core/Src/ssd1306.c **** void ssd1306_SetCursor(uint8_t x, uint8_t y) {
+ 273:Core/Src/ssd1306.c ****     SSD1306.CurrentX = x;
+ 274:Core/Src/ssd1306.c ****     SSD1306.CurrentY = y;
+ 275:Core/Src/ssd1306.c **** }
+ 276:Core/Src/ssd1306.c **** 
+ 277:Core/Src/ssd1306.c **** /* Draw line by Bresenhem's algorithm */
+ 278:Core/Src/ssd1306.c **** void ssd1306_Line(uint8_t x1, uint8_t y1, uint8_t x2, uint8_t y2, SSD1306_COLOR color) {
+ 279:Core/Src/ssd1306.c ****     int32_t deltaX = abs(x2 - x1);
+ 280:Core/Src/ssd1306.c ****     int32_t deltaY = abs(y2 - y1);
+ 281:Core/Src/ssd1306.c ****     int32_t signX = ((x1 < x2) ? 1 : -1);
+ 282:Core/Src/ssd1306.c ****     int32_t signY = ((y1 < y2) ? 1 : -1);
+ 283:Core/Src/ssd1306.c ****     int32_t error = deltaX - deltaY;
+ 284:Core/Src/ssd1306.c ****     int32_t error2;
+ 285:Core/Src/ssd1306.c ****     
+ 286:Core/Src/ssd1306.c ****     ssd1306_DrawPixel(x2, y2, color);
+ 287:Core/Src/ssd1306.c **** 
+ 288:Core/Src/ssd1306.c ****     while((x1 != x2) || (y1 != y2)) {
+ 289:Core/Src/ssd1306.c ****         ssd1306_DrawPixel(x1, y1, color);
+ 290:Core/Src/ssd1306.c ****         error2 = error * 2;
+ 291:Core/Src/ssd1306.c ****         if(error2 > -deltaY) {
+ 292:Core/Src/ssd1306.c ****             error -= deltaY;
+ 293:Core/Src/ssd1306.c ****             x1 += signX;
+ 294:Core/Src/ssd1306.c ****         }
+ 295:Core/Src/ssd1306.c ****         
+ 296:Core/Src/ssd1306.c ****         if(error2 < deltaX) {
+ 297:Core/Src/ssd1306.c ****             error += deltaX;
+ 298:Core/Src/ssd1306.c ****             y1 += signY;
+ 299:Core/Src/ssd1306.c ****         }
+ 300:Core/Src/ssd1306.c ****     }
+ 301:Core/Src/ssd1306.c ****     return;
+ 302:Core/Src/ssd1306.c **** }
+ 303:Core/Src/ssd1306.c **** 
+ 304:Core/Src/ssd1306.c **** /* Draw polyline */
+ 305:Core/Src/ssd1306.c **** void ssd1306_Polyline(const SSD1306_VERTEX *par_vertex, uint16_t par_size, SSD1306_COLOR color) {
+ 306:Core/Src/ssd1306.c ****     uint16_t i;
+ 307:Core/Src/ssd1306.c ****     if(par_vertex == NULL) {
+ 308:Core/Src/ssd1306.c ****         return;
+ 309:Core/Src/ssd1306.c ****     }
+ 310:Core/Src/ssd1306.c **** 
+ 311:Core/Src/ssd1306.c ****     for(i = 1; i < par_size; i++) {
+ 312:Core/Src/ssd1306.c ****         ssd1306_Line(par_vertex[i - 1].x, par_vertex[i - 1].y, par_vertex[i].x, par_vertex[i].y, co
+ 313:Core/Src/ssd1306.c ****     }
+ 314:Core/Src/ssd1306.c **** 
+ 315:Core/Src/ssd1306.c ****     return;
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 7
+
+
+ 316:Core/Src/ssd1306.c **** }
+ 317:Core/Src/ssd1306.c **** 
+ 318:Core/Src/ssd1306.c **** /* Convert Degrees to Radians */
+ 319:Core/Src/ssd1306.c **** static float ssd1306_DegToRad(float par_deg) {
+  29              		.loc 1 319 46 view -0
+  30              		.cfi_startproc
+  31              		@ args = 0, pretend = 0, frame = 0
+  32              		@ frame_needed = 0, uses_anonymous_args = 0
+  33              		@ link register save eliminated.
+ 320:Core/Src/ssd1306.c ****     return par_deg * (3.14f / 180.0f);
+  34              		.loc 1 320 5 view .LVU1
+ 321:Core/Src/ssd1306.c **** }
+  35              		.loc 1 321 1 is_stmt 0 view .LVU2
+  36 0000 DFED027A 		vldr.32	s15, .L2
+  37 0004 20EE270A 		vmul.f32	s0, s0, s15
+  38              	.LVL1:
+  39              		.loc 1 321 1 view .LVU3
+  40 0008 7047     		bx	lr
+  41              	.L3:
+  42 000a 00BF     		.align	2
+  43              	.L2:
+  44 000c A7E78E3C 		.word	1015998375
+  45              		.cfi_endproc
+  46              	.LFE233:
+  48              		.section	.text.ssd1306_NormalizeTo0_360,"ax",%progbits
+  49              		.align	1
+  50              		.syntax unified
+  51              		.thumb
+  52              		.thumb_func
+  54              	ssd1306_NormalizeTo0_360:
+  55              	.LVL2:
+  56              	.LFB234:
+ 322:Core/Src/ssd1306.c **** 
+ 323:Core/Src/ssd1306.c **** /* Normalize degree to [0;360] */
+ 324:Core/Src/ssd1306.c **** static uint16_t ssd1306_NormalizeTo0_360(uint16_t par_deg) {
+  57              		.loc 1 324 60 is_stmt 1 view -0
+  58              		.cfi_startproc
+  59              		@ args = 0, pretend = 0, frame = 0
+  60              		@ frame_needed = 0, uses_anonymous_args = 0
+  61              		@ link register save eliminated.
+ 325:Core/Src/ssd1306.c ****     uint16_t loc_angle;
+  62              		.loc 1 325 5 view .LVU5
+ 326:Core/Src/ssd1306.c ****     if(par_deg <= 360) {
+  63              		.loc 1 326 5 view .LVU6
+  64              		.loc 1 326 7 is_stmt 0 view .LVU7
+  65 0000 B0F5B47F 		cmp	r0, #360
+  66 0004 0AD9     		bls	.L5
+ 327:Core/Src/ssd1306.c ****         loc_angle = par_deg;
+ 328:Core/Src/ssd1306.c ****     } else {
+ 329:Core/Src/ssd1306.c ****         loc_angle = par_deg % 360;
+  67              		.loc 1 329 9 is_stmt 1 view .LVU8
+  68              		.loc 1 329 19 is_stmt 0 view .LVU9
+  69 0006 C308     		lsrs	r3, r0, #3
+  70 0008 064A     		ldr	r2, .L8
+  71 000a A2FB0323 		umull	r2, r3, r2, r3
+  72 000e 9B08     		lsrs	r3, r3, #2
+  73 0010 4FF4B472 		mov	r2, #360
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 8
+
+
+  74 0014 02FB1300 		mls	r0, r2, r3, r0
+  75              	.LVL3:
+  76              		.loc 1 329 19 view .LVU10
+  77 0018 80B2     		uxth	r0, r0
+  78              	.LVL4:
+ 330:Core/Src/ssd1306.c ****         loc_angle = (loc_angle ? loc_angle : 360);
+  79              		.loc 1 330 9 is_stmt 1 view .LVU11
+  80              		.loc 1 330 19 is_stmt 0 view .LVU12
+  81 001a 00B1     		cbz	r0, .L7
+  82              	.LVL5:
+  83              	.L5:
+ 331:Core/Src/ssd1306.c ****     }
+ 332:Core/Src/ssd1306.c ****     return loc_angle;
+  84              		.loc 1 332 5 is_stmt 1 view .LVU13
+ 333:Core/Src/ssd1306.c **** }
+  85              		.loc 1 333 1 is_stmt 0 view .LVU14
+  86 001c 7047     		bx	lr
+  87              	.L7:
+ 330:Core/Src/ssd1306.c ****         loc_angle = (loc_angle ? loc_angle : 360);
+  88              		.loc 1 330 19 discriminator 2 view .LVU15
+  89 001e 1046     		mov	r0, r2
+  90              	.LVL6:
+ 330:Core/Src/ssd1306.c ****         loc_angle = (loc_angle ? loc_angle : 360);
+  91              		.loc 1 330 19 discriminator 2 view .LVU16
+  92 0020 FCE7     		b	.L5
+  93              	.L9:
+  94 0022 00BF     		.align	2
+  95              	.L8:
+  96 0024 176CC116 		.word	381774871
+  97              		.cfi_endproc
+  98              	.LFE234:
+ 100              		.section	.text.ssd1306_Reset,"ax",%progbits
+ 101              		.align	1
+ 102              		.global	ssd1306_Reset
+ 103              		.syntax unified
+ 104              		.thumb
+ 105              		.thumb_func
+ 107              	ssd1306_Reset:
+ 108              	.LFB220:
+   8:Core/Src/ssd1306.c ****     /* for I2C - do nothing */
+ 109              		.loc 1 8 26 is_stmt 1 view -0
+ 110              		.cfi_startproc
+ 111              		@ args = 0, pretend = 0, frame = 0
+ 112              		@ frame_needed = 0, uses_anonymous_args = 0
+ 113              		@ link register save eliminated.
+  10:Core/Src/ssd1306.c **** 
+ 114              		.loc 1 10 1 view .LVU18
+ 115 0000 7047     		bx	lr
+ 116              		.cfi_endproc
+ 117              	.LFE220:
+ 119              		.section	.text.ssd1306_WriteCommand,"ax",%progbits
+ 120              		.align	1
+ 121              		.global	ssd1306_WriteCommand
+ 122              		.syntax unified
+ 123              		.thumb
+ 124              		.thumb_func
+ 126              	ssd1306_WriteCommand:
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 9
+
+
+ 127              	.LVL7:
+ 128              	.LFB221:
+  13:Core/Src/ssd1306.c ****     HAL_I2C_Mem_Write(&SSD1306_I2C_PORT, SSD1306_I2C_ADDR, 0x00, 1, &byte, 1, HAL_MAX_DELAY);
+ 129              		.loc 1 13 41 view -0
+ 130              		.cfi_startproc
+ 131              		@ args = 0, pretend = 0, frame = 8
+ 132              		@ frame_needed = 0, uses_anonymous_args = 0
+  13:Core/Src/ssd1306.c ****     HAL_I2C_Mem_Write(&SSD1306_I2C_PORT, SSD1306_I2C_ADDR, 0x00, 1, &byte, 1, HAL_MAX_DELAY);
+ 133              		.loc 1 13 41 is_stmt 0 view .LVU20
+ 134 0000 00B5     		push	{lr}
+ 135              	.LCFI0:
+ 136              		.cfi_def_cfa_offset 4
+ 137              		.cfi_offset 14, -4
+ 138 0002 87B0     		sub	sp, sp, #28
+ 139              	.LCFI1:
+ 140              		.cfi_def_cfa_offset 32
+ 141 0004 8DF81700 		strb	r0, [sp, #23]
+  14:Core/Src/ssd1306.c **** }
+ 142              		.loc 1 14 5 is_stmt 1 view .LVU21
+ 143 0008 4FF0FF33 		mov	r3, #-1
+ 144 000c 0293     		str	r3, [sp, #8]
+ 145 000e 0123     		movs	r3, #1
+ 146 0010 0193     		str	r3, [sp, #4]
+ 147 0012 0DF11702 		add	r2, sp, #23
+ 148 0016 0092     		str	r2, [sp]
+ 149 0018 0022     		movs	r2, #0
+ 150 001a 7821     		movs	r1, #120
+ 151 001c 0248     		ldr	r0, .L13
+ 152              	.LVL8:
+  14:Core/Src/ssd1306.c **** }
+ 153              		.loc 1 14 5 is_stmt 0 view .LVU22
+ 154 001e FFF7FEFF 		bl	HAL_I2C_Mem_Write
+ 155              	.LVL9:
+  15:Core/Src/ssd1306.c **** 
+ 156              		.loc 1 15 1 view .LVU23
+ 157 0022 07B0     		add	sp, sp, #28
+ 158              	.LCFI2:
+ 159              		.cfi_def_cfa_offset 4
+ 160              		@ sp needed
+ 161 0024 00BD     		pop	{pc}
+ 162              	.L14:
+ 163 0026 00BF     		.align	2
+ 164              	.L13:
+ 165 0028 00000000 		.word	hi2c1
+ 166              		.cfi_endproc
+ 167              	.LFE221:
+ 169              		.section	.text.ssd1306_WriteData,"ax",%progbits
+ 170              		.align	1
+ 171              		.global	ssd1306_WriteData
+ 172              		.syntax unified
+ 173              		.thumb
+ 174              		.thumb_func
+ 176              	ssd1306_WriteData:
+ 177              	.LVL10:
+ 178              	.LFB222:
+  18:Core/Src/ssd1306.c ****     HAL_I2C_Mem_Write(&SSD1306_I2C_PORT, SSD1306_I2C_ADDR, 0x40, 1, buffer, buff_size, HAL_MAX_DELA
+ 179              		.loc 1 18 59 is_stmt 1 view -0
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 10
+
+
+ 180              		.cfi_startproc
+ 181              		@ args = 0, pretend = 0, frame = 0
+ 182              		@ frame_needed = 0, uses_anonymous_args = 0
+  18:Core/Src/ssd1306.c ****     HAL_I2C_Mem_Write(&SSD1306_I2C_PORT, SSD1306_I2C_ADDR, 0x40, 1, buffer, buff_size, HAL_MAX_DELA
+ 183              		.loc 1 18 59 is_stmt 0 view .LVU25
+ 184 0000 00B5     		push	{lr}
+ 185              	.LCFI3:
+ 186              		.cfi_def_cfa_offset 4
+ 187              		.cfi_offset 14, -4
+ 188 0002 85B0     		sub	sp, sp, #20
+ 189              	.LCFI4:
+ 190              		.cfi_def_cfa_offset 24
+  19:Core/Src/ssd1306.c **** }
+ 191              		.loc 1 19 5 is_stmt 1 view .LVU26
+ 192 0004 4FF0FF33 		mov	r3, #-1
+ 193 0008 0293     		str	r3, [sp, #8]
+ 194 000a 89B2     		uxth	r1, r1
+ 195              	.LVL11:
+  19:Core/Src/ssd1306.c **** }
+ 196              		.loc 1 19 5 is_stmt 0 view .LVU27
+ 197 000c 0191     		str	r1, [sp, #4]
+ 198 000e 0090     		str	r0, [sp]
+ 199 0010 0123     		movs	r3, #1
+ 200 0012 4022     		movs	r2, #64
+ 201 0014 7821     		movs	r1, #120
+ 202 0016 0248     		ldr	r0, .L17
+ 203              	.LVL12:
+  19:Core/Src/ssd1306.c **** }
+ 204              		.loc 1 19 5 view .LVU28
+ 205 0018 FFF7FEFF 		bl	HAL_I2C_Mem_Write
+ 206              	.LVL13:
+  20:Core/Src/ssd1306.c **** 
+ 207              		.loc 1 20 1 view .LVU29
+ 208 001c 05B0     		add	sp, sp, #20
+ 209              	.LCFI5:
+ 210              		.cfi_def_cfa_offset 4
+ 211              		@ sp needed
+ 212 001e 00BD     		pop	{pc}
+ 213              	.L18:
+ 214              		.align	2
+ 215              	.L17:
+ 216 0020 00000000 		.word	hi2c1
+ 217              		.cfi_endproc
+ 218              	.LFE222:
+ 220              		.section	.text.ssd1306_FillBuffer,"ax",%progbits
+ 221              		.align	1
+ 222              		.global	ssd1306_FillBuffer
+ 223              		.syntax unified
+ 224              		.thumb
+ 225              		.thumb_func
+ 227              	ssd1306_FillBuffer:
+ 228              	.LVL14:
+ 229              	.LFB223:
+  63:Core/Src/ssd1306.c ****     SSD1306_Error_t ret = SSD1306_ERR;
+ 230              		.loc 1 63 64 is_stmt 1 view -0
+ 231              		.cfi_startproc
+ 232              		@ args = 0, pretend = 0, frame = 0
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 11
+
+
+ 233              		@ frame_needed = 0, uses_anonymous_args = 0
+  64:Core/Src/ssd1306.c ****     if (len <= SSD1306_BUFFER_SIZE) {
+ 234              		.loc 1 64 5 view .LVU31
+  65:Core/Src/ssd1306.c ****         memcpy(SSD1306_Buffer,buf,len);
+ 235              		.loc 1 65 5 view .LVU32
+  65:Core/Src/ssd1306.c ****         memcpy(SSD1306_Buffer,buf,len);
+ 236              		.loc 1 65 8 is_stmt 0 view .LVU33
+ 237 0000 B1F5806F 		cmp	r1, #1024
+ 238 0004 01D9     		bls	.L26
+  64:Core/Src/ssd1306.c ****     if (len <= SSD1306_BUFFER_SIZE) {
+ 239              		.loc 1 64 21 view .LVU34
+ 240 0006 0120     		movs	r0, #1
+ 241              	.LVL15:
+  69:Core/Src/ssd1306.c **** }
+ 242              		.loc 1 69 5 is_stmt 1 view .LVU35
+  70:Core/Src/ssd1306.c **** 
+ 243              		.loc 1 70 1 is_stmt 0 view .LVU36
+ 244 0008 7047     		bx	lr
+ 245              	.LVL16:
+ 246              	.L26:
+  63:Core/Src/ssd1306.c ****     SSD1306_Error_t ret = SSD1306_ERR;
+ 247              		.loc 1 63 64 view .LVU37
+ 248 000a 08B5     		push	{r3, lr}
+ 249              	.LCFI6:
+ 250              		.cfi_def_cfa_offset 8
+ 251              		.cfi_offset 3, -8
+ 252              		.cfi_offset 14, -4
+  66:Core/Src/ssd1306.c ****         ret = SSD1306_OK;
+ 253              		.loc 1 66 9 is_stmt 1 view .LVU38
+ 254 000c 0A46     		mov	r2, r1
+ 255 000e 0146     		mov	r1, r0
+ 256              	.LVL17:
+  66:Core/Src/ssd1306.c ****         ret = SSD1306_OK;
+ 257              		.loc 1 66 9 is_stmt 0 view .LVU39
+ 258 0010 0248     		ldr	r0, .L27
+ 259              	.LVL18:
+  66:Core/Src/ssd1306.c ****         ret = SSD1306_OK;
+ 260              		.loc 1 66 9 view .LVU40
+ 261 0012 FFF7FEFF 		bl	memcpy
+ 262              	.LVL19:
+  67:Core/Src/ssd1306.c ****     }
+ 263              		.loc 1 67 9 is_stmt 1 view .LVU41
+  67:Core/Src/ssd1306.c ****     }
+ 264              		.loc 1 67 13 is_stmt 0 view .LVU42
+ 265 0016 0020     		movs	r0, #0
+ 266              	.LVL20:
+  69:Core/Src/ssd1306.c **** }
+ 267              		.loc 1 69 5 is_stmt 1 view .LVU43
+  70:Core/Src/ssd1306.c **** 
+ 268              		.loc 1 70 1 is_stmt 0 view .LVU44
+ 269 0018 08BD     		pop	{r3, pc}
+ 270              	.L28:
+ 271 001a 00BF     		.align	2
+ 272              	.L27:
+ 273 001c 00000000 		.word	SSD1306_Buffer
+ 274              		.cfi_endproc
+ 275              	.LFE223:
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 12
+
+
+ 277              		.section	.text.ssd1306_Fill,"ax",%progbits
+ 278              		.align	1
+ 279              		.global	ssd1306_Fill
+ 280              		.syntax unified
+ 281              		.thumb
+ 282              		.thumb_func
+ 284              	ssd1306_Fill:
+ 285              	.LVL21:
+ 286              	.LFB225:
+ 175:Core/Src/ssd1306.c ****     memset(SSD1306_Buffer, (color == Black) ? 0x00 : 0xFF, sizeof(SSD1306_Buffer));
+ 287              		.loc 1 175 40 is_stmt 1 view -0
+ 288              		.cfi_startproc
+ 289              		@ args = 0, pretend = 0, frame = 0
+ 290              		@ frame_needed = 0, uses_anonymous_args = 0
+ 175:Core/Src/ssd1306.c ****     memset(SSD1306_Buffer, (color == Black) ? 0x00 : 0xFF, sizeof(SSD1306_Buffer));
+ 291              		.loc 1 175 40 is_stmt 0 view .LVU46
+ 292 0000 08B5     		push	{r3, lr}
+ 293              	.LCFI7:
+ 294              		.cfi_def_cfa_offset 8
+ 295              		.cfi_offset 3, -8
+ 296              		.cfi_offset 14, -4
+ 176:Core/Src/ssd1306.c **** }
+ 297              		.loc 1 176 5 is_stmt 1 view .LVU47
+ 298 0002 30B9     		cbnz	r0, .L31
+ 176:Core/Src/ssd1306.c **** }
+ 299              		.loc 1 176 5 is_stmt 0 discriminator 1 view .LVU48
+ 300 0004 0146     		mov	r1, r0
+ 301              	.L30:
+ 176:Core/Src/ssd1306.c **** }
+ 302              		.loc 1 176 5 discriminator 4 view .LVU49
+ 303 0006 4FF48062 		mov	r2, #1024
+ 304 000a 0348     		ldr	r0, .L33
+ 305              	.LVL22:
+ 176:Core/Src/ssd1306.c **** }
+ 306              		.loc 1 176 5 discriminator 4 view .LVU50
+ 307 000c FFF7FEFF 		bl	memset
+ 308              	.LVL23:
+ 177:Core/Src/ssd1306.c **** 
+ 309              		.loc 1 177 1 view .LVU51
+ 310 0010 08BD     		pop	{r3, pc}
+ 311              	.LVL24:
+ 312              	.L31:
+ 176:Core/Src/ssd1306.c **** }
+ 313              		.loc 1 176 5 discriminator 2 view .LVU52
+ 314 0012 FF21     		movs	r1, #255
+ 315 0014 F7E7     		b	.L30
+ 316              	.L34:
+ 317 0016 00BF     		.align	2
+ 318              	.L33:
+ 319 0018 00000000 		.word	SSD1306_Buffer
+ 320              		.cfi_endproc
+ 321              	.LFE225:
+ 323              		.section	.text.ssd1306_UpdateScreen,"ax",%progbits
+ 324              		.align	1
+ 325              		.global	ssd1306_UpdateScreen
+ 326              		.syntax unified
+ 327              		.thumb
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 13
+
+
+ 328              		.thumb_func
+ 330              	ssd1306_UpdateScreen:
+ 331              	.LFB226:
+ 180:Core/Src/ssd1306.c ****     // Write data to each page of RAM. Number of pages
+ 332              		.loc 1 180 33 is_stmt 1 view -0
+ 333              		.cfi_startproc
+ 334              		@ args = 0, pretend = 0, frame = 0
+ 335              		@ frame_needed = 0, uses_anonymous_args = 0
+ 336 0000 10B5     		push	{r4, lr}
+ 337              	.LCFI8:
+ 338              		.cfi_def_cfa_offset 8
+ 339              		.cfi_offset 4, -8
+ 340              		.cfi_offset 14, -4
+ 187:Core/Src/ssd1306.c ****         ssd1306_WriteCommand(0xB0 + i); // Set the current RAM page address.
+ 341              		.loc 1 187 5 view .LVU54
+ 342              	.LBB2:
+ 187:Core/Src/ssd1306.c ****         ssd1306_WriteCommand(0xB0 + i); // Set the current RAM page address.
+ 343              		.loc 1 187 9 view .LVU55
+ 344              	.LVL25:
+ 187:Core/Src/ssd1306.c ****         ssd1306_WriteCommand(0xB0 + i); // Set the current RAM page address.
+ 345              		.loc 1 187 17 is_stmt 0 view .LVU56
+ 346 0002 0024     		movs	r4, #0
+ 187:Core/Src/ssd1306.c ****         ssd1306_WriteCommand(0xB0 + i); // Set the current RAM page address.
+ 347              		.loc 1 187 5 view .LVU57
+ 348 0004 12E0     		b	.L36
+ 349              	.LVL26:
+ 350              	.L37:
+ 188:Core/Src/ssd1306.c ****         ssd1306_WriteCommand(0x00 + SSD1306_X_OFFSET_LOWER);
+ 351              		.loc 1 188 9 is_stmt 1 view .LVU58
+ 352 0006 A4F15000 		sub	r0, r4, #80
+ 353 000a C0B2     		uxtb	r0, r0
+ 354 000c FFF7FEFF 		bl	ssd1306_WriteCommand
+ 355              	.LVL27:
+ 189:Core/Src/ssd1306.c ****         ssd1306_WriteCommand(0x10 + SSD1306_X_OFFSET_UPPER);
+ 356              		.loc 1 189 9 view .LVU59
+ 357 0010 0020     		movs	r0, #0
+ 358 0012 FFF7FEFF 		bl	ssd1306_WriteCommand
+ 359              	.LVL28:
+ 190:Core/Src/ssd1306.c ****         ssd1306_WriteData(&SSD1306_Buffer[SSD1306_WIDTH*i],SSD1306_WIDTH);
+ 360              		.loc 1 190 9 view .LVU60
+ 361 0016 1020     		movs	r0, #16
+ 362 0018 FFF7FEFF 		bl	ssd1306_WriteCommand
+ 363              	.LVL29:
+ 191:Core/Src/ssd1306.c ****     }
+ 364              		.loc 1 191 9 view .LVU61
+ 365 001c 8021     		movs	r1, #128
+ 366 001e 0548     		ldr	r0, .L39
+ 367 0020 00EBC410 		add	r0, r0, r4, lsl #7
+ 368 0024 FFF7FEFF 		bl	ssd1306_WriteData
+ 369              	.LVL30:
+ 187:Core/Src/ssd1306.c ****         ssd1306_WriteCommand(0xB0 + i); // Set the current RAM page address.
+ 370              		.loc 1 187 47 discriminator 3 view .LVU62
+ 371 0028 0134     		adds	r4, r4, #1
+ 372              	.LVL31:
+ 187:Core/Src/ssd1306.c ****         ssd1306_WriteCommand(0xB0 + i); // Set the current RAM page address.
+ 373              		.loc 1 187 47 is_stmt 0 discriminator 3 view .LVU63
+ 374 002a E4B2     		uxtb	r4, r4
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 14
+
+
+ 375              	.LVL32:
+ 376              	.L36:
+ 187:Core/Src/ssd1306.c ****         ssd1306_WriteCommand(0xB0 + i); // Set the current RAM page address.
+ 377              		.loc 1 187 26 is_stmt 1 discriminator 1 view .LVU64
+ 378 002c 072C     		cmp	r4, #7
+ 379 002e EAD9     		bls	.L37
+ 380              	.LBE2:
+ 193:Core/Src/ssd1306.c **** 
+ 381              		.loc 1 193 1 is_stmt 0 view .LVU65
+ 382 0030 10BD     		pop	{r4, pc}
+ 383              	.LVL33:
+ 384              	.L40:
+ 193:Core/Src/ssd1306.c **** 
+ 385              		.loc 1 193 1 view .LVU66
+ 386 0032 00BF     		.align	2
+ 387              	.L39:
+ 388 0034 00000000 		.word	SSD1306_Buffer
+ 389              		.cfi_endproc
+ 390              	.LFE226:
+ 392              		.section	.text.ssd1306_DrawPixel,"ax",%progbits
+ 393              		.align	1
+ 394              		.global	ssd1306_DrawPixel
+ 395              		.syntax unified
+ 396              		.thumb
+ 397              		.thumb_func
+ 399              	ssd1306_DrawPixel:
+ 400              	.LVL34:
+ 401              	.LFB227:
+ 201:Core/Src/ssd1306.c ****     if(x >= SSD1306_WIDTH || y >= SSD1306_HEIGHT) {
+ 402              		.loc 1 201 67 is_stmt 1 view -0
+ 403              		.cfi_startproc
+ 404              		@ args = 0, pretend = 0, frame = 0
+ 405              		@ frame_needed = 0, uses_anonymous_args = 0
+ 406              		@ link register save eliminated.
+ 202:Core/Src/ssd1306.c ****         // Don't write outside the buffer
+ 407              		.loc 1 202 5 view .LVU68
+ 202:Core/Src/ssd1306.c ****         // Don't write outside the buffer
+ 408              		.loc 1 202 7 is_stmt 0 view .LVU69
+ 409 0000 10F0800F 		tst	r0, #128
+ 410 0004 13D1     		bne	.L41
+ 202:Core/Src/ssd1306.c ****         // Don't write outside the buffer
+ 411              		.loc 1 202 27 discriminator 1 view .LVU70
+ 412 0006 3F29     		cmp	r1, #63
+ 413 0008 11D8     		bhi	.L41
+ 208:Core/Src/ssd1306.c ****         SSD1306_Buffer[x + (y / 8) * SSD1306_WIDTH] |= 1 << (y % 8);
+ 414              		.loc 1 208 5 is_stmt 1 view .LVU71
+ 208:Core/Src/ssd1306.c ****         SSD1306_Buffer[x + (y / 8) * SSD1306_WIDTH] |= 1 << (y % 8);
+ 415              		.loc 1 208 7 is_stmt 0 view .LVU72
+ 416 000a 012A     		cmp	r2, #1
+ 417 000c 10D0     		beq	.L44
+ 211:Core/Src/ssd1306.c ****     }
+ 418              		.loc 1 211 9 is_stmt 1 view .LVU73
+ 211:Core/Src/ssd1306.c ****     }
+ 419              		.loc 1 211 23 is_stmt 0 view .LVU74
+ 420 000e CB08     		lsrs	r3, r1, #3
+ 421 0010 00EBC310 		add	r0, r0, r3, lsl #7
+ 422              	.LVL35:
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 15
+
+
+ 211:Core/Src/ssd1306.c ****     }
+ 423              		.loc 1 211 23 view .LVU75
+ 424 0014 DFF834C0 		ldr	ip, .L45
+ 425 0018 1CF80020 		ldrb	r2, [ip, r0]	@ zero_extendqisi2
+ 426              	.LVL36:
+ 211:Core/Src/ssd1306.c ****     }
+ 427              		.loc 1 211 66 view .LVU76
+ 428 001c 01F00701 		and	r1, r1, #7
+ 429              	.LVL37:
+ 211:Core/Src/ssd1306.c ****     }
+ 430              		.loc 1 211 60 view .LVU77
+ 431 0020 0123     		movs	r3, #1
+ 432 0022 8B40     		lsls	r3, r3, r1
+ 211:Core/Src/ssd1306.c ****     }
+ 433              		.loc 1 211 53 view .LVU78
+ 434 0024 DB43     		mvns	r3, r3
+ 435 0026 5BB2     		sxtb	r3, r3
+ 436 0028 1340     		ands	r3, r3, r2
+ 437 002a 0CF80030 		strb	r3, [ip, r0]
+ 438              	.L41:
+ 213:Core/Src/ssd1306.c **** 
+ 439              		.loc 1 213 1 view .LVU79
+ 440 002e 7047     		bx	lr
+ 441              	.LVL38:
+ 442              	.L44:
+ 209:Core/Src/ssd1306.c ****     } else { 
+ 443              		.loc 1 209 9 is_stmt 1 view .LVU80
+ 209:Core/Src/ssd1306.c ****     } else { 
+ 444              		.loc 1 209 23 is_stmt 0 view .LVU81
+ 445 0030 CB08     		lsrs	r3, r1, #3
+ 446 0032 00EBC310 		add	r0, r0, r3, lsl #7
+ 447              	.LVL39:
+ 209:Core/Src/ssd1306.c ****     } else { 
+ 448              		.loc 1 209 23 view .LVU82
+ 449 0036 DFF814C0 		ldr	ip, .L45
+ 450 003a 1CF80030 		ldrb	r3, [ip, r0]	@ zero_extendqisi2
+ 209:Core/Src/ssd1306.c ****     } else { 
+ 451              		.loc 1 209 64 view .LVU83
+ 452 003e 01F00701 		and	r1, r1, #7
+ 453              	.LVL40:
+ 209:Core/Src/ssd1306.c ****     } else { 
+ 454              		.loc 1 209 58 view .LVU84
+ 455 0042 8A40     		lsls	r2, r2, r1
+ 456              	.LVL41:
+ 209:Core/Src/ssd1306.c ****     } else { 
+ 457              		.loc 1 209 53 view .LVU85
+ 458 0044 1343     		orrs	r3, r3, r2
+ 459 0046 0CF80030 		strb	r3, [ip, r0]
+ 460 004a 7047     		bx	lr
+ 461              	.L46:
+ 462              		.align	2
+ 463              	.L45:
+ 464 004c 00000000 		.word	SSD1306_Buffer
+ 465              		.cfi_endproc
+ 466              	.LFE227:
+ 468              		.section	.text.ssd1306_WriteChar,"ax",%progbits
+ 469              		.align	1
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 16
+
+
+ 470              		.global	ssd1306_WriteChar
+ 471              		.syntax unified
+ 472              		.thumb
+ 473              		.thumb_func
+ 475              	ssd1306_WriteChar:
+ 476              	.LVL42:
+ 477              	.LFB228:
+ 221:Core/Src/ssd1306.c ****     uint32_t i, b, j;
+ 478              		.loc 1 221 75 is_stmt 1 view -0
+ 479              		.cfi_startproc
+ 480              		@ args = 4, pretend = 0, frame = 16
+ 481              		@ frame_needed = 0, uses_anonymous_args = 0
+ 221:Core/Src/ssd1306.c ****     uint32_t i, b, j;
+ 482              		.loc 1 221 75 is_stmt 0 view .LVU87
+ 483 0000 2DE9F047 		push	{r4, r5, r6, r7, r8, r9, r10, lr}
+ 484              	.LCFI9:
+ 485              		.cfi_def_cfa_offset 32
+ 486              		.cfi_offset 4, -32
+ 487              		.cfi_offset 5, -28
+ 488              		.cfi_offset 6, -24
+ 489              		.cfi_offset 7, -20
+ 490              		.cfi_offset 8, -16
+ 491              		.cfi_offset 9, -12
+ 492              		.cfi_offset 10, -8
+ 493              		.cfi_offset 14, -4
+ 494 0004 84B0     		sub	sp, sp, #16
+ 495              	.LCFI10:
+ 496              		.cfi_def_cfa_offset 48
+ 497 0006 8146     		mov	r9, r0
+ 498 0008 04A8     		add	r0, sp, #16
+ 499              	.LVL43:
+ 221:Core/Src/ssd1306.c ****     uint32_t i, b, j;
+ 500              		.loc 1 221 75 view .LVU88
+ 501 000a 00E90E00 		stmdb	r0, {r1, r2, r3}
+ 502 000e 9DF83080 		ldrb	r8, [sp, #48]	@ zero_extendqisi2
+ 222:Core/Src/ssd1306.c ****     
+ 503              		.loc 1 222 5 is_stmt 1 view .LVU89
+ 225:Core/Src/ssd1306.c ****         return 0;
+ 504              		.loc 1 225 5 view .LVU90
+ 225:Core/Src/ssd1306.c ****         return 0;
+ 505              		.loc 1 225 17 is_stmt 0 view .LVU91
+ 506 0012 A9F12003 		sub	r3, r9, #32
+ 507 0016 DBB2     		uxtb	r3, r3
+ 225:Core/Src/ssd1306.c ****         return 0;
+ 508              		.loc 1 225 8 view .LVU92
+ 509 0018 5E2B     		cmp	r3, #94
+ 510 001a 46D8     		bhi	.L57
+ 229:Core/Src/ssd1306.c ****     // Check remaining space on current line
+ 511              		.loc 1 229 5 is_stmt 1 view .LVU93
+ 229:Core/Src/ssd1306.c ****     // Check remaining space on current line
+ 512              		.loc 1 229 36 is_stmt 0 view .LVU94
+ 513 001c 039B     		ldr	r3, [sp, #12]
+ 229:Core/Src/ssd1306.c ****     // Check remaining space on current line
+ 514              		.loc 1 229 19 view .LVU95
+ 515 001e 83B1     		cbz	r3, .L49
+ 229:Core/Src/ssd1306.c ****     // Check remaining space on current line
+ 516              		.loc 1 229 68 discriminator 1 view .LVU96
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 17
+
+
+ 517 0020 A9F12002 		sub	r2, r9, #32
+ 229:Core/Src/ssd1306.c ****     // Check remaining space on current line
+ 518              		.loc 1 229 19 discriminator 1 view .LVU97
+ 519 0024 9E5C     		ldrb	r6, [r3, r2]	@ zero_extendqisi2
+ 520              	.LVL44:
+ 521              	.L50:
+ 231:Core/Src/ssd1306.c ****         SSD1306_HEIGHT < (SSD1306.CurrentY + Font.height))
+ 522              		.loc 1 231 5 is_stmt 1 view .LVU98
+ 231:Core/Src/ssd1306.c ****         SSD1306_HEIGHT < (SSD1306.CurrentY + Font.height))
+ 523              		.loc 1 231 33 is_stmt 0 view .LVU99
+ 524 0026 254B     		ldr	r3, .L63
+ 525 0028 1B88     		ldrh	r3, [r3]
+ 231:Core/Src/ssd1306.c ****         SSD1306_HEIGHT < (SSD1306.CurrentY + Font.height))
+ 526              		.loc 1 231 43 view .LVU100
+ 527 002a 3344     		add	r3, r3, r6
+ 231:Core/Src/ssd1306.c ****         SSD1306_HEIGHT < (SSD1306.CurrentY + Font.height))
+ 528              		.loc 1 231 8 view .LVU101
+ 529 002c 802B     		cmp	r3, #128
+ 530 002e 40DC     		bgt	.L58
+ 232:Core/Src/ssd1306.c ****     {
+ 531              		.loc 1 232 34 view .LVU102
+ 532 0030 224B     		ldr	r3, .L63
+ 533 0032 5B88     		ldrh	r3, [r3, #2]
+ 232:Core/Src/ssd1306.c ****     {
+ 534              		.loc 1 232 50 view .LVU103
+ 535 0034 9DF805A0 		ldrb	r10, [sp, #5]	@ zero_extendqisi2
+ 232:Core/Src/ssd1306.c ****     {
+ 536              		.loc 1 232 44 view .LVU104
+ 537 0038 5344     		add	r3, r3, r10
+ 231:Core/Src/ssd1306.c ****         SSD1306_HEIGHT < (SSD1306.CurrentY + Font.height))
+ 538              		.loc 1 231 57 discriminator 1 view .LVU105
+ 539 003a 402B     		cmp	r3, #64
+ 540 003c 3BDC     		bgt	.L59
+ 239:Core/Src/ssd1306.c ****         b = Font.data[(ch - 32) * Font.height + i];
+ 541              		.loc 1 239 11 view .LVU106
+ 542 003e 0025     		movs	r5, #0
+ 543 0040 22E0     		b	.L51
+ 544              	.LVL45:
+ 545              	.L49:
+ 229:Core/Src/ssd1306.c ****     // Check remaining space on current line
+ 546              		.loc 1 229 19 discriminator 2 view .LVU107
+ 547 0042 9DF80460 		ldrb	r6, [sp, #4]	@ zero_extendqisi2
+ 548 0046 EEE7     		b	.L50
+ 549              	.LVL46:
+ 550              	.L53:
+ 245:Core/Src/ssd1306.c ****             }
+ 551              		.loc 1 245 17 is_stmt 1 view .LVU108
+ 245:Core/Src/ssd1306.c ****             }
+ 552              		.loc 1 245 42 is_stmt 0 view .LVU109
+ 553 0048 1C4B     		ldr	r3, .L63
+ 554 004a 1888     		ldrh	r0, [r3]
+ 245:Core/Src/ssd1306.c ****             }
+ 555              		.loc 1 245 65 view .LVU110
+ 556 004c 5988     		ldrh	r1, [r3, #2]
+ 245:Core/Src/ssd1306.c ****             }
+ 557              		.loc 1 245 17 view .LVU111
+ 558 004e 2944     		add	r1, r1, r5
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 18
+
+
+ 559 0050 2044     		add	r0, r0, r4
+ 560 0052 B8FA88F2 		clz	r2, r8
+ 561 0056 5209     		lsrs	r2, r2, #5
+ 562 0058 C9B2     		uxtb	r1, r1
+ 563 005a C0B2     		uxtb	r0, r0
+ 564 005c FFF7FEFF 		bl	ssd1306_DrawPixel
+ 565              	.LVL47:
+ 566              	.L54:
+ 241:Core/Src/ssd1306.c ****             if((b << j) & 0x8000)  {
+ 567              		.loc 1 241 37 is_stmt 1 discriminator 2 view .LVU112
+ 568 0060 0134     		adds	r4, r4, #1
+ 569              	.LVL48:
+ 570              	.L52:
+ 241:Core/Src/ssd1306.c ****             if((b << j) & 0x8000)  {
+ 571              		.loc 1 241 22 discriminator 1 view .LVU113
+ 572 0062 A642     		cmp	r6, r4
+ 573 0064 0FD9     		bls	.L61
+ 242:Core/Src/ssd1306.c ****                 ssd1306_DrawPixel(SSD1306.CurrentX + j, (SSD1306.CurrentY + i), (SSD1306_COLOR) col
+ 574              		.loc 1 242 13 view .LVU114
+ 242:Core/Src/ssd1306.c ****                 ssd1306_DrawPixel(SSD1306.CurrentX + j, (SSD1306.CurrentY + i), (SSD1306_COLOR) col
+ 575              		.loc 1 242 19 is_stmt 0 view .LVU115
+ 576 0066 07FA04F3 		lsl	r3, r7, r4
+ 242:Core/Src/ssd1306.c ****                 ssd1306_DrawPixel(SSD1306.CurrentX + j, (SSD1306.CurrentY + i), (SSD1306_COLOR) col
+ 577              		.loc 1 242 15 view .LVU116
+ 578 006a 13F4004F 		tst	r3, #32768
+ 579 006e EBD0     		beq	.L53
+ 243:Core/Src/ssd1306.c ****             } else {
+ 580              		.loc 1 243 17 is_stmt 1 view .LVU117
+ 243:Core/Src/ssd1306.c ****             } else {
+ 581              		.loc 1 243 42 is_stmt 0 view .LVU118
+ 582 0070 124B     		ldr	r3, .L63
+ 583 0072 1888     		ldrh	r0, [r3]
+ 243:Core/Src/ssd1306.c ****             } else {
+ 584              		.loc 1 243 65 view .LVU119
+ 585 0074 5988     		ldrh	r1, [r3, #2]
+ 243:Core/Src/ssd1306.c ****             } else {
+ 586              		.loc 1 243 17 view .LVU120
+ 587 0076 2944     		add	r1, r1, r5
+ 588 0078 2044     		add	r0, r0, r4
+ 589 007a 4246     		mov	r2, r8
+ 590 007c C9B2     		uxtb	r1, r1
+ 591 007e C0B2     		uxtb	r0, r0
+ 592 0080 FFF7FEFF 		bl	ssd1306_DrawPixel
+ 593              	.LVL49:
+ 594 0084 ECE7     		b	.L54
+ 595              	.L61:
+ 239:Core/Src/ssd1306.c ****         b = Font.data[(ch - 32) * Font.height + i];
+ 596              		.loc 1 239 34 is_stmt 1 discriminator 2 view .LVU121
+ 597 0086 0135     		adds	r5, r5, #1
+ 598              	.LVL50:
+ 599              	.L51:
+ 239:Core/Src/ssd1306.c ****         b = Font.data[(ch - 32) * Font.height + i];
+ 600              		.loc 1 239 18 discriminator 1 view .LVU122
+ 601 0088 AA45     		cmp	r10, r5
+ 602 008a 08D9     		bls	.L62
+ 240:Core/Src/ssd1306.c ****         for(j = 0; j < char_width; j++) {
+ 603              		.loc 1 240 9 view .LVU123
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 19
+
+
+ 240:Core/Src/ssd1306.c ****         for(j = 0; j < char_width; j++) {
+ 604              		.loc 1 240 27 is_stmt 0 view .LVU124
+ 605 008c A9F12003 		sub	r3, r9, #32
+ 240:Core/Src/ssd1306.c ****         for(j = 0; j < char_width; j++) {
+ 606              		.loc 1 240 47 view .LVU125
+ 607 0090 03FB0A53 		mla	r3, r3, r10, r5
+ 240:Core/Src/ssd1306.c ****         for(j = 0; j < char_width; j++) {
+ 608              		.loc 1 240 22 view .LVU126
+ 609 0094 029A     		ldr	r2, [sp, #8]
+ 610 0096 32F81370 		ldrh	r7, [r2, r3, lsl #1]
+ 611              	.LVL51:
+ 241:Core/Src/ssd1306.c ****             if((b << j) & 0x8000)  {
+ 612              		.loc 1 241 9 is_stmt 1 view .LVU127
+ 241:Core/Src/ssd1306.c ****             if((b << j) & 0x8000)  {
+ 613              		.loc 1 241 15 is_stmt 0 view .LVU128
+ 614 009a 0024     		movs	r4, #0
+ 241:Core/Src/ssd1306.c ****             if((b << j) & 0x8000)  {
+ 615              		.loc 1 241 9 view .LVU129
+ 616 009c E1E7     		b	.L52
+ 617              	.LVL52:
+ 618              	.L62:
+ 251:Core/Src/ssd1306.c ****     
+ 619              		.loc 1 251 5 is_stmt 1 view .LVU130
+ 251:Core/Src/ssd1306.c ****     
+ 620              		.loc 1 251 12 is_stmt 0 view .LVU131
+ 621 009e 074B     		ldr	r3, .L63
+ 622 00a0 1A88     		ldrh	r2, [r3]
+ 251:Core/Src/ssd1306.c ****     
+ 623              		.loc 1 251 22 view .LVU132
+ 624 00a2 1644     		add	r6, r6, r2
+ 625              	.LVL53:
+ 251:Core/Src/ssd1306.c ****     
+ 626              		.loc 1 251 22 view .LVU133
+ 627 00a4 1E80     		strh	r6, [r3]	@ movhi
+ 254:Core/Src/ssd1306.c **** }
+ 628              		.loc 1 254 5 is_stmt 1 view .LVU134
+ 254:Core/Src/ssd1306.c **** }
+ 629              		.loc 1 254 12 is_stmt 0 view .LVU135
+ 630 00a6 4846     		mov	r0, r9
+ 631 00a8 00E0     		b	.L48
+ 632              	.LVL54:
+ 633              	.L57:
+ 226:Core/Src/ssd1306.c ****     
+ 634              		.loc 1 226 16 view .LVU136
+ 635 00aa 0020     		movs	r0, #0
+ 636              	.L48:
+ 255:Core/Src/ssd1306.c **** 
+ 637              		.loc 1 255 1 view .LVU137
+ 638 00ac 04B0     		add	sp, sp, #16
+ 639              	.LCFI11:
+ 640              		.cfi_remember_state
+ 641              		.cfi_def_cfa_offset 32
+ 642              		@ sp needed
+ 643 00ae BDE8F087 		pop	{r4, r5, r6, r7, r8, r9, r10, pc}
+ 644              	.LVL55:
+ 645              	.L58:
+ 646              	.LCFI12:
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 20
+
+
+ 647              		.cfi_restore_state
+ 235:Core/Src/ssd1306.c ****     }
+ 648              		.loc 1 235 16 view .LVU138
+ 649 00b2 0020     		movs	r0, #0
+ 650 00b4 FAE7     		b	.L48
+ 651              	.L59:
+ 652 00b6 0020     		movs	r0, #0
+ 653 00b8 F8E7     		b	.L48
+ 654              	.L64:
+ 655 00ba 00BF     		.align	2
+ 656              	.L63:
+ 657 00bc 00000000 		.word	SSD1306
+ 658              		.cfi_endproc
+ 659              	.LFE228:
+ 661              		.section	.text.ssd1306_WriteString,"ax",%progbits
+ 662              		.align	1
+ 663              		.global	ssd1306_WriteString
+ 664              		.syntax unified
+ 665              		.thumb
+ 666              		.thumb_func
+ 668              	ssd1306_WriteString:
+ 669              	.LVL56:
+ 670              	.LFB229:
+ 258:Core/Src/ssd1306.c ****     while (*str) {
+ 671              		.loc 1 258 79 is_stmt 1 view -0
+ 672              		.cfi_startproc
+ 673              		@ args = 4, pretend = 0, frame = 16
+ 674              		@ frame_needed = 0, uses_anonymous_args = 0
+ 258:Core/Src/ssd1306.c ****     while (*str) {
+ 675              		.loc 1 258 79 is_stmt 0 view .LVU140
+ 676 0000 30B5     		push	{r4, r5, lr}
+ 677              	.LCFI13:
+ 678              		.cfi_def_cfa_offset 12
+ 679              		.cfi_offset 4, -12
+ 680              		.cfi_offset 5, -8
+ 681              		.cfi_offset 14, -4
+ 682 0002 87B0     		sub	sp, sp, #28
+ 683              	.LCFI14:
+ 684              		.cfi_def_cfa_offset 40
+ 685 0004 0446     		mov	r4, r0
+ 686 0006 06A8     		add	r0, sp, #24
+ 687              	.LVL57:
+ 258:Core/Src/ssd1306.c ****     while (*str) {
+ 688              		.loc 1 258 79 view .LVU141
+ 689 0008 00E90E00 		stmdb	r0, {r1, r2, r3}
+ 690 000c 9DF82850 		ldrb	r5, [sp, #40]	@ zero_extendqisi2
+ 259:Core/Src/ssd1306.c ****         if (ssd1306_WriteChar(*str, Font, color) != *str) {
+ 691              		.loc 1 259 5 is_stmt 1 view .LVU142
+ 259:Core/Src/ssd1306.c ****         if (ssd1306_WriteChar(*str, Font, color) != *str) {
+ 692              		.loc 1 259 11 is_stmt 0 view .LVU143
+ 693 0010 00E0     		b	.L66
+ 694              	.L70:
+ 264:Core/Src/ssd1306.c ****     }
+ 695              		.loc 1 264 9 is_stmt 1 view .LVU144
+ 264:Core/Src/ssd1306.c ****     }
+ 696              		.loc 1 264 12 is_stmt 0 view .LVU145
+ 697 0012 0134     		adds	r4, r4, #1
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 21
+
+
+ 698              	.LVL58:
+ 699              	.L66:
+ 259:Core/Src/ssd1306.c ****         if (ssd1306_WriteChar(*str, Font, color) != *str) {
+ 700              		.loc 1 259 12 is_stmt 1 view .LVU146
+ 701 0014 2078     		ldrb	r0, [r4]	@ zero_extendqisi2
+ 702 0016 48B1     		cbz	r0, .L67
+ 260:Core/Src/ssd1306.c ****             // Char could not be written
+ 703              		.loc 1 260 9 view .LVU147
+ 260:Core/Src/ssd1306.c ****             // Char could not be written
+ 704              		.loc 1 260 13 is_stmt 0 view .LVU148
+ 705 0018 0095     		str	r5, [sp]
+ 706 001a 06AB     		add	r3, sp, #24
+ 707 001c 13E90E00 		ldmdb	r3, {r1, r2, r3}
+ 708 0020 FFF7FEFF 		bl	ssd1306_WriteChar
+ 709              	.LVL59:
+ 710 0024 0346     		mov	r3, r0
+ 260:Core/Src/ssd1306.c ****             // Char could not be written
+ 711              		.loc 1 260 53 discriminator 1 view .LVU149
+ 712 0026 2078     		ldrb	r0, [r4]	@ zero_extendqisi2
+ 260:Core/Src/ssd1306.c ****             // Char could not be written
+ 713              		.loc 1 260 12 discriminator 1 view .LVU150
+ 714 0028 8342     		cmp	r3, r0
+ 715 002a F2D0     		beq	.L70
+ 716              	.L67:
+ 269:Core/Src/ssd1306.c **** 
+ 717              		.loc 1 269 1 view .LVU151
+ 718 002c 07B0     		add	sp, sp, #28
+ 719              	.LCFI15:
+ 720              		.cfi_def_cfa_offset 12
+ 721              		@ sp needed
+ 722 002e 30BD     		pop	{r4, r5, pc}
+ 269:Core/Src/ssd1306.c **** 
+ 723              		.loc 1 269 1 view .LVU152
+ 724              		.cfi_endproc
+ 725              	.LFE229:
+ 727              		.section	.text.ssd1306_SetCursor,"ax",%progbits
+ 728              		.align	1
+ 729              		.global	ssd1306_SetCursor
+ 730              		.syntax unified
+ 731              		.thumb
+ 732              		.thumb_func
+ 734              	ssd1306_SetCursor:
+ 735              	.LVL60:
+ 736              	.LFB230:
+ 272:Core/Src/ssd1306.c ****     SSD1306.CurrentX = x;
+ 737              		.loc 1 272 46 is_stmt 1 view -0
+ 738              		.cfi_startproc
+ 739              		@ args = 0, pretend = 0, frame = 0
+ 740              		@ frame_needed = 0, uses_anonymous_args = 0
+ 741              		@ link register save eliminated.
+ 273:Core/Src/ssd1306.c ****     SSD1306.CurrentY = y;
+ 742              		.loc 1 273 5 view .LVU154
+ 273:Core/Src/ssd1306.c ****     SSD1306.CurrentY = y;
+ 743              		.loc 1 273 22 is_stmt 0 view .LVU155
+ 744 0000 014B     		ldr	r3, .L72
+ 745 0002 1880     		strh	r0, [r3]	@ movhi
+ 274:Core/Src/ssd1306.c **** }
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 22
+
+
+ 746              		.loc 1 274 5 is_stmt 1 view .LVU156
+ 274:Core/Src/ssd1306.c **** }
+ 747              		.loc 1 274 22 is_stmt 0 view .LVU157
+ 748 0004 5980     		strh	r1, [r3, #2]	@ movhi
+ 275:Core/Src/ssd1306.c **** 
+ 749              		.loc 1 275 1 view .LVU158
+ 750 0006 7047     		bx	lr
+ 751              	.L73:
+ 752              		.align	2
+ 753              	.L72:
+ 754 0008 00000000 		.word	SSD1306
+ 755              		.cfi_endproc
+ 756              	.LFE230:
+ 758              		.section	.text.ssd1306_Line,"ax",%progbits
+ 759              		.align	1
+ 760              		.global	ssd1306_Line
+ 761              		.syntax unified
+ 762              		.thumb
+ 763              		.thumb_func
+ 765              	ssd1306_Line:
+ 766              	.LVL61:
+ 767              	.LFB231:
+ 278:Core/Src/ssd1306.c ****     int32_t deltaX = abs(x2 - x1);
+ 768              		.loc 1 278 88 is_stmt 1 view -0
+ 769              		.cfi_startproc
+ 770              		@ args = 4, pretend = 0, frame = 8
+ 771              		@ frame_needed = 0, uses_anonymous_args = 0
+ 278:Core/Src/ssd1306.c ****     int32_t deltaX = abs(x2 - x1);
+ 772              		.loc 1 278 88 is_stmt 0 view .LVU160
+ 773 0000 2DE9F04F 		push	{r4, r5, r6, r7, r8, r9, r10, fp, lr}
+ 774              	.LCFI16:
+ 775              		.cfi_def_cfa_offset 36
+ 776              		.cfi_offset 4, -36
+ 777              		.cfi_offset 5, -32
+ 778              		.cfi_offset 6, -28
+ 779              		.cfi_offset 7, -24
+ 780              		.cfi_offset 8, -20
+ 781              		.cfi_offset 9, -16
+ 782              		.cfi_offset 10, -12
+ 783              		.cfi_offset 11, -8
+ 784              		.cfi_offset 14, -4
+ 785 0004 83B0     		sub	sp, sp, #12
+ 786              	.LCFI17:
+ 787              		.cfi_def_cfa_offset 48
+ 788 0006 0446     		mov	r4, r0
+ 789 0008 0E46     		mov	r6, r1
+ 790 000a 9146     		mov	r9, r2
+ 791 000c 9B46     		mov	fp, r3
+ 792 000e 9DF830A0 		ldrb	r10, [sp, #48]	@ zero_extendqisi2
+ 279:Core/Src/ssd1306.c ****     int32_t deltaY = abs(y2 - y1);
+ 793              		.loc 1 279 5 is_stmt 1 view .LVU161
+ 279:Core/Src/ssd1306.c ****     int32_t deltaY = abs(y2 - y1);
+ 794              		.loc 1 279 29 is_stmt 0 view .LVU162
+ 795 0012 A2EB0008 		sub	r8, r2, r0
+ 279:Core/Src/ssd1306.c ****     int32_t deltaY = abs(y2 - y1);
+ 796              		.loc 1 279 13 view .LVU163
+ 797 0016 B8F1000F 		cmp	r8, #0
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 23
+
+
+ 798 001a B8BF     		it	lt
+ 799 001c C8F10008 		rsblt	r8, r8, #0
+ 800              	.LVL62:
+ 280:Core/Src/ssd1306.c ****     int32_t signX = ((x1 < x2) ? 1 : -1);
+ 801              		.loc 1 280 5 is_stmt 1 view .LVU164
+ 280:Core/Src/ssd1306.c ****     int32_t signX = ((x1 < x2) ? 1 : -1);
+ 802              		.loc 1 280 29 is_stmt 0 view .LVU165
+ 803 0020 5F1A     		subs	r7, r3, r1
+ 280:Core/Src/ssd1306.c ****     int32_t signX = ((x1 < x2) ? 1 : -1);
+ 804              		.loc 1 280 13 view .LVU166
+ 805 0022 002F     		cmp	r7, #0
+ 806 0024 B8BF     		it	lt
+ 807 0026 7F42     		rsblt	r7, r7, #0
+ 808              	.LVL63:
+ 281:Core/Src/ssd1306.c ****     int32_t signY = ((y1 < y2) ? 1 : -1);
+ 809              		.loc 1 281 5 is_stmt 1 view .LVU167
+ 281:Core/Src/ssd1306.c ****     int32_t signY = ((y1 < y2) ? 1 : -1);
+ 810              		.loc 1 281 36 is_stmt 0 view .LVU168
+ 811 0028 8242     		cmp	r2, r0
+ 812 002a 0DD9     		bls	.L81
+ 281:Core/Src/ssd1306.c ****     int32_t signY = ((y1 < y2) ? 1 : -1);
+ 813              		.loc 1 281 13 discriminator 1 view .LVU169
+ 814 002c 0123     		movs	r3, #1
+ 815              	.LVL64:
+ 281:Core/Src/ssd1306.c ****     int32_t signY = ((y1 < y2) ? 1 : -1);
+ 816              		.loc 1 281 13 discriminator 1 view .LVU170
+ 817 002e 0093     		str	r3, [sp]
+ 818              	.L75:
+ 819              	.LVL65:
+ 282:Core/Src/ssd1306.c ****     int32_t error = deltaX - deltaY;
+ 820              		.loc 1 282 5 is_stmt 1 view .LVU171
+ 282:Core/Src/ssd1306.c ****     int32_t error = deltaX - deltaY;
+ 821              		.loc 1 282 36 is_stmt 0 view .LVU172
+ 822 0030 B345     		cmp	fp, r6
+ 823 0032 0DD9     		bls	.L82
+ 282:Core/Src/ssd1306.c ****     int32_t error = deltaX - deltaY;
+ 824              		.loc 1 282 13 discriminator 1 view .LVU173
+ 825 0034 0123     		movs	r3, #1
+ 826 0036 0193     		str	r3, [sp, #4]
+ 827              	.L76:
+ 828              	.LVL66:
+ 283:Core/Src/ssd1306.c ****     int32_t error2;
+ 829              		.loc 1 283 5 is_stmt 1 view .LVU174
+ 283:Core/Src/ssd1306.c ****     int32_t error2;
+ 830              		.loc 1 283 13 is_stmt 0 view .LVU175
+ 831 0038 A8EB0705 		sub	r5, r8, r7
+ 832              	.LVL67:
+ 284:Core/Src/ssd1306.c ****     
+ 833              		.loc 1 284 5 is_stmt 1 view .LVU176
+ 286:Core/Src/ssd1306.c **** 
+ 834              		.loc 1 286 5 view .LVU177
+ 835 003c 5246     		mov	r2, r10
+ 836              	.LVL68:
+ 286:Core/Src/ssd1306.c **** 
+ 837              		.loc 1 286 5 is_stmt 0 view .LVU178
+ 838 003e 5946     		mov	r1, fp
+ 839              	.LVL69:
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 24
+
+
+ 286:Core/Src/ssd1306.c **** 
+ 840              		.loc 1 286 5 view .LVU179
+ 841 0040 4846     		mov	r0, r9
+ 842              	.LVL70:
+ 286:Core/Src/ssd1306.c **** 
+ 843              		.loc 1 286 5 view .LVU180
+ 844 0042 FFF7FEFF 		bl	ssd1306_DrawPixel
+ 845              	.LVL71:
+ 288:Core/Src/ssd1306.c ****         ssd1306_DrawPixel(x1, y1, color);
+ 846              		.loc 1 288 5 is_stmt 1 view .LVU181
+ 288:Core/Src/ssd1306.c ****         ssd1306_DrawPixel(x1, y1, color);
+ 847              		.loc 1 288 10 is_stmt 0 view .LVU182
+ 848 0046 1BE0     		b	.L77
+ 849              	.LVL72:
+ 850              	.L81:
+ 281:Core/Src/ssd1306.c ****     int32_t signY = ((y1 < y2) ? 1 : -1);
+ 851              		.loc 1 281 13 discriminator 2 view .LVU183
+ 852 0048 4FF0FF33 		mov	r3, #-1
+ 853              	.LVL73:
+ 281:Core/Src/ssd1306.c ****     int32_t signY = ((y1 < y2) ? 1 : -1);
+ 854              		.loc 1 281 13 discriminator 2 view .LVU184
+ 855 004c 0093     		str	r3, [sp]
+ 856 004e EFE7     		b	.L75
+ 857              	.LVL74:
+ 858              	.L82:
+ 282:Core/Src/ssd1306.c ****     int32_t error = deltaX - deltaY;
+ 859              		.loc 1 282 13 discriminator 2 view .LVU185
+ 860 0050 4FF0FF33 		mov	r3, #-1
+ 861 0054 0193     		str	r3, [sp, #4]
+ 862 0056 EFE7     		b	.L76
+ 863              	.LVL75:
+ 864              	.L80:
+ 289:Core/Src/ssd1306.c ****         error2 = error * 2;
+ 865              		.loc 1 289 9 is_stmt 1 view .LVU186
+ 866 0058 5246     		mov	r2, r10
+ 867 005a 3146     		mov	r1, r6
+ 868 005c 2046     		mov	r0, r4
+ 869 005e FFF7FEFF 		bl	ssd1306_DrawPixel
+ 870              	.LVL76:
+ 290:Core/Src/ssd1306.c ****         if(error2 > -deltaY) {
+ 871              		.loc 1 290 9 view .LVU187
+ 290:Core/Src/ssd1306.c ****         if(error2 > -deltaY) {
+ 872              		.loc 1 290 16 is_stmt 0 view .LVU188
+ 873 0062 6B00     		lsls	r3, r5, #1
+ 874              	.LVL77:
+ 291:Core/Src/ssd1306.c ****             error -= deltaY;
+ 875              		.loc 1 291 9 is_stmt 1 view .LVU189
+ 291:Core/Src/ssd1306.c ****             error -= deltaY;
+ 876              		.loc 1 291 21 is_stmt 0 view .LVU190
+ 877 0064 7A42     		rsbs	r2, r7, #0
+ 291:Core/Src/ssd1306.c ****             error -= deltaY;
+ 878              		.loc 1 291 11 view .LVU191
+ 879 0066 B2EB450F 		cmp	r2, r5, lsl #1
+ 880 006a 03DA     		bge	.L78
+ 292:Core/Src/ssd1306.c ****             x1 += signX;
+ 881              		.loc 1 292 13 is_stmt 1 view .LVU192
+ 292:Core/Src/ssd1306.c ****             x1 += signX;
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 25
+
+
+ 882              		.loc 1 292 19 is_stmt 0 view .LVU193
+ 883 006c ED1B     		subs	r5, r5, r7
+ 884              	.LVL78:
+ 293:Core/Src/ssd1306.c ****         }
+ 885              		.loc 1 293 13 is_stmt 1 view .LVU194
+ 293:Core/Src/ssd1306.c ****         }
+ 886              		.loc 1 293 16 is_stmt 0 view .LVU195
+ 887 006e 009A     		ldr	r2, [sp]
+ 888 0070 1444     		add	r4, r4, r2
+ 889              	.LVL79:
+ 293:Core/Src/ssd1306.c ****         }
+ 890              		.loc 1 293 16 view .LVU196
+ 891 0072 E4B2     		uxtb	r4, r4
+ 892              	.L78:
+ 893              	.LVL80:
+ 296:Core/Src/ssd1306.c ****             error += deltaX;
+ 894              		.loc 1 296 9 is_stmt 1 view .LVU197
+ 296:Core/Src/ssd1306.c ****             error += deltaX;
+ 895              		.loc 1 296 11 is_stmt 0 view .LVU198
+ 896 0074 9845     		cmp	r8, r3
+ 897 0076 03DD     		ble	.L77
+ 297:Core/Src/ssd1306.c ****             y1 += signY;
+ 898              		.loc 1 297 13 is_stmt 1 view .LVU199
+ 297:Core/Src/ssd1306.c ****             y1 += signY;
+ 899              		.loc 1 297 19 is_stmt 0 view .LVU200
+ 900 0078 4544     		add	r5, r5, r8
+ 901              	.LVL81:
+ 298:Core/Src/ssd1306.c ****         }
+ 902              		.loc 1 298 13 is_stmt 1 view .LVU201
+ 298:Core/Src/ssd1306.c ****         }
+ 903              		.loc 1 298 16 is_stmt 0 view .LVU202
+ 904 007a 019B     		ldr	r3, [sp, #4]
+ 905              	.LVL82:
+ 298:Core/Src/ssd1306.c ****         }
+ 906              		.loc 1 298 16 view .LVU203
+ 907 007c 1E44     		add	r6, r6, r3
+ 908              	.LVL83:
+ 298:Core/Src/ssd1306.c ****         }
+ 909              		.loc 1 298 16 view .LVU204
+ 910 007e F6B2     		uxtb	r6, r6
+ 911              	.LVL84:
+ 912              	.L77:
+ 288:Core/Src/ssd1306.c ****         ssd1306_DrawPixel(x1, y1, color);
+ 913              		.loc 1 288 22 is_stmt 1 view .LVU205
+ 914 0080 4C45     		cmp	r4, r9
+ 915 0082 E9D1     		bne	.L80
+ 288:Core/Src/ssd1306.c ****         ssd1306_DrawPixel(x1, y1, color);
+ 916              		.loc 1 288 22 is_stmt 0 discriminator 1 view .LVU206
+ 917 0084 5E45     		cmp	r6, fp
+ 918 0086 E7D1     		bne	.L80
+ 302:Core/Src/ssd1306.c **** 
+ 919              		.loc 1 302 1 view .LVU207
+ 920 0088 03B0     		add	sp, sp, #12
+ 921              	.LCFI18:
+ 922              		.cfi_def_cfa_offset 36
+ 923              	.LVL85:
+ 302:Core/Src/ssd1306.c **** 
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 26
+
+
+ 924              		.loc 1 302 1 view .LVU208
+ 925              		@ sp needed
+ 926 008a BDE8F08F 		pop	{r4, r5, r6, r7, r8, r9, r10, fp, pc}
+ 302:Core/Src/ssd1306.c **** 
+ 927              		.loc 1 302 1 view .LVU209
+ 928              		.cfi_endproc
+ 929              	.LFE231:
+ 931              		.section	.text.ssd1306_Polyline,"ax",%progbits
+ 932              		.align	1
+ 933              		.global	ssd1306_Polyline
+ 934              		.syntax unified
+ 935              		.thumb
+ 936              		.thumb_func
+ 938              	ssd1306_Polyline:
+ 939              	.LVL86:
+ 940              	.LFB232:
+ 305:Core/Src/ssd1306.c ****     uint16_t i;
+ 941              		.loc 1 305 97 is_stmt 1 view -0
+ 942              		.cfi_startproc
+ 943              		@ args = 0, pretend = 0, frame = 0
+ 944              		@ frame_needed = 0, uses_anonymous_args = 0
+ 306:Core/Src/ssd1306.c ****     if(par_vertex == NULL) {
+ 945              		.loc 1 306 5 view .LVU211
+ 307:Core/Src/ssd1306.c ****         return;
+ 946              		.loc 1 307 5 view .LVU212
+ 307:Core/Src/ssd1306.c ****         return;
+ 947              		.loc 1 307 7 is_stmt 0 view .LVU213
+ 948 0000 E0B1     		cbz	r0, .L89
+ 305:Core/Src/ssd1306.c ****     uint16_t i;
+ 949              		.loc 1 305 97 view .LVU214
+ 950 0002 F0B5     		push	{r4, r5, r6, r7, lr}
+ 951              	.LCFI19:
+ 952              		.cfi_def_cfa_offset 20
+ 953              		.cfi_offset 4, -20
+ 954              		.cfi_offset 5, -16
+ 955              		.cfi_offset 6, -12
+ 956              		.cfi_offset 7, -8
+ 957              		.cfi_offset 14, -4
+ 958 0004 83B0     		sub	sp, sp, #12
+ 959              	.LCFI20:
+ 960              		.cfi_def_cfa_offset 32
+ 961 0006 0E46     		mov	r6, r1
+ 962 0008 1746     		mov	r7, r2
+ 963 000a 0546     		mov	r5, r0
+ 311:Core/Src/ssd1306.c ****         ssd1306_Line(par_vertex[i - 1].x, par_vertex[i - 1].y, par_vertex[i].x, par_vertex[i].y, co
+ 964              		.loc 1 311 11 view .LVU215
+ 965 000c 0124     		movs	r4, #1
+ 966 000e 11E0     		b	.L86
+ 967              	.LVL87:
+ 968              	.L87:
+ 312:Core/Src/ssd1306.c ****     }
+ 969              		.loc 1 312 9 is_stmt 1 view .LVU216
+ 312:Core/Src/ssd1306.c ****     }
+ 970              		.loc 1 312 35 is_stmt 0 view .LVU217
+ 971 0010 04F10043 		add	r3, r4, #-2147483648
+ 972 0014 013B     		subs	r3, r3, #1
+ 312:Core/Src/ssd1306.c ****     }
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 27
+
+
+ 973              		.loc 1 312 32 view .LVU218
+ 974 0016 05EB4302 		add	r2, r5, r3, lsl #1
+ 312:Core/Src/ssd1306.c ****     }
+ 975              		.loc 1 312 39 view .LVU219
+ 976 001a 15F81300 		ldrb	r0, [r5, r3, lsl #1]	@ zero_extendqisi2
+ 312:Core/Src/ssd1306.c ****     }
+ 977              		.loc 1 312 60 view .LVU220
+ 978 001e 5178     		ldrb	r1, [r2, #1]	@ zero_extendqisi2
+ 312:Core/Src/ssd1306.c ****     }
+ 979              		.loc 1 312 74 view .LVU221
+ 980 0020 05EB4403 		add	r3, r5, r4, lsl #1
+ 312:Core/Src/ssd1306.c ****     }
+ 981              		.loc 1 312 77 view .LVU222
+ 982 0024 15F81420 		ldrb	r2, [r5, r4, lsl #1]	@ zero_extendqisi2
+ 312:Core/Src/ssd1306.c ****     }
+ 983              		.loc 1 312 94 view .LVU223
+ 984 0028 5B78     		ldrb	r3, [r3, #1]	@ zero_extendqisi2
+ 312:Core/Src/ssd1306.c ****     }
+ 985              		.loc 1 312 9 view .LVU224
+ 986 002a 0097     		str	r7, [sp]
+ 987 002c FFF7FEFF 		bl	ssd1306_Line
+ 988              	.LVL88:
+ 311:Core/Src/ssd1306.c ****         ssd1306_Line(par_vertex[i - 1].x, par_vertex[i - 1].y, par_vertex[i].x, par_vertex[i].y, co
+ 989              		.loc 1 311 31 is_stmt 1 discriminator 3 view .LVU225
+ 990 0030 0134     		adds	r4, r4, #1
+ 991              	.LVL89:
+ 311:Core/Src/ssd1306.c ****         ssd1306_Line(par_vertex[i - 1].x, par_vertex[i - 1].y, par_vertex[i].x, par_vertex[i].y, co
+ 992              		.loc 1 311 31 is_stmt 0 discriminator 3 view .LVU226
+ 993 0032 A4B2     		uxth	r4, r4
+ 994              	.LVL90:
+ 995              	.L86:
+ 311:Core/Src/ssd1306.c ****         ssd1306_Line(par_vertex[i - 1].x, par_vertex[i - 1].y, par_vertex[i].x, par_vertex[i].y, co
+ 996              		.loc 1 311 18 is_stmt 1 discriminator 1 view .LVU227
+ 997 0034 B442     		cmp	r4, r6
+ 998 0036 EBD3     		bcc	.L87
+ 316:Core/Src/ssd1306.c **** 
+ 999              		.loc 1 316 1 is_stmt 0 view .LVU228
+ 1000 0038 03B0     		add	sp, sp, #12
+ 1001              	.LCFI21:
+ 1002              		.cfi_def_cfa_offset 20
+ 1003              		@ sp needed
+ 1004 003a F0BD     		pop	{r4, r5, r6, r7, pc}
+ 1005              	.LVL91:
+ 1006              	.L89:
+ 1007              	.LCFI22:
+ 1008              		.cfi_def_cfa_offset 0
+ 1009              		.cfi_restore 4
+ 1010              		.cfi_restore 5
+ 1011              		.cfi_restore 6
+ 1012              		.cfi_restore 7
+ 1013              		.cfi_restore 14
+ 316:Core/Src/ssd1306.c **** 
+ 1014              		.loc 1 316 1 view .LVU229
+ 1015 003c 7047     		bx	lr
+ 1016              		.cfi_endproc
+ 1017              	.LFE232:
+ 1019              		.section	.text.ssd1306_DrawArc,"ax",%progbits
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 28
+
+
+ 1020              		.align	1
+ 1021              		.global	ssd1306_DrawArc
+ 1022              		.syntax unified
+ 1023              		.thumb
+ 1024              		.thumb_func
+ 1026              	ssd1306_DrawArc:
+ 1027              	.LVL92:
+ 1028              	.LFB235:
+ 334:Core/Src/ssd1306.c **** 
+ 335:Core/Src/ssd1306.c **** /*
+ 336:Core/Src/ssd1306.c ****  * DrawArc. Draw angle is beginning from 4 quart of trigonometric circle (3pi/2)
+ 337:Core/Src/ssd1306.c ****  * start_angle in degree
+ 338:Core/Src/ssd1306.c ****  * sweep in degree
+ 339:Core/Src/ssd1306.c ****  */
+ 340:Core/Src/ssd1306.c **** void ssd1306_DrawArc(uint8_t x, uint8_t y, uint8_t radius, uint16_t start_angle, uint16_t sweep, SS
+ 1029              		.loc 1 340 119 is_stmt 1 view -0
+ 1030              		.cfi_startproc
+ 1031              		@ args = 8, pretend = 0, frame = 0
+ 1032              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1033              		.loc 1 340 119 is_stmt 0 view .LVU231
+ 1034 0000 2DE9F04F 		push	{r4, r5, r6, r7, r8, r9, r10, fp, lr}
+ 1035              	.LCFI23:
+ 1036              		.cfi_def_cfa_offset 36
+ 1037              		.cfi_offset 4, -36
+ 1038              		.cfi_offset 5, -32
+ 1039              		.cfi_offset 6, -28
+ 1040              		.cfi_offset 7, -24
+ 1041              		.cfi_offset 8, -20
+ 1042              		.cfi_offset 9, -16
+ 1043              		.cfi_offset 10, -12
+ 1044              		.cfi_offset 11, -8
+ 1045              		.cfi_offset 14, -4
+ 1046 0004 2DED068B 		vpush.64	{d8, d9, d10}
+ 1047              	.LCFI24:
+ 1048              		.cfi_def_cfa_offset 60
+ 1049              		.cfi_offset 80, -60
+ 1050              		.cfi_offset 81, -56
+ 1051              		.cfi_offset 82, -52
+ 1052              		.cfi_offset 83, -48
+ 1053              		.cfi_offset 84, -44
+ 1054              		.cfi_offset 85, -40
+ 1055 0008 83B0     		sub	sp, sp, #12
+ 1056              	.LCFI25:
+ 1057              		.cfi_def_cfa_offset 72
+ 1058 000a 8246     		mov	r10, r0
+ 1059 000c 8946     		mov	r9, r1
+ 1060 000e 09EE902A 		vmov	s19, r2	@ int
+ 1061 0012 1D46     		mov	r5, r3
+ 1062 0014 9DF84CB0 		ldrb	fp, [sp, #76]	@ zero_extendqisi2
+ 341:Core/Src/ssd1306.c ****     static const uint8_t CIRCLE_APPROXIMATION_SEGMENTS = 36;
+ 1063              		.loc 1 341 5 is_stmt 1 view .LVU232
+ 342:Core/Src/ssd1306.c ****     float approx_degree;
+ 1064              		.loc 1 342 5 view .LVU233
+ 343:Core/Src/ssd1306.c ****     uint32_t approx_segments;
+ 1065              		.loc 1 343 5 view .LVU234
+ 344:Core/Src/ssd1306.c ****     uint8_t xp1,xp2;
+ 1066              		.loc 1 344 5 view .LVU235
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 29
+
+
+ 345:Core/Src/ssd1306.c ****     uint8_t yp1,yp2;
+ 1067              		.loc 1 345 5 view .LVU236
+ 346:Core/Src/ssd1306.c ****     uint32_t count;
+ 1068              		.loc 1 346 5 view .LVU237
+ 347:Core/Src/ssd1306.c ****     uint32_t loc_sweep;
+ 1069              		.loc 1 347 5 view .LVU238
+ 348:Core/Src/ssd1306.c ****     float rad;
+ 1070              		.loc 1 348 5 view .LVU239
+ 349:Core/Src/ssd1306.c ****     
+ 350:Core/Src/ssd1306.c ****     loc_sweep = ssd1306_NormalizeTo0_360(sweep);
+ 1071              		.loc 1 350 5 view .LVU240
+ 1072              		.loc 1 350 17 is_stmt 0 view .LVU241
+ 1073 0018 BDF84800 		ldrh	r0, [sp, #72]
+ 1074              	.LVL93:
+ 1075              		.loc 1 350 17 view .LVU242
+ 1076 001c FFF7FEFF 		bl	ssd1306_NormalizeTo0_360
+ 1077              	.LVL94:
+ 1078              		.loc 1 350 17 view .LVU243
+ 1079 0020 0446     		mov	r4, r0
+ 1080              	.LVL95:
+ 351:Core/Src/ssd1306.c ****     
+ 352:Core/Src/ssd1306.c ****     count = (ssd1306_NormalizeTo0_360(start_angle) * CIRCLE_APPROXIMATION_SEGMENTS) / 360;
+ 1081              		.loc 1 352 5 is_stmt 1 view .LVU244
+ 1082              		.loc 1 352 14 is_stmt 0 view .LVU245
+ 1083 0022 2846     		mov	r0, r5
+ 1084              	.LVL96:
+ 1085              		.loc 1 352 14 view .LVU246
+ 1086 0024 FFF7FEFF 		bl	ssd1306_NormalizeTo0_360
+ 1087              	.LVL97:
+ 1088              		.loc 1 352 85 discriminator 1 view .LVU247
+ 1089 0028 3C4B     		ldr	r3, .L99
+ 1090 002a 83FB0023 		smull	r2, r3, r3, r0
+ 1091 002e C717     		asrs	r7, r0, #31
+ 1092 0030 C7EBA307 		rsb	r7, r7, r3, asr #2
+ 1093              	.LVL98:
+ 353:Core/Src/ssd1306.c ****     approx_segments = (loc_sweep * CIRCLE_APPROXIMATION_SEGMENTS) / 360;
+ 1094              		.loc 1 353 5 is_stmt 1 view .LVU248
+ 1095              		.loc 1 353 34 is_stmt 0 view .LVU249
+ 1096 0034 04EBC408 		add	r8, r4, r4, lsl #3
+ 1097              		.loc 1 353 21 view .LVU250
+ 1098 0038 C8F35C08 		ubfx	r8, r8, #1, #29
+ 1099 003c 384B     		ldr	r3, .L99+4
+ 1100 003e A3FB0838 		umull	r3, r8, r3, r8
+ 1101 0042 4FEA9808 		lsr	r8, r8, #2
+ 1102              	.LVL99:
+ 354:Core/Src/ssd1306.c ****     approx_degree = loc_sweep / (float)approx_segments;
+ 1103              		.loc 1 354 5 is_stmt 1 view .LVU251
+ 1104              		.loc 1 354 31 is_stmt 0 view .LVU252
+ 1105 0046 07EE904A 		vmov	s15, r4	@ int
+ 1106 004a B8EE67AA 		vcvt.f32.u32	s20, s15
+ 1107              		.loc 1 354 33 view .LVU253
+ 1108 004e 07EE908A 		vmov	s15, r8	@ int
+ 1109 0052 F8EE677A 		vcvt.f32.u32	s15, s15
+ 1110              		.loc 1 354 19 view .LVU254
+ 1111 0056 8AEE279A 		vdiv.f32	s18, s20, s15
+ 1112              	.LVL100:
+ 355:Core/Src/ssd1306.c ****     while(count < approx_segments)
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 30
+
+
+ 1113              		.loc 1 355 5 is_stmt 1 view .LVU255
+ 1114              		.loc 1 355 10 is_stmt 0 view .LVU256
+ 1115 005a 26E0     		b	.L93
+ 1116              	.LVL101:
+ 1117              	.L94:
+ 356:Core/Src/ssd1306.c ****     {
+ 357:Core/Src/ssd1306.c ****         rad = ssd1306_DegToRad(count*approx_degree);
+ 358:Core/Src/ssd1306.c ****         xp1 = x + (int8_t)(sinf(rad)*radius);
+ 359:Core/Src/ssd1306.c ****         yp1 = y + (int8_t)(cosf(rad)*radius);    
+ 360:Core/Src/ssd1306.c ****         count++;
+ 361:Core/Src/ssd1306.c ****         if(count != approx_segments) {
+ 362:Core/Src/ssd1306.c ****             rad = ssd1306_DegToRad(count*approx_degree);
+ 363:Core/Src/ssd1306.c ****         } else {
+ 364:Core/Src/ssd1306.c ****             rad = ssd1306_DegToRad(loc_sweep);
+ 1118              		.loc 1 364 13 is_stmt 1 view .LVU257
+ 1119              		.loc 1 364 19 is_stmt 0 view .LVU258
+ 1120 005c B0EE4A0A 		vmov.f32	s0, s20
+ 1121 0060 FFF7FEFF 		bl	ssd1306_DegToRad
+ 1122              	.LVL102:
+ 1123 0064 F0EE408A 		vmov.f32	s17, s0
+ 1124              	.LVL103:
+ 1125              	.L95:
+ 365:Core/Src/ssd1306.c ****         }
+ 366:Core/Src/ssd1306.c ****         xp2 = x + (int8_t)(sinf(rad)*radius);
+ 1126              		.loc 1 366 9 is_stmt 1 view .LVU259
+ 1127              		.loc 1 366 28 is_stmt 0 view .LVU260
+ 1128 0068 B0EE680A 		vmov.f32	s0, s17
+ 1129 006c FFF7FEFF 		bl	sinf
+ 1130              	.LVL104:
+ 1131              		.loc 1 366 37 discriminator 1 view .LVU261
+ 1132 0070 68EE007A 		vmul.f32	s15, s16, s0
+ 1133              		.loc 1 366 19 discriminator 1 view .LVU262
+ 1134 0074 FDEEE77A 		vcvt.s32.f32	s15, s15
+ 1135 0078 17EE906A 		vmov	r6, s15	@ int
+ 1136              		.loc 1 366 13 discriminator 1 view .LVU263
+ 1137 007c 5AFA86F6 		uxtab	r6, r10, r6
+ 1138 0080 F6B2     		uxtb	r6, r6
+ 1139              	.LVL105:
+ 367:Core/Src/ssd1306.c ****         yp2 = y + (int8_t)(cosf(rad)*radius);    
+ 1140              		.loc 1 367 9 is_stmt 1 view .LVU264
+ 1141              		.loc 1 367 28 is_stmt 0 view .LVU265
+ 1142 0082 B0EE680A 		vmov.f32	s0, s17
+ 1143 0086 FFF7FEFF 		bl	cosf
+ 1144              	.LVL106:
+ 1145              		.loc 1 367 37 discriminator 1 view .LVU266
+ 1146 008a 28EE008A 		vmul.f32	s16, s16, s0
+ 1147              		.loc 1 367 19 discriminator 1 view .LVU267
+ 1148 008e FDEEC87A 		vcvt.s32.f32	s15, s16
+ 1149 0092 17EE903A 		vmov	r3, s15	@ int
+ 1150              		.loc 1 367 13 discriminator 1 view .LVU268
+ 1151 0096 59FA83F3 		uxtab	r3, r9, r3
+ 1152              	.LVL107:
+ 368:Core/Src/ssd1306.c ****         ssd1306_Line(xp1,yp1,xp2,yp2,color);
+ 1153              		.loc 1 368 9 is_stmt 1 view .LVU269
+ 1154 009a CDF800B0 		str	fp, [sp]
+ 1155 009e DBB2     		uxtb	r3, r3
+ 1156              		.loc 1 368 9 is_stmt 0 view .LVU270
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 31
+
+
+ 1157 00a0 3246     		mov	r2, r6
+ 1158 00a2 2946     		mov	r1, r5
+ 1159 00a4 2046     		mov	r0, r4
+ 1160 00a6 FFF7FEFF 		bl	ssd1306_Line
+ 1161              	.LVL108:
+ 1162              	.L93:
+ 355:Core/Src/ssd1306.c ****     {
+ 1163              		.loc 1 355 17 is_stmt 1 view .LVU271
+ 1164 00aa 4745     		cmp	r7, r8
+ 1165 00ac 31D2     		bcs	.L98
+ 357:Core/Src/ssd1306.c ****         xp1 = x + (int8_t)(sinf(rad)*radius);
+ 1166              		.loc 1 357 9 view .LVU272
+ 357:Core/Src/ssd1306.c ****         xp1 = x + (int8_t)(sinf(rad)*radius);
+ 1167              		.loc 1 357 15 is_stmt 0 view .LVU273
+ 1168 00ae 07EE907A 		vmov	s15, r7	@ int
+ 1169 00b2 B8EE670A 		vcvt.f32.u32	s0, s15
+ 1170 00b6 20EE090A 		vmul.f32	s0, s0, s18
+ 1171 00ba FFF7FEFF 		bl	ssd1306_DegToRad
+ 1172              	.LVL109:
+ 1173 00be F0EE408A 		vmov.f32	s17, s0
+ 1174              	.LVL110:
+ 358:Core/Src/ssd1306.c ****         yp1 = y + (int8_t)(cosf(rad)*radius);    
+ 1175              		.loc 1 358 9 is_stmt 1 view .LVU274
+ 358:Core/Src/ssd1306.c ****         yp1 = y + (int8_t)(cosf(rad)*radius);    
+ 1176              		.loc 1 358 28 is_stmt 0 view .LVU275
+ 1177 00c2 FFF7FEFF 		bl	sinf
+ 1178              	.LVL111:
+ 358:Core/Src/ssd1306.c ****         yp1 = y + (int8_t)(cosf(rad)*radius);    
+ 1179              		.loc 1 358 37 discriminator 1 view .LVU276
+ 1180 00c6 B8EEE98A 		vcvt.f32.s32	s16, s19
+ 1181 00ca 60EE087A 		vmul.f32	s15, s0, s16
+ 358:Core/Src/ssd1306.c ****         yp1 = y + (int8_t)(cosf(rad)*radius);    
+ 1182              		.loc 1 358 19 discriminator 1 view .LVU277
+ 1183 00ce FDEEE77A 		vcvt.s32.f32	s15, s15
+ 1184 00d2 17EE904A 		vmov	r4, s15	@ int
+ 358:Core/Src/ssd1306.c ****         yp1 = y + (int8_t)(cosf(rad)*radius);    
+ 1185              		.loc 1 358 13 discriminator 1 view .LVU278
+ 1186 00d6 5AFA84F4 		uxtab	r4, r10, r4
+ 1187 00da E4B2     		uxtb	r4, r4
+ 1188              	.LVL112:
+ 359:Core/Src/ssd1306.c ****         count++;
+ 1189              		.loc 1 359 9 is_stmt 1 view .LVU279
+ 359:Core/Src/ssd1306.c ****         count++;
+ 1190              		.loc 1 359 28 is_stmt 0 view .LVU280
+ 1191 00dc B0EE680A 		vmov.f32	s0, s17
+ 1192 00e0 FFF7FEFF 		bl	cosf
+ 1193              	.LVL113:
+ 359:Core/Src/ssd1306.c ****         count++;
+ 1194              		.loc 1 359 37 discriminator 1 view .LVU281
+ 1195 00e4 28EE000A 		vmul.f32	s0, s16, s0
+ 359:Core/Src/ssd1306.c ****         count++;
+ 1196              		.loc 1 359 19 discriminator 1 view .LVU282
+ 1197 00e8 FDEEC07A 		vcvt.s32.f32	s15, s0
+ 1198 00ec 17EE905A 		vmov	r5, s15	@ int
+ 359:Core/Src/ssd1306.c ****         count++;
+ 1199              		.loc 1 359 13 discriminator 1 view .LVU283
+ 1200 00f0 59FA85F5 		uxtab	r5, r9, r5
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 32
+
+
+ 1201 00f4 EDB2     		uxtb	r5, r5
+ 1202              	.LVL114:
+ 360:Core/Src/ssd1306.c ****         if(count != approx_segments) {
+ 1203              		.loc 1 360 9 is_stmt 1 view .LVU284
+ 360:Core/Src/ssd1306.c ****         if(count != approx_segments) {
+ 1204              		.loc 1 360 14 is_stmt 0 view .LVU285
+ 1205 00f6 0137     		adds	r7, r7, #1
+ 1206              	.LVL115:
+ 361:Core/Src/ssd1306.c ****             rad = ssd1306_DegToRad(count*approx_degree);
+ 1207              		.loc 1 361 9 is_stmt 1 view .LVU286
+ 361:Core/Src/ssd1306.c ****             rad = ssd1306_DegToRad(count*approx_degree);
+ 1208              		.loc 1 361 11 is_stmt 0 view .LVU287
+ 1209 00f8 B845     		cmp	r8, r7
+ 1210 00fa AFD0     		beq	.L94
+ 362:Core/Src/ssd1306.c ****         } else {
+ 1211              		.loc 1 362 13 is_stmt 1 view .LVU288
+ 362:Core/Src/ssd1306.c ****         } else {
+ 1212              		.loc 1 362 19 is_stmt 0 view .LVU289
+ 1213 00fc 07EE907A 		vmov	s15, r7	@ int
+ 1214 0100 B8EE670A 		vcvt.f32.u32	s0, s15
+ 1215 0104 20EE090A 		vmul.f32	s0, s0, s18
+ 1216 0108 FFF7FEFF 		bl	ssd1306_DegToRad
+ 1217              	.LVL116:
+ 1218 010c F0EE408A 		vmov.f32	s17, s0
+ 1219              	.LVL117:
+ 362:Core/Src/ssd1306.c ****         } else {
+ 1220              		.loc 1 362 19 view .LVU290
+ 1221 0110 AAE7     		b	.L95
+ 1222              	.LVL118:
+ 1223              	.L98:
+ 369:Core/Src/ssd1306.c ****     }
+ 370:Core/Src/ssd1306.c ****     
+ 371:Core/Src/ssd1306.c ****     return;
+ 372:Core/Src/ssd1306.c **** }
+ 1224              		.loc 1 372 1 view .LVU291
+ 1225 0112 03B0     		add	sp, sp, #12
+ 1226              	.LCFI26:
+ 1227              		.cfi_def_cfa_offset 60
+ 1228              		@ sp needed
+ 1229 0114 BDEC068B 		vldm	sp!, {d8-d10}
+ 1230              	.LCFI27:
+ 1231              		.cfi_restore 84
+ 1232              		.cfi_restore 85
+ 1233              		.cfi_restore 82
+ 1234              		.cfi_restore 83
+ 1235              		.cfi_restore 80
+ 1236              		.cfi_restore 81
+ 1237              		.cfi_def_cfa_offset 36
+ 1238              	.LVL119:
+ 1239              		.loc 1 372 1 view .LVU292
+ 1240 0118 BDE8F08F 		pop	{r4, r5, r6, r7, r8, r9, r10, fp, pc}
+ 1241              	.LVL120:
+ 1242              	.L100:
+ 1243              		.loc 1 372 1 view .LVU293
+ 1244              		.align	2
+ 1245              	.L99:
+ 1246 011c 67666666 		.word	1717986919
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 33
+
+
+ 1247 0120 176CC116 		.word	381774871
+ 1248              		.cfi_endproc
+ 1249              	.LFE235:
+ 1251              		.section	.text.ssd1306_DrawArcWithRadiusLine,"ax",%progbits
+ 1252              		.align	1
+ 1253              		.global	ssd1306_DrawArcWithRadiusLine
+ 1254              		.syntax unified
+ 1255              		.thumb
+ 1256              		.thumb_func
+ 1258              	ssd1306_DrawArcWithRadiusLine:
+ 1259              	.LVL121:
+ 1260              	.LFB236:
+ 373:Core/Src/ssd1306.c **** 
+ 374:Core/Src/ssd1306.c **** /*
+ 375:Core/Src/ssd1306.c ****  * Draw arc with radius line
+ 376:Core/Src/ssd1306.c ****  * Angle is beginning from 4 quart of trigonometric circle (3pi/2)
+ 377:Core/Src/ssd1306.c ****  * start_angle: start angle in degree
+ 378:Core/Src/ssd1306.c ****  * sweep: finish angle in degree
+ 379:Core/Src/ssd1306.c ****  */
+ 380:Core/Src/ssd1306.c **** void ssd1306_DrawArcWithRadiusLine(uint8_t x, uint8_t y, uint8_t radius, uint16_t start_angle, uint
+ 1261              		.loc 1 380 133 is_stmt 1 view -0
+ 1262              		.cfi_startproc
+ 1263              		@ args = 8, pretend = 0, frame = 16
+ 1264              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1265              		.loc 1 380 133 is_stmt 0 view .LVU295
+ 1266 0000 2DE9F04F 		push	{r4, r5, r6, r7, r8, r9, r10, fp, lr}
+ 1267              	.LCFI28:
+ 1268              		.cfi_def_cfa_offset 36
+ 1269              		.cfi_offset 4, -36
+ 1270              		.cfi_offset 5, -32
+ 1271              		.cfi_offset 6, -28
+ 1272              		.cfi_offset 7, -24
+ 1273              		.cfi_offset 8, -20
+ 1274              		.cfi_offset 9, -16
+ 1275              		.cfi_offset 10, -12
+ 1276              		.cfi_offset 11, -8
+ 1277              		.cfi_offset 14, -4
+ 1278 0004 2DED048B 		vpush.64	{d8, d9}
+ 1279              	.LCFI29:
+ 1280              		.cfi_def_cfa_offset 52
+ 1281              		.cfi_offset 80, -52
+ 1282              		.cfi_offset 81, -48
+ 1283              		.cfi_offset 82, -44
+ 1284              		.cfi_offset 83, -40
+ 1285 0008 87B0     		sub	sp, sp, #28
+ 1286              	.LCFI30:
+ 1287              		.cfi_def_cfa_offset 80
+ 1288 000a 8246     		mov	r10, r0
+ 1289 000c 8B46     		mov	fp, r1
+ 1290 000e 08EE902A 		vmov	s17, r2	@ int
+ 1291 0012 1D46     		mov	r5, r3
+ 1292 0014 9DF85430 		ldrb	r3, [sp, #84]	@ zero_extendqisi2
+ 1293              	.LVL122:
+ 1294              		.loc 1 380 133 view .LVU296
+ 1295 0018 0393     		str	r3, [sp, #12]
+ 381:Core/Src/ssd1306.c ****     const uint32_t CIRCLE_APPROXIMATION_SEGMENTS = 36;
+ 1296              		.loc 1 381 5 is_stmt 1 view .LVU297
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 34
+
+
+ 1297              	.LVL123:
+ 382:Core/Src/ssd1306.c ****     float approx_degree;
+ 1298              		.loc 1 382 5 view .LVU298
+ 383:Core/Src/ssd1306.c ****     uint32_t approx_segments;
+ 1299              		.loc 1 383 5 view .LVU299
+ 384:Core/Src/ssd1306.c ****     uint8_t xp1;
+ 1300              		.loc 1 384 5 view .LVU300
+ 385:Core/Src/ssd1306.c ****     uint8_t xp2 = 0;
+ 1301              		.loc 1 385 5 view .LVU301
+ 386:Core/Src/ssd1306.c ****     uint8_t yp1;
+ 1302              		.loc 1 386 5 view .LVU302
+ 387:Core/Src/ssd1306.c ****     uint8_t yp2 = 0;
+ 1303              		.loc 1 387 5 view .LVU303
+ 388:Core/Src/ssd1306.c ****     uint32_t count;
+ 1304              		.loc 1 388 5 view .LVU304
+ 389:Core/Src/ssd1306.c ****     uint32_t loc_sweep;
+ 1305              		.loc 1 389 5 view .LVU305
+ 390:Core/Src/ssd1306.c ****     float rad;
+ 1306              		.loc 1 390 5 view .LVU306
+ 391:Core/Src/ssd1306.c ****     
+ 392:Core/Src/ssd1306.c ****     loc_sweep = ssd1306_NormalizeTo0_360(sweep);
+ 1307              		.loc 1 392 5 view .LVU307
+ 1308              		.loc 1 392 17 is_stmt 0 view .LVU308
+ 1309 001a BDF85000 		ldrh	r0, [sp, #80]
+ 1310              	.LVL124:
+ 1311              		.loc 1 392 17 view .LVU309
+ 1312 001e FFF7FEFF 		bl	ssd1306_NormalizeTo0_360
+ 1313              	.LVL125:
+ 1314              		.loc 1 392 17 view .LVU310
+ 1315 0022 0446     		mov	r4, r0
+ 1316              	.LVL126:
+ 393:Core/Src/ssd1306.c ****     
+ 394:Core/Src/ssd1306.c ****     count = (ssd1306_NormalizeTo0_360(start_angle) * CIRCLE_APPROXIMATION_SEGMENTS) / 360;
+ 1317              		.loc 1 394 5 is_stmt 1 view .LVU311
+ 1318              		.loc 1 394 14 is_stmt 0 view .LVU312
+ 1319 0024 2846     		mov	r0, r5
+ 1320              	.LVL127:
+ 1321              		.loc 1 394 14 view .LVU313
+ 1322 0026 FFF7FEFF 		bl	ssd1306_NormalizeTo0_360
+ 1323              	.LVL128:
+ 1324              		.loc 1 394 52 discriminator 1 view .LVU314
+ 1325 002a 00EBC000 		add	r0, r0, r0, lsl #3
+ 1326              		.loc 1 394 11 discriminator 1 view .LVU315
+ 1327 002e C0F35C08 		ubfx	r8, r0, #1, #29
+ 1328 0032 584B     		ldr	r3, .L108
+ 1329 0034 A3FB0828 		umull	r2, r8, r3, r8
+ 1330 0038 4FEA9808 		lsr	r8, r8, #2
+ 1331              	.LVL129:
+ 395:Core/Src/ssd1306.c ****     approx_segments = (loc_sweep * CIRCLE_APPROXIMATION_SEGMENTS) / 360;
+ 1332              		.loc 1 395 5 is_stmt 1 view .LVU316
+ 1333              		.loc 1 395 34 is_stmt 0 view .LVU317
+ 1334 003c 04EBC409 		add	r9, r4, r4, lsl #3
+ 1335              		.loc 1 395 21 view .LVU318
+ 1336 0040 C9F35C09 		ubfx	r9, r9, #1, #29
+ 1337 0044 A3FB0939 		umull	r3, r9, r3, r9
+ 1338 0048 4FEA9909 		lsr	r9, r9, #2
+ 1339              	.LVL130:
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 35
+
+
+ 396:Core/Src/ssd1306.c ****     approx_degree = loc_sweep / (float)approx_segments;
+ 1340              		.loc 1 396 5 is_stmt 1 view .LVU319
+ 1341              		.loc 1 396 31 is_stmt 0 view .LVU320
+ 1342 004c 07EE904A 		vmov	s15, r4	@ int
+ 1343 0050 F8EE679A 		vcvt.f32.u32	s19, s15
+ 1344              		.loc 1 396 33 view .LVU321
+ 1345 0054 07EE909A 		vmov	s15, r9	@ int
+ 1346 0058 F8EE677A 		vcvt.f32.u32	s15, s15
+ 1347              		.loc 1 396 19 view .LVU322
+ 1348 005c 89EEA79A 		vdiv.f32	s18, s19, s15
+ 1349              	.LVL131:
+ 397:Core/Src/ssd1306.c **** 
+ 398:Core/Src/ssd1306.c ****     rad = ssd1306_DegToRad(count*approx_degree);
+ 1350              		.loc 1 398 5 is_stmt 1 view .LVU323
+ 1351              		.loc 1 398 11 is_stmt 0 view .LVU324
+ 1352 0060 07EE908A 		vmov	s15, r8	@ int
+ 1353 0064 B8EE670A 		vcvt.f32.u32	s0, s15
+ 1354 0068 20EE090A 		vmul.f32	s0, s0, s18
+ 1355 006c FFF7FEFF 		bl	ssd1306_DegToRad
+ 1356              	.LVL132:
+ 1357 0070 B0EE408A 		vmov.f32	s16, s0
+ 1358              	.LVL133:
+ 399:Core/Src/ssd1306.c ****     uint8_t first_point_x = x + (int8_t)(sinf(rad)*radius);
+ 1359              		.loc 1 399 5 is_stmt 1 view .LVU325
+ 1360              		.loc 1 399 42 is_stmt 0 view .LVU326
+ 1361 0074 FFF7FEFF 		bl	sinf
+ 1362              	.LVL134:
+ 1363              		.loc 1 399 51 discriminator 1 view .LVU327
+ 1364 0078 F8EEE88A 		vcvt.f32.s32	s17, s17
+ 1365              	.LVL135:
+ 1366              		.loc 1 399 51 discriminator 1 view .LVU328
+ 1367 007c 60EE287A 		vmul.f32	s15, s0, s17
+ 1368              		.loc 1 399 33 discriminator 1 view .LVU329
+ 1369 0080 FDEEE77A 		vcvt.s32.f32	s15, s15
+ 1370 0084 17EE903A 		vmov	r3, s15	@ int
+ 1371              		.loc 1 399 13 discriminator 1 view .LVU330
+ 1372 0088 5AFA83F3 		uxtab	r3, r10, r3
+ 1373 008c DFB2     		uxtb	r7, r3
+ 1374              	.LVL136:
+ 400:Core/Src/ssd1306.c ****     uint8_t first_point_y = y + (int8_t)(cosf(rad)*radius);   
+ 1375              		.loc 1 400 5 is_stmt 1 view .LVU331
+ 1376              		.loc 1 400 42 is_stmt 0 view .LVU332
+ 1377 008e B0EE480A 		vmov.f32	s0, s16
+ 1378 0092 FFF7FEFF 		bl	cosf
+ 1379              	.LVL137:
+ 1380              		.loc 1 400 51 discriminator 1 view .LVU333
+ 1381 0096 28EE800A 		vmul.f32	s0, s17, s0
+ 1382              		.loc 1 400 33 discriminator 1 view .LVU334
+ 1383 009a FDEEC07A 		vcvt.s32.f32	s15, s0
+ 1384 009e 17EE903A 		vmov	r3, s15	@ int
+ 1385              		.loc 1 400 13 discriminator 1 view .LVU335
+ 1386 00a2 5BFA83F3 		uxtab	r3, fp, r3
+ 1387 00a6 DBB2     		uxtb	r3, r3
+ 1388              	.LVL138:
+ 401:Core/Src/ssd1306.c ****     while (count < approx_segments) {
+ 1389              		.loc 1 401 5 is_stmt 1 view .LVU336
+ 387:Core/Src/ssd1306.c ****     uint32_t count;
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 36
+
+
+ 1390              		.loc 1 387 13 is_stmt 0 view .LVU337
+ 1391 00a8 0024     		movs	r4, #0
+ 1392              	.LVL139:
+ 385:Core/Src/ssd1306.c ****     uint8_t yp1;
+ 1393              		.loc 1 385 13 view .LVU338
+ 1394 00aa 2546     		mov	r5, r4
+ 1395              	.LVL140:
+ 385:Core/Src/ssd1306.c ****     uint8_t yp1;
+ 1396              		.loc 1 385 13 view .LVU339
+ 1397 00ac 0497     		str	r7, [sp, #16]
+ 1398 00ae 0593     		str	r3, [sp, #20]
+ 1399              		.loc 1 401 11 view .LVU340
+ 1400 00b0 27E0     		b	.L102
+ 1401              	.LVL141:
+ 1402              	.L103:
+ 402:Core/Src/ssd1306.c ****         rad = ssd1306_DegToRad(count*approx_degree);
+ 403:Core/Src/ssd1306.c ****         xp1 = x + (int8_t)(sinf(rad)*radius);
+ 404:Core/Src/ssd1306.c ****         yp1 = y + (int8_t)(cosf(rad)*radius);    
+ 405:Core/Src/ssd1306.c ****         count++;
+ 406:Core/Src/ssd1306.c ****         if (count != approx_segments) {
+ 407:Core/Src/ssd1306.c ****             rad = ssd1306_DegToRad(count*approx_degree);
+ 408:Core/Src/ssd1306.c ****         } else {
+ 409:Core/Src/ssd1306.c ****             rad = ssd1306_DegToRad(loc_sweep);
+ 1403              		.loc 1 409 13 is_stmt 1 view .LVU341
+ 1404              		.loc 1 409 19 is_stmt 0 view .LVU342
+ 1405 00b2 B0EE690A 		vmov.f32	s0, s19
+ 1406 00b6 FFF7FEFF 		bl	ssd1306_DegToRad
+ 1407              	.LVL142:
+ 1408 00ba B0EE408A 		vmov.f32	s16, s0
+ 1409              	.LVL143:
+ 1410              	.L104:
+ 410:Core/Src/ssd1306.c ****         }
+ 411:Core/Src/ssd1306.c ****         xp2 = x + (int8_t)(sinf(rad)*radius);
+ 1411              		.loc 1 411 9 is_stmt 1 view .LVU343
+ 1412              		.loc 1 411 28 is_stmt 0 view .LVU344
+ 1413 00be B0EE480A 		vmov.f32	s0, s16
+ 1414 00c2 FFF7FEFF 		bl	sinf
+ 1415              	.LVL144:
+ 1416              		.loc 1 411 37 discriminator 1 view .LVU345
+ 1417 00c6 68EE807A 		vmul.f32	s15, s17, s0
+ 1418              		.loc 1 411 19 discriminator 1 view .LVU346
+ 1419 00ca FDEEE77A 		vcvt.s32.f32	s15, s15
+ 1420 00ce 17EE905A 		vmov	r5, s15	@ int
+ 1421              	.LVL145:
+ 1422              		.loc 1 411 13 discriminator 1 view .LVU347
+ 1423 00d2 5AFA85F5 		uxtab	r5, r10, r5
+ 1424 00d6 EDB2     		uxtb	r5, r5
+ 1425              	.LVL146:
+ 412:Core/Src/ssd1306.c ****         yp2 = y + (int8_t)(cosf(rad)*radius);    
+ 1426              		.loc 1 412 9 is_stmt 1 view .LVU348
+ 1427              		.loc 1 412 28 is_stmt 0 view .LVU349
+ 1428 00d8 B0EE480A 		vmov.f32	s0, s16
+ 1429 00dc FFF7FEFF 		bl	cosf
+ 1430              	.LVL147:
+ 1431              		.loc 1 412 37 discriminator 1 view .LVU350
+ 1432 00e0 28EE800A 		vmul.f32	s0, s17, s0
+ 1433              		.loc 1 412 19 discriminator 1 view .LVU351
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 37
+
+
+ 1434 00e4 FDEEC07A 		vcvt.s32.f32	s15, s0
+ 1435 00e8 17EE904A 		vmov	r4, s15	@ int
+ 1436              	.LVL148:
+ 1437              		.loc 1 412 13 discriminator 1 view .LVU352
+ 1438 00ec 5BFA84F4 		uxtab	r4, fp, r4
+ 1439 00f0 E4B2     		uxtb	r4, r4
+ 1440              	.LVL149:
+ 413:Core/Src/ssd1306.c ****         ssd1306_Line(xp1,yp1,xp2,yp2,color);
+ 1441              		.loc 1 413 9 is_stmt 1 view .LVU353
+ 1442 00f2 039B     		ldr	r3, [sp, #12]
+ 1443 00f4 0093     		str	r3, [sp]
+ 1444 00f6 2346     		mov	r3, r4
+ 1445 00f8 2A46     		mov	r2, r5
+ 1446 00fa 3946     		mov	r1, r7
+ 1447 00fc 3046     		mov	r0, r6
+ 1448 00fe FFF7FEFF 		bl	ssd1306_Line
+ 1449              	.LVL150:
+ 1450              	.L102:
+ 401:Core/Src/ssd1306.c ****         rad = ssd1306_DegToRad(count*approx_degree);
+ 1451              		.loc 1 401 18 view .LVU354
+ 1452 0102 C845     		cmp	r8, r9
+ 1453 0104 30D2     		bcs	.L107
+ 402:Core/Src/ssd1306.c ****         xp1 = x + (int8_t)(sinf(rad)*radius);
+ 1454              		.loc 1 402 9 view .LVU355
+ 402:Core/Src/ssd1306.c ****         xp1 = x + (int8_t)(sinf(rad)*radius);
+ 1455              		.loc 1 402 15 is_stmt 0 view .LVU356
+ 1456 0106 07EE908A 		vmov	s15, r8	@ int
+ 1457 010a B8EE670A 		vcvt.f32.u32	s0, s15
+ 1458 010e 20EE090A 		vmul.f32	s0, s0, s18
+ 1459 0112 FFF7FEFF 		bl	ssd1306_DegToRad
+ 1460              	.LVL151:
+ 1461 0116 B0EE408A 		vmov.f32	s16, s0
+ 1462              	.LVL152:
+ 403:Core/Src/ssd1306.c ****         yp1 = y + (int8_t)(cosf(rad)*radius);    
+ 1463              		.loc 1 403 9 is_stmt 1 view .LVU357
+ 403:Core/Src/ssd1306.c ****         yp1 = y + (int8_t)(cosf(rad)*radius);    
+ 1464              		.loc 1 403 28 is_stmt 0 view .LVU358
+ 1465 011a FFF7FEFF 		bl	sinf
+ 1466              	.LVL153:
+ 403:Core/Src/ssd1306.c ****         yp1 = y + (int8_t)(cosf(rad)*radius);    
+ 1467              		.loc 1 403 37 discriminator 1 view .LVU359
+ 1468 011e 68EE807A 		vmul.f32	s15, s17, s0
+ 403:Core/Src/ssd1306.c ****         yp1 = y + (int8_t)(cosf(rad)*radius);    
+ 1469              		.loc 1 403 19 discriminator 1 view .LVU360
+ 1470 0122 FDEEE77A 		vcvt.s32.f32	s15, s15
+ 1471 0126 17EE906A 		vmov	r6, s15	@ int
+ 403:Core/Src/ssd1306.c ****         yp1 = y + (int8_t)(cosf(rad)*radius);    
+ 1472              		.loc 1 403 13 discriminator 1 view .LVU361
+ 1473 012a 5AFA86F6 		uxtab	r6, r10, r6
+ 1474 012e F6B2     		uxtb	r6, r6
+ 1475              	.LVL154:
+ 404:Core/Src/ssd1306.c ****         count++;
+ 1476              		.loc 1 404 9 is_stmt 1 view .LVU362
+ 404:Core/Src/ssd1306.c ****         count++;
+ 1477              		.loc 1 404 28 is_stmt 0 view .LVU363
+ 1478 0130 B0EE480A 		vmov.f32	s0, s16
+ 1479 0134 FFF7FEFF 		bl	cosf
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 38
+
+
+ 1480              	.LVL155:
+ 404:Core/Src/ssd1306.c ****         count++;
+ 1481              		.loc 1 404 37 discriminator 1 view .LVU364
+ 1482 0138 28EE800A 		vmul.f32	s0, s17, s0
+ 404:Core/Src/ssd1306.c ****         count++;
+ 1483              		.loc 1 404 19 discriminator 1 view .LVU365
+ 1484 013c FDEEC07A 		vcvt.s32.f32	s15, s0
+ 1485 0140 17EE907A 		vmov	r7, s15	@ int
+ 404:Core/Src/ssd1306.c ****         count++;
+ 1486              		.loc 1 404 13 discriminator 1 view .LVU366
+ 1487 0144 5BFA87F7 		uxtab	r7, fp, r7
+ 1488 0148 FFB2     		uxtb	r7, r7
+ 1489              	.LVL156:
+ 405:Core/Src/ssd1306.c ****         if (count != approx_segments) {
+ 1490              		.loc 1 405 9 is_stmt 1 view .LVU367
+ 405:Core/Src/ssd1306.c ****         if (count != approx_segments) {
+ 1491              		.loc 1 405 14 is_stmt 0 view .LVU368
+ 1492 014a 08F10108 		add	r8, r8, #1
+ 1493              	.LVL157:
+ 406:Core/Src/ssd1306.c ****             rad = ssd1306_DegToRad(count*approx_degree);
+ 1494              		.loc 1 406 9 is_stmt 1 view .LVU369
+ 406:Core/Src/ssd1306.c ****             rad = ssd1306_DegToRad(count*approx_degree);
+ 1495              		.loc 1 406 12 is_stmt 0 view .LVU370
+ 1496 014e C145     		cmp	r9, r8
+ 1497 0150 AFD0     		beq	.L103
+ 407:Core/Src/ssd1306.c ****         } else {
+ 1498              		.loc 1 407 13 is_stmt 1 view .LVU371
+ 407:Core/Src/ssd1306.c ****         } else {
+ 1499              		.loc 1 407 19 is_stmt 0 view .LVU372
+ 1500 0152 07EE908A 		vmov	s15, r8	@ int
+ 1501 0156 B8EE670A 		vcvt.f32.u32	s0, s15
+ 1502 015a 20EE090A 		vmul.f32	s0, s0, s18
+ 1503 015e FFF7FEFF 		bl	ssd1306_DegToRad
+ 1504              	.LVL158:
+ 1505 0162 B0EE408A 		vmov.f32	s16, s0
+ 1506              	.LVL159:
+ 407:Core/Src/ssd1306.c ****         } else {
+ 1507              		.loc 1 407 19 view .LVU373
+ 1508 0166 AAE7     		b	.L104
+ 1509              	.LVL160:
+ 1510              	.L107:
+ 414:Core/Src/ssd1306.c ****     }
+ 415:Core/Src/ssd1306.c ****     
+ 416:Core/Src/ssd1306.c ****     // Radius line
+ 417:Core/Src/ssd1306.c ****     ssd1306_Line(x,y,first_point_x,first_point_y,color);
+ 1511              		.loc 1 417 5 view .LVU374
+ 1512 0168 049F     		ldr	r7, [sp, #16]
+ 1513 016a 059B     		ldr	r3, [sp, #20]
+ 1514              		.loc 1 417 5 is_stmt 1 view .LVU375
+ 1515 016c 039E     		ldr	r6, [sp, #12]
+ 1516 016e 0096     		str	r6, [sp]
+ 1517 0170 3A46     		mov	r2, r7
+ 1518 0172 5946     		mov	r1, fp
+ 1519 0174 5046     		mov	r0, r10
+ 1520 0176 FFF7FEFF 		bl	ssd1306_Line
+ 1521              	.LVL161:
+ 418:Core/Src/ssd1306.c ****     ssd1306_Line(x,y,xp2,yp2,color);
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 39
+
+
+ 1522              		.loc 1 418 5 view .LVU376
+ 1523 017a 0096     		str	r6, [sp]
+ 1524 017c 2346     		mov	r3, r4
+ 1525 017e 2A46     		mov	r2, r5
+ 1526 0180 5946     		mov	r1, fp
+ 1527 0182 5046     		mov	r0, r10
+ 1528 0184 FFF7FEFF 		bl	ssd1306_Line
+ 1529              	.LVL162:
+ 419:Core/Src/ssd1306.c ****     return;
+ 1530              		.loc 1 419 5 view .LVU377
+ 420:Core/Src/ssd1306.c **** }
+ 1531              		.loc 1 420 1 is_stmt 0 view .LVU378
+ 1532 0188 07B0     		add	sp, sp, #28
+ 1533              	.LCFI31:
+ 1534              		.cfi_def_cfa_offset 52
+ 1535              		@ sp needed
+ 1536 018a BDEC048B 		vldm	sp!, {d8-d9}
+ 1537              	.LCFI32:
+ 1538              		.cfi_restore 82
+ 1539              		.cfi_restore 83
+ 1540              		.cfi_restore 80
+ 1541              		.cfi_restore 81
+ 1542              		.cfi_def_cfa_offset 36
+ 1543              	.LVL163:
+ 1544              		.loc 1 420 1 view .LVU379
+ 1545 018e BDE8F08F 		pop	{r4, r5, r6, r7, r8, r9, r10, fp, pc}
+ 1546              	.LVL164:
+ 1547              	.L109:
+ 1548              		.loc 1 420 1 view .LVU380
+ 1549 0192 00BF     		.align	2
+ 1550              	.L108:
+ 1551 0194 176CC116 		.word	381774871
+ 1552              		.cfi_endproc
+ 1553              	.LFE236:
+ 1555              		.section	.text.ssd1306_DrawCircle,"ax",%progbits
+ 1556              		.align	1
+ 1557              		.global	ssd1306_DrawCircle
+ 1558              		.syntax unified
+ 1559              		.thumb
+ 1560              		.thumb_func
+ 1562              	ssd1306_DrawCircle:
+ 1563              	.LVL165:
+ 1564              	.LFB237:
+ 421:Core/Src/ssd1306.c **** 
+ 422:Core/Src/ssd1306.c **** /* Draw circle by Bresenhem's algorithm */
+ 423:Core/Src/ssd1306.c **** void ssd1306_DrawCircle(uint8_t par_x,uint8_t par_y,uint8_t par_r,SSD1306_COLOR par_color) {
+ 1565              		.loc 1 423 92 is_stmt 1 view -0
+ 1566              		.cfi_startproc
+ 1567              		@ args = 0, pretend = 0, frame = 8
+ 1568              		@ frame_needed = 0, uses_anonymous_args = 0
+ 424:Core/Src/ssd1306.c ****     int32_t x = -par_r;
+ 1569              		.loc 1 424 5 view .LVU382
+ 425:Core/Src/ssd1306.c ****     int32_t y = 0;
+ 1570              		.loc 1 425 5 view .LVU383
+ 426:Core/Src/ssd1306.c ****     int32_t err = 2 - 2 * par_r;
+ 1571              		.loc 1 426 5 view .LVU384
+ 427:Core/Src/ssd1306.c ****     int32_t e2;
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 40
+
+
+ 1572              		.loc 1 427 5 view .LVU385
+ 428:Core/Src/ssd1306.c **** 
+ 429:Core/Src/ssd1306.c ****     if (par_x >= SSD1306_WIDTH || par_y >= SSD1306_HEIGHT) {
+ 1573              		.loc 1 429 5 view .LVU386
+ 1574              		.loc 1 429 8 is_stmt 0 view .LVU387
+ 1575 0000 10F0800F 		tst	r0, #128
+ 1576 0004 52D1     		bne	.L119
+ 423:Core/Src/ssd1306.c ****     int32_t x = -par_r;
+ 1577              		.loc 1 423 92 view .LVU388
+ 1578 0006 2DE9F04F 		push	{r4, r5, r6, r7, r8, r9, r10, fp, lr}
+ 1579              	.LCFI33:
+ 1580              		.cfi_def_cfa_offset 36
+ 1581              		.cfi_offset 4, -36
+ 1582              		.cfi_offset 5, -32
+ 1583              		.cfi_offset 6, -28
+ 1584              		.cfi_offset 7, -24
+ 1585              		.cfi_offset 8, -20
+ 1586              		.cfi_offset 9, -16
+ 1587              		.cfi_offset 10, -12
+ 1588              		.cfi_offset 11, -8
+ 1589              		.cfi_offset 14, -4
+ 1590 000a 83B0     		sub	sp, sp, #12
+ 1591              	.LCFI34:
+ 1592              		.cfi_def_cfa_offset 48
+ 1593 000c 9946     		mov	r9, r3
+ 1594 000e 5742     		rsbs	r7, r2, #0
+ 1595              	.LVL166:
+ 423:Core/Src/ssd1306.c ****     int32_t x = -par_r;
+ 1596              		.loc 1 423 92 view .LVU389
+ 1597 0010 C2F10102 		rsb	r2, r2, #1
+ 1598              	.LVL167:
+ 423:Core/Src/ssd1306.c ****     int32_t x = -par_r;
+ 1599              		.loc 1 423 92 view .LVU390
+ 1600 0014 5400     		lsls	r4, r2, #1
+ 1601              		.loc 1 429 32 discriminator 1 view .LVU391
+ 1602 0016 3F29     		cmp	r1, #63
+ 1603 0018 45D8     		bhi	.L110
+ 425:Core/Src/ssd1306.c ****     int32_t err = 2 - 2 * par_r;
+ 1604              		.loc 1 425 13 view .LVU392
+ 1605 001a 4FF0000A 		mov	r10, #0
+ 1606 001e 0090     		str	r0, [sp]
+ 1607 0020 0191     		str	r1, [sp, #4]
+ 1608 0022 08E0     		b	.L114
+ 1609              	.LVL168:
+ 1610              	.L115:
+ 425:Core/Src/ssd1306.c ****     int32_t err = 2 - 2 * par_r;
+ 1611              		.loc 1 425 13 view .LVU393
+ 1612 0024 2346     		mov	r3, r4
+ 1613              	.LVL169:
+ 1614              	.L112:
+ 430:Core/Src/ssd1306.c ****         return;
+ 431:Core/Src/ssd1306.c ****     }
+ 432:Core/Src/ssd1306.c **** 
+ 433:Core/Src/ssd1306.c ****     do {
+ 434:Core/Src/ssd1306.c ****         ssd1306_DrawPixel(par_x - x, par_y + y, par_color);
+ 435:Core/Src/ssd1306.c ****         ssd1306_DrawPixel(par_x + x, par_y + y, par_color);
+ 436:Core/Src/ssd1306.c ****         ssd1306_DrawPixel(par_x + x, par_y - y, par_color);
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 41
+
+
+ 437:Core/Src/ssd1306.c ****         ssd1306_DrawPixel(par_x - x, par_y - y, par_color);
+ 438:Core/Src/ssd1306.c ****         e2 = err;
+ 439:Core/Src/ssd1306.c **** 
+ 440:Core/Src/ssd1306.c ****         if (e2 <= y) {
+ 441:Core/Src/ssd1306.c ****             y++;
+ 442:Core/Src/ssd1306.c ****             err = err + (y * 2 + 1);
+ 443:Core/Src/ssd1306.c ****             if(-x == y && e2 <= x) {
+ 444:Core/Src/ssd1306.c ****                 e2 = 0;
+ 445:Core/Src/ssd1306.c ****             }
+ 446:Core/Src/ssd1306.c ****         }
+ 447:Core/Src/ssd1306.c **** 
+ 448:Core/Src/ssd1306.c ****         if (e2 > x) {
+ 1615              		.loc 1 448 9 is_stmt 1 view .LVU394
+ 1616              		.loc 1 448 12 is_stmt 0 view .LVU395
+ 1617 0026 A742     		cmp	r7, r4
+ 1618 0028 3BDA     		bge	.L117
+ 449:Core/Src/ssd1306.c ****             x++;
+ 1619              		.loc 1 449 13 is_stmt 1 view .LVU396
+ 1620              		.loc 1 449 14 is_stmt 0 view .LVU397
+ 1621 002a 0137     		adds	r7, r7, #1
+ 1622              	.LVL170:
+ 450:Core/Src/ssd1306.c ****             err = err + (x * 2 + 1);
+ 1623              		.loc 1 450 13 is_stmt 1 view .LVU398
+ 1624              		.loc 1 450 28 is_stmt 0 view .LVU399
+ 1625 002c 7C00     		lsls	r4, r7, #1
+ 1626              	.LVL171:
+ 1627              		.loc 1 450 32 view .LVU400
+ 1628 002e 0134     		adds	r4, r4, #1
+ 1629              		.loc 1 450 17 view .LVU401
+ 1630 0030 1C44     		add	r4, r4, r3
+ 1631              	.LVL172:
+ 1632              	.L113:
+ 451:Core/Src/ssd1306.c ****         }
+ 452:Core/Src/ssd1306.c ****     } while (x <= 0);
+ 1633              		.loc 1 452 16 is_stmt 1 view .LVU402
+ 1634 0032 002F     		cmp	r7, #0
+ 1635 0034 37DC     		bgt	.L110
+ 1636              	.LVL173:
+ 1637              	.L114:
+ 433:Core/Src/ssd1306.c ****         ssd1306_DrawPixel(par_x - x, par_y + y, par_color);
+ 1638              		.loc 1 433 5 view .LVU403
+ 434:Core/Src/ssd1306.c ****         ssd1306_DrawPixel(par_x + x, par_y + y, par_color);
+ 1639              		.loc 1 434 9 view .LVU404
+ 1640 0036 FEB2     		uxtb	r6, r7
+ 1641 0038 009B     		ldr	r3, [sp]
+ 1642 003a A3EB0608 		sub	r8, r3, r6
+ 1643 003e 5FFA88F8 		uxtb	r8, r8
+ 1644 0042 5FFA8AF5 		uxtb	r5, r10
+ 1645 0046 019A     		ldr	r2, [sp, #4]
+ 1646 0048 05EB020B 		add	fp, r5, r2
+ 1647 004c 5FFA8BFB 		uxtb	fp, fp
+ 1648 0050 4A46     		mov	r2, r9
+ 1649 0052 5946     		mov	r1, fp
+ 1650 0054 4046     		mov	r0, r8
+ 1651 0056 FFF7FEFF 		bl	ssd1306_DrawPixel
+ 1652              	.LVL174:
+ 435:Core/Src/ssd1306.c ****         ssd1306_DrawPixel(par_x + x, par_y - y, par_color);
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 42
+
+
+ 1653              		.loc 1 435 9 view .LVU405
+ 1654 005a 009B     		ldr	r3, [sp]
+ 1655 005c 1E44     		add	r6, r6, r3
+ 1656 005e F6B2     		uxtb	r6, r6
+ 1657 0060 4A46     		mov	r2, r9
+ 1658 0062 5946     		mov	r1, fp
+ 1659 0064 3046     		mov	r0, r6
+ 1660 0066 FFF7FEFF 		bl	ssd1306_DrawPixel
+ 1661              	.LVL175:
+ 436:Core/Src/ssd1306.c ****         ssd1306_DrawPixel(par_x - x, par_y - y, par_color);
+ 1662              		.loc 1 436 9 view .LVU406
+ 1663 006a 019A     		ldr	r2, [sp, #4]
+ 1664 006c 551B     		subs	r5, r2, r5
+ 1665 006e EDB2     		uxtb	r5, r5
+ 1666 0070 4A46     		mov	r2, r9
+ 1667 0072 2946     		mov	r1, r5
+ 1668 0074 3046     		mov	r0, r6
+ 1669 0076 FFF7FEFF 		bl	ssd1306_DrawPixel
+ 1670              	.LVL176:
+ 437:Core/Src/ssd1306.c ****         e2 = err;
+ 1671              		.loc 1 437 9 view .LVU407
+ 1672 007a 4A46     		mov	r2, r9
+ 1673 007c 2946     		mov	r1, r5
+ 1674 007e 4046     		mov	r0, r8
+ 1675 0080 FFF7FEFF 		bl	ssd1306_DrawPixel
+ 1676              	.LVL177:
+ 438:Core/Src/ssd1306.c **** 
+ 1677              		.loc 1 438 9 view .LVU408
+ 440:Core/Src/ssd1306.c ****             y++;
+ 1678              		.loc 1 440 9 view .LVU409
+ 440:Core/Src/ssd1306.c ****             y++;
+ 1679              		.loc 1 440 12 is_stmt 0 view .LVU410
+ 1680 0084 A245     		cmp	r10, r4
+ 1681 0086 CDDB     		blt	.L115
+ 441:Core/Src/ssd1306.c ****             err = err + (y * 2 + 1);
+ 1682              		.loc 1 441 13 is_stmt 1 view .LVU411
+ 441:Core/Src/ssd1306.c ****             err = err + (y * 2 + 1);
+ 1683              		.loc 1 441 14 is_stmt 0 view .LVU412
+ 1684 0088 0AF1010A 		add	r10, r10, #1
+ 1685              	.LVL178:
+ 442:Core/Src/ssd1306.c ****             if(-x == y && e2 <= x) {
+ 1686              		.loc 1 442 13 is_stmt 1 view .LVU413
+ 442:Core/Src/ssd1306.c ****             if(-x == y && e2 <= x) {
+ 1687              		.loc 1 442 28 is_stmt 0 view .LVU414
+ 1688 008c 4FEA4A03 		lsl	r3, r10, #1
+ 442:Core/Src/ssd1306.c ****             if(-x == y && e2 <= x) {
+ 1689              		.loc 1 442 32 view .LVU415
+ 1690 0090 0133     		adds	r3, r3, #1
+ 442:Core/Src/ssd1306.c ****             if(-x == y && e2 <= x) {
+ 1691              		.loc 1 442 17 view .LVU416
+ 1692 0092 2344     		add	r3, r3, r4
+ 1693              	.LVL179:
+ 443:Core/Src/ssd1306.c ****                 e2 = 0;
+ 1694              		.loc 1 443 13 is_stmt 1 view .LVU417
+ 443:Core/Src/ssd1306.c ****                 e2 = 0;
+ 1695              		.loc 1 443 15 is_stmt 0 view .LVU418
+ 1696 0094 1AEB070F 		cmn	r10, r7
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 43
+
+
+ 1697 0098 C5D1     		bne	.L112
+ 443:Core/Src/ssd1306.c ****                 e2 = 0;
+ 1698              		.loc 1 443 24 discriminator 1 view .LVU419
+ 1699 009a A742     		cmp	r7, r4
+ 1700 009c C3DB     		blt	.L112
+ 444:Core/Src/ssd1306.c ****             }
+ 1701              		.loc 1 444 20 view .LVU420
+ 1702 009e 0024     		movs	r4, #0
+ 1703              	.LVL180:
+ 444:Core/Src/ssd1306.c ****             }
+ 1704              		.loc 1 444 20 view .LVU421
+ 1705 00a0 C1E7     		b	.L112
+ 1706              	.LVL181:
+ 1707              	.L117:
+ 444:Core/Src/ssd1306.c ****             }
+ 1708              		.loc 1 444 20 view .LVU422
+ 1709 00a2 1C46     		mov	r4, r3
+ 1710              	.LVL182:
+ 444:Core/Src/ssd1306.c ****             }
+ 1711              		.loc 1 444 20 view .LVU423
+ 1712 00a4 C5E7     		b	.L113
+ 1713              	.LVL183:
+ 1714              	.L110:
+ 453:Core/Src/ssd1306.c **** 
+ 454:Core/Src/ssd1306.c ****     return;
+ 455:Core/Src/ssd1306.c **** }
+ 1715              		.loc 1 455 1 view .LVU424
+ 1716 00a6 03B0     		add	sp, sp, #12
+ 1717              	.LCFI35:
+ 1718              		.cfi_def_cfa_offset 36
+ 1719              		@ sp needed
+ 1720 00a8 BDE8F08F 		pop	{r4, r5, r6, r7, r8, r9, r10, fp, pc}
+ 1721              	.LVL184:
+ 1722              	.L119:
+ 1723              	.LCFI36:
+ 1724              		.cfi_def_cfa_offset 0
+ 1725              		.cfi_restore 4
+ 1726              		.cfi_restore 5
+ 1727              		.cfi_restore 6
+ 1728              		.cfi_restore 7
+ 1729              		.cfi_restore 8
+ 1730              		.cfi_restore 9
+ 1731              		.cfi_restore 10
+ 1732              		.cfi_restore 11
+ 1733              		.cfi_restore 14
+ 1734              		.loc 1 455 1 view .LVU425
+ 1735 00ac 7047     		bx	lr
+ 1736              		.cfi_endproc
+ 1737              	.LFE237:
+ 1739              		.section	.text.ssd1306_FillCircle,"ax",%progbits
+ 1740              		.align	1
+ 1741              		.global	ssd1306_FillCircle
+ 1742              		.syntax unified
+ 1743              		.thumb
+ 1744              		.thumb_func
+ 1746              	ssd1306_FillCircle:
+ 1747              	.LVL185:
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 44
+
+
+ 1748              	.LFB238:
+ 456:Core/Src/ssd1306.c **** 
+ 457:Core/Src/ssd1306.c **** /* Draw filled circle. Pixel positions calculated using Bresenham's algorithm */
+ 458:Core/Src/ssd1306.c **** void ssd1306_FillCircle(uint8_t par_x,uint8_t par_y,uint8_t par_r,SSD1306_COLOR par_color) {
+ 1749              		.loc 1 458 92 is_stmt 1 view -0
+ 1750              		.cfi_startproc
+ 1751              		@ args = 0, pretend = 0, frame = 0
+ 1752              		@ frame_needed = 0, uses_anonymous_args = 0
+ 459:Core/Src/ssd1306.c ****     int32_t x = -par_r;
+ 1753              		.loc 1 459 5 view .LVU427
+ 460:Core/Src/ssd1306.c ****     int32_t y = 0;
+ 1754              		.loc 1 460 5 view .LVU428
+ 461:Core/Src/ssd1306.c ****     int32_t err = 2 - 2 * par_r;
+ 1755              		.loc 1 461 5 view .LVU429
+ 462:Core/Src/ssd1306.c ****     int32_t e2;
+ 1756              		.loc 1 462 5 view .LVU430
+ 463:Core/Src/ssd1306.c **** 
+ 464:Core/Src/ssd1306.c ****     if (par_x >= SSD1306_WIDTH || par_y >= SSD1306_HEIGHT) {
+ 1757              		.loc 1 464 5 view .LVU431
+ 1758              		.loc 1 464 8 is_stmt 0 view .LVU432
+ 1759 0000 10F0800F 		tst	r0, #128
+ 1760 0004 45D1     		bne	.L135
+ 458:Core/Src/ssd1306.c ****     int32_t x = -par_r;
+ 1761              		.loc 1 458 92 view .LVU433
+ 1762 0006 2DE9F84F 		push	{r3, r4, r5, r6, r7, r8, r9, r10, fp, lr}
+ 1763              	.LCFI37:
+ 1764              		.cfi_def_cfa_offset 40
+ 1765              		.cfi_offset 3, -40
+ 1766              		.cfi_offset 4, -36
+ 1767              		.cfi_offset 5, -32
+ 1768              		.cfi_offset 6, -28
+ 1769              		.cfi_offset 7, -24
+ 1770              		.cfi_offset 8, -20
+ 1771              		.cfi_offset 9, -16
+ 1772              		.cfi_offset 10, -12
+ 1773              		.cfi_offset 11, -8
+ 1774              		.cfi_offset 14, -4
+ 1775 000a 0746     		mov	r7, r0
+ 1776 000c 8A46     		mov	r10, r1
+ 1777 000e 9846     		mov	r8, r3
+ 1778 0010 5642     		rsbs	r6, r2, #0
+ 1779              	.LVL186:
+ 458:Core/Src/ssd1306.c ****     int32_t x = -par_r;
+ 1780              		.loc 1 458 92 view .LVU434
+ 1781 0012 C2F10102 		rsb	r2, r2, #1
+ 1782              	.LVL187:
+ 458:Core/Src/ssd1306.c ****     int32_t x = -par_r;
+ 1783              		.loc 1 458 92 view .LVU435
+ 1784 0016 4FEA420B 		lsl	fp, r2, #1
+ 1785              		.loc 1 464 32 discriminator 1 view .LVU436
+ 1786 001a 3F29     		cmp	r1, #63
+ 1787 001c 37D8     		bhi	.L122
+ 460:Core/Src/ssd1306.c ****     int32_t err = 2 - 2 * par_r;
+ 1788              		.loc 1 460 13 view .LVU437
+ 1789 001e 4FF00009 		mov	r9, #0
+ 1790 0022 30E0     		b	.L130
+ 1791              	.LVL188:
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 45
+
+
+ 1792              	.L126:
+ 1793              	.LBB3:
+ 1794              	.LBB4:
+ 465:Core/Src/ssd1306.c ****         return;
+ 466:Core/Src/ssd1306.c ****     }
+ 467:Core/Src/ssd1306.c **** 
+ 468:Core/Src/ssd1306.c ****     do {
+ 469:Core/Src/ssd1306.c ****         for (uint8_t _y = (par_y + y); _y >= (par_y - y); _y--) {
+ 470:Core/Src/ssd1306.c ****             for (uint8_t _x = (par_x - x); _x >= (par_x + x); _x--) {
+ 471:Core/Src/ssd1306.c ****                 ssd1306_DrawPixel(_x, _y, par_color);
+ 1795              		.loc 1 471 17 is_stmt 1 view .LVU438
+ 1796 0024 4246     		mov	r2, r8
+ 1797 0026 2946     		mov	r1, r5
+ 1798 0028 2046     		mov	r0, r4
+ 1799 002a FFF7FEFF 		bl	ssd1306_DrawPixel
+ 1800              	.LVL189:
+ 470:Core/Src/ssd1306.c ****                 ssd1306_DrawPixel(_x, _y, par_color);
+ 1801              		.loc 1 470 65 discriminator 3 view .LVU439
+ 1802 002e 013C     		subs	r4, r4, #1
+ 1803              	.LVL190:
+ 470:Core/Src/ssd1306.c ****                 ssd1306_DrawPixel(_x, _y, par_color);
+ 1804              		.loc 1 470 65 is_stmt 0 discriminator 3 view .LVU440
+ 1805 0030 E4B2     		uxtb	r4, r4
+ 1806              	.LVL191:
+ 1807              	.L125:
+ 470:Core/Src/ssd1306.c ****                 ssd1306_DrawPixel(_x, _y, par_color);
+ 1808              		.loc 1 470 47 is_stmt 1 discriminator 1 view .LVU441
+ 470:Core/Src/ssd1306.c ****                 ssd1306_DrawPixel(_x, _y, par_color);
+ 1809              		.loc 1 470 57 is_stmt 0 discriminator 1 view .LVU442
+ 1810 0032 BB19     		adds	r3, r7, r6
+ 470:Core/Src/ssd1306.c ****                 ssd1306_DrawPixel(_x, _y, par_color);
+ 1811              		.loc 1 470 47 discriminator 1 view .LVU443
+ 1812 0034 9C42     		cmp	r4, r3
+ 1813 0036 F5DA     		bge	.L126
+ 470:Core/Src/ssd1306.c ****                 ssd1306_DrawPixel(_x, _y, par_color);
+ 1814              		.loc 1 470 47 discriminator 1 view .LVU444
+ 1815              	.LBE4:
+ 469:Core/Src/ssd1306.c ****             for (uint8_t _x = (par_x - x); _x >= (par_x + x); _x--) {
+ 1816              		.loc 1 469 61 is_stmt 1 discriminator 2 view .LVU445
+ 1817 0038 013D     		subs	r5, r5, #1
+ 1818              	.LVL192:
+ 469:Core/Src/ssd1306.c ****             for (uint8_t _x = (par_x - x); _x >= (par_x + x); _x--) {
+ 1819              		.loc 1 469 61 is_stmt 0 discriminator 2 view .LVU446
+ 1820 003a EDB2     		uxtb	r5, r5
+ 1821              	.LVL193:
+ 1822              	.L124:
+ 469:Core/Src/ssd1306.c ****             for (uint8_t _x = (par_x - x); _x >= (par_x + x); _x--) {
+ 1823              		.loc 1 469 43 is_stmt 1 discriminator 1 view .LVU447
+ 469:Core/Src/ssd1306.c ****             for (uint8_t _x = (par_x - x); _x >= (par_x + x); _x--) {
+ 1824              		.loc 1 469 53 is_stmt 0 discriminator 1 view .LVU448
+ 1825 003c AAEB0903 		sub	r3, r10, r9
+ 469:Core/Src/ssd1306.c ****             for (uint8_t _x = (par_x - x); _x >= (par_x + x); _x--) {
+ 1826              		.loc 1 469 43 discriminator 1 view .LVU449
+ 1827 0040 9D42     		cmp	r5, r3
+ 1828 0042 03DB     		blt	.L138
+ 470:Core/Src/ssd1306.c ****                 ssd1306_DrawPixel(_x, _y, par_color);
+ 1829              		.loc 1 470 13 is_stmt 1 view .LVU450
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 46
+
+
+ 1830              	.LBB5:
+ 470:Core/Src/ssd1306.c ****                 ssd1306_DrawPixel(_x, _y, par_color);
+ 1831              		.loc 1 470 18 view .LVU451
+ 470:Core/Src/ssd1306.c ****                 ssd1306_DrawPixel(_x, _y, par_color);
+ 1832              		.loc 1 470 38 is_stmt 0 view .LVU452
+ 1833 0044 F4B2     		uxtb	r4, r6
+ 470:Core/Src/ssd1306.c ****                 ssd1306_DrawPixel(_x, _y, par_color);
+ 1834              		.loc 1 470 26 view .LVU453
+ 1835 0046 3C1B     		subs	r4, r7, r4
+ 1836 0048 E4B2     		uxtb	r4, r4
+ 1837              	.LVL194:
+ 470:Core/Src/ssd1306.c ****                 ssd1306_DrawPixel(_x, _y, par_color);
+ 1838              		.loc 1 470 13 view .LVU454
+ 1839 004a F2E7     		b	.L125
+ 1840              	.LVL195:
+ 1841              	.L138:
+ 470:Core/Src/ssd1306.c ****                 ssd1306_DrawPixel(_x, _y, par_color);
+ 1842              		.loc 1 470 13 view .LVU455
+ 1843              	.LBE5:
+ 1844              	.LBE3:
+ 472:Core/Src/ssd1306.c ****             }
+ 473:Core/Src/ssd1306.c ****         }
+ 474:Core/Src/ssd1306.c **** 
+ 475:Core/Src/ssd1306.c ****         e2 = err;
+ 1845              		.loc 1 475 9 is_stmt 1 view .LVU456
+ 476:Core/Src/ssd1306.c ****         if (e2 <= y) {
+ 1846              		.loc 1 476 9 view .LVU457
+ 1847              		.loc 1 476 12 is_stmt 0 view .LVU458
+ 1848 004c D945     		cmp	r9, fp
+ 1849 004e 0DDB     		blt	.L131
+ 477:Core/Src/ssd1306.c ****             y++;
+ 1850              		.loc 1 477 13 is_stmt 1 view .LVU459
+ 1851              		.loc 1 477 14 is_stmt 0 view .LVU460
+ 1852 0050 09F10109 		add	r9, r9, #1
+ 1853              	.LVL196:
+ 478:Core/Src/ssd1306.c ****             err = err + (y * 2 + 1);
+ 1854              		.loc 1 478 13 is_stmt 1 view .LVU461
+ 1855              		.loc 1 478 28 is_stmt 0 view .LVU462
+ 1856 0054 4FEA4903 		lsl	r3, r9, #1
+ 1857              		.loc 1 478 32 view .LVU463
+ 1858 0058 0133     		adds	r3, r3, #1
+ 1859              		.loc 1 478 17 view .LVU464
+ 1860 005a 5B44     		add	r3, r3, fp
+ 1861              	.LVL197:
+ 479:Core/Src/ssd1306.c ****             if (-x == y && e2 <= x) {
+ 1862              		.loc 1 479 13 is_stmt 1 view .LVU465
+ 1863              		.loc 1 479 16 is_stmt 0 view .LVU466
+ 1864 005c 19EB060F 		cmn	r9, r6
+ 1865 0060 05D1     		bne	.L128
+ 1866              		.loc 1 479 25 discriminator 1 view .LVU467
+ 1867 0062 5E45     		cmp	r6, fp
+ 1868 0064 03DB     		blt	.L128
+ 480:Core/Src/ssd1306.c ****                 e2 = 0;
+ 1869              		.loc 1 480 20 view .LVU468
+ 1870 0066 4FF0000B 		mov	fp, #0
+ 1871              	.LVL198:
+ 1872              		.loc 1 480 20 view .LVU469
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 47
+
+
+ 1873 006a 00E0     		b	.L128
+ 1874              	.LVL199:
+ 1875              	.L131:
+ 1876              		.loc 1 480 20 view .LVU470
+ 1877 006c 5B46     		mov	r3, fp
+ 1878              	.LVL200:
+ 1879              	.L128:
+ 481:Core/Src/ssd1306.c ****             }
+ 482:Core/Src/ssd1306.c ****         }
+ 483:Core/Src/ssd1306.c **** 
+ 484:Core/Src/ssd1306.c ****         if (e2 > x) {
+ 1880              		.loc 1 484 9 is_stmt 1 view .LVU471
+ 1881              		.loc 1 484 12 is_stmt 0 view .LVU472
+ 1882 006e 5E45     		cmp	r6, fp
+ 1883 0070 06DA     		bge	.L133
+ 485:Core/Src/ssd1306.c ****             x++;
+ 1884              		.loc 1 485 13 is_stmt 1 view .LVU473
+ 1885              		.loc 1 485 14 is_stmt 0 view .LVU474
+ 1886 0072 0136     		adds	r6, r6, #1
+ 1887              	.LVL201:
+ 486:Core/Src/ssd1306.c ****             err = err + (x * 2 + 1);
+ 1888              		.loc 1 486 13 is_stmt 1 view .LVU475
+ 1889              		.loc 1 486 28 is_stmt 0 view .LVU476
+ 1890 0074 4FEA460B 		lsl	fp, r6, #1
+ 1891              	.LVL202:
+ 1892              		.loc 1 486 32 view .LVU477
+ 1893 0078 0BF1010B 		add	fp, fp, #1
+ 1894              		.loc 1 486 17 view .LVU478
+ 1895 007c 9B44     		add	fp, fp, r3
+ 1896              	.LVL203:
+ 1897              		.loc 1 486 17 view .LVU479
+ 1898 007e 00E0     		b	.L129
+ 1899              	.LVL204:
+ 1900              	.L133:
+ 1901              		.loc 1 486 17 view .LVU480
+ 1902 0080 9B46     		mov	fp, r3
+ 1903              	.LVL205:
+ 1904              	.L129:
+ 487:Core/Src/ssd1306.c ****         }
+ 488:Core/Src/ssd1306.c ****     } while (x <= 0);
+ 1905              		.loc 1 488 16 is_stmt 1 view .LVU481
+ 1906 0082 002E     		cmp	r6, #0
+ 1907 0084 03DC     		bgt	.L122
+ 1908              	.LVL206:
+ 1909              	.L130:
+ 468:Core/Src/ssd1306.c ****         for (uint8_t _y = (par_y + y); _y >= (par_y - y); _y--) {
+ 1910              		.loc 1 468 5 view .LVU482
+ 469:Core/Src/ssd1306.c ****             for (uint8_t _x = (par_x - x); _x >= (par_x + x); _x--) {
+ 1911              		.loc 1 469 9 view .LVU483
+ 1912              	.LBB6:
+ 469:Core/Src/ssd1306.c ****             for (uint8_t _x = (par_x - x); _x >= (par_x + x); _x--) {
+ 1913              		.loc 1 469 14 view .LVU484
+ 469:Core/Src/ssd1306.c ****             for (uint8_t _x = (par_x - x); _x >= (par_x + x); _x--) {
+ 1914              		.loc 1 469 22 is_stmt 0 view .LVU485
+ 1915 0086 5AFA89F5 		uxtab	r5, r10, r9
+ 1916 008a EDB2     		uxtb	r5, r5
+ 1917              	.LVL207:
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 48
+
+
+ 469:Core/Src/ssd1306.c ****             for (uint8_t _x = (par_x - x); _x >= (par_x + x); _x--) {
+ 1918              		.loc 1 469 9 view .LVU486
+ 1919 008c D6E7     		b	.L124
+ 1920              	.LVL208:
+ 1921              	.L122:
+ 469:Core/Src/ssd1306.c ****             for (uint8_t _x = (par_x - x); _x >= (par_x + x); _x--) {
+ 1922              		.loc 1 469 9 view .LVU487
+ 1923              	.LBE6:
+ 489:Core/Src/ssd1306.c **** 
+ 490:Core/Src/ssd1306.c ****     return;
+ 491:Core/Src/ssd1306.c **** }
+ 1924              		.loc 1 491 1 view .LVU488
+ 1925 008e BDE8F88F 		pop	{r3, r4, r5, r6, r7, r8, r9, r10, fp, pc}
+ 1926              	.LVL209:
+ 1927              	.L135:
+ 1928              	.LCFI38:
+ 1929              		.cfi_def_cfa_offset 0
+ 1930              		.cfi_restore 3
+ 1931              		.cfi_restore 4
+ 1932              		.cfi_restore 5
+ 1933              		.cfi_restore 6
+ 1934              		.cfi_restore 7
+ 1935              		.cfi_restore 8
+ 1936              		.cfi_restore 9
+ 1937              		.cfi_restore 10
+ 1938              		.cfi_restore 11
+ 1939              		.cfi_restore 14
+ 1940              		.loc 1 491 1 view .LVU489
+ 1941 0092 7047     		bx	lr
+ 1942              		.cfi_endproc
+ 1943              	.LFE238:
+ 1945              		.section	.text.ssd1306_DrawRectangle,"ax",%progbits
+ 1946              		.align	1
+ 1947              		.global	ssd1306_DrawRectangle
+ 1948              		.syntax unified
+ 1949              		.thumb
+ 1950              		.thumb_func
+ 1952              	ssd1306_DrawRectangle:
+ 1953              	.LVL210:
+ 1954              	.LFB239:
+ 492:Core/Src/ssd1306.c **** 
+ 493:Core/Src/ssd1306.c **** /* Draw a rectangle */
+ 494:Core/Src/ssd1306.c **** void ssd1306_DrawRectangle(uint8_t x1, uint8_t y1, uint8_t x2, uint8_t y2, SSD1306_COLOR color) {
+ 1955              		.loc 1 494 97 is_stmt 1 view -0
+ 1956              		.cfi_startproc
+ 1957              		@ args = 4, pretend = 0, frame = 0
+ 1958              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1959              		.loc 1 494 97 is_stmt 0 view .LVU491
+ 1960 0000 2DE9F041 		push	{r4, r5, r6, r7, r8, lr}
+ 1961              	.LCFI39:
+ 1962              		.cfi_def_cfa_offset 24
+ 1963              		.cfi_offset 4, -24
+ 1964              		.cfi_offset 5, -20
+ 1965              		.cfi_offset 6, -16
+ 1966              		.cfi_offset 7, -12
+ 1967              		.cfi_offset 8, -8
+ 1968              		.cfi_offset 14, -4
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 49
+
+
+ 1969 0004 82B0     		sub	sp, sp, #8
+ 1970              	.LCFI40:
+ 1971              		.cfi_def_cfa_offset 32
+ 1972 0006 0546     		mov	r5, r0
+ 1973 0008 0E46     		mov	r6, r1
+ 1974 000a 1746     		mov	r7, r2
+ 1975 000c 1C46     		mov	r4, r3
+ 1976 000e 9DF82080 		ldrb	r8, [sp, #32]	@ zero_extendqisi2
+ 495:Core/Src/ssd1306.c ****     ssd1306_Line(x1,y1,x2,y1,color);
+ 1977              		.loc 1 495 5 is_stmt 1 view .LVU492
+ 1978 0012 CDF80080 		str	r8, [sp]
+ 1979 0016 0B46     		mov	r3, r1
+ 1980              	.LVL211:
+ 1981              		.loc 1 495 5 is_stmt 0 view .LVU493
+ 1982 0018 FFF7FEFF 		bl	ssd1306_Line
+ 1983              	.LVL212:
+ 496:Core/Src/ssd1306.c ****     ssd1306_Line(x2,y1,x2,y2,color);
+ 1984              		.loc 1 496 5 is_stmt 1 view .LVU494
+ 1985 001c CDF80080 		str	r8, [sp]
+ 1986 0020 2346     		mov	r3, r4
+ 1987 0022 3A46     		mov	r2, r7
+ 1988 0024 3146     		mov	r1, r6
+ 1989 0026 3846     		mov	r0, r7
+ 1990 0028 FFF7FEFF 		bl	ssd1306_Line
+ 1991              	.LVL213:
+ 497:Core/Src/ssd1306.c ****     ssd1306_Line(x2,y2,x1,y2,color);
+ 1992              		.loc 1 497 5 view .LVU495
+ 1993 002c CDF80080 		str	r8, [sp]
+ 1994 0030 2346     		mov	r3, r4
+ 1995 0032 2A46     		mov	r2, r5
+ 1996 0034 2146     		mov	r1, r4
+ 1997 0036 3846     		mov	r0, r7
+ 1998 0038 FFF7FEFF 		bl	ssd1306_Line
+ 1999              	.LVL214:
+ 498:Core/Src/ssd1306.c ****     ssd1306_Line(x1,y2,x1,y1,color);
+ 2000              		.loc 1 498 5 view .LVU496
+ 2001 003c CDF80080 		str	r8, [sp]
+ 2002 0040 3346     		mov	r3, r6
+ 2003 0042 2A46     		mov	r2, r5
+ 2004 0044 2146     		mov	r1, r4
+ 2005 0046 2846     		mov	r0, r5
+ 2006 0048 FFF7FEFF 		bl	ssd1306_Line
+ 2007              	.LVL215:
+ 499:Core/Src/ssd1306.c **** 
+ 500:Core/Src/ssd1306.c ****     return;
+ 2008              		.loc 1 500 5 view .LVU497
+ 501:Core/Src/ssd1306.c **** }
+ 2009              		.loc 1 501 1 is_stmt 0 view .LVU498
+ 2010 004c 02B0     		add	sp, sp, #8
+ 2011              	.LCFI41:
+ 2012              		.cfi_def_cfa_offset 24
+ 2013              		@ sp needed
+ 2014 004e BDE8F081 		pop	{r4, r5, r6, r7, r8, pc}
+ 2015              		.loc 1 501 1 view .LVU499
+ 2016              		.cfi_endproc
+ 2017              	.LFE239:
+ 2019              		.section	.text.ssd1306_FillRectangle,"ax",%progbits
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 50
+
+
+ 2020              		.align	1
+ 2021              		.global	ssd1306_FillRectangle
+ 2022              		.syntax unified
+ 2023              		.thumb
+ 2024              		.thumb_func
+ 2026              	ssd1306_FillRectangle:
+ 2027              	.LVL216:
+ 2028              	.LFB240:
+ 502:Core/Src/ssd1306.c **** 
+ 503:Core/Src/ssd1306.c **** /* Draw a filled rectangle */
+ 504:Core/Src/ssd1306.c **** void ssd1306_FillRectangle(uint8_t x1, uint8_t y1, uint8_t x2, uint8_t y2, SSD1306_COLOR color) {
+ 2029              		.loc 1 504 97 is_stmt 1 view -0
+ 2030              		.cfi_startproc
+ 2031              		@ args = 4, pretend = 0, frame = 0
+ 2032              		@ frame_needed = 0, uses_anonymous_args = 0
+ 2033              		.loc 1 504 97 is_stmt 0 view .LVU501
+ 2034 0000 2DE9F843 		push	{r3, r4, r5, r6, r7, r8, r9, lr}
+ 2035              	.LCFI42:
+ 2036              		.cfi_def_cfa_offset 32
+ 2037              		.cfi_offset 3, -32
+ 2038              		.cfi_offset 4, -28
+ 2039              		.cfi_offset 5, -24
+ 2040              		.cfi_offset 6, -20
+ 2041              		.cfi_offset 7, -16
+ 2042              		.cfi_offset 8, -12
+ 2043              		.cfi_offset 9, -8
+ 2044              		.cfi_offset 14, -4
+ 2045 0004 0646     		mov	r6, r0
+ 2046 0006 8846     		mov	r8, r1
+ 2047 0008 9DF82070 		ldrb	r7, [sp, #32]	@ zero_extendqisi2
+ 505:Core/Src/ssd1306.c ****     uint8_t x_start = ((x1<=x2) ? x1 : x2);
+ 2048              		.loc 1 505 5 is_stmt 1 view .LVU502
+ 2049              		.loc 1 505 13 is_stmt 0 view .LVU503
+ 2050 000c 0146     		mov	r1, r0
+ 2051              	.LVL217:
+ 2052              		.loc 1 505 13 view .LVU504
+ 2053 000e 9042     		cmp	r0, r2
+ 2054 0010 28BF     		it	cs
+ 2055 0012 1146     		movcs	r1, r2
+ 2056 0014 8946     		mov	r9, r1
+ 2057              	.LVL218:
+ 506:Core/Src/ssd1306.c ****     uint8_t x_end   = ((x1<=x2) ? x2 : x1);
+ 2058              		.loc 1 506 5 is_stmt 1 view .LVU505
+ 2059              		.loc 1 506 13 is_stmt 0 view .LVU506
+ 2060 0016 9042     		cmp	r0, r2
+ 2061 0018 38BF     		it	cc
+ 2062 001a 1646     		movcc	r6, r2
+ 2063              	.LVL219:
+ 507:Core/Src/ssd1306.c ****     uint8_t y_start = ((y1<=y2) ? y1 : y2);
+ 2064              		.loc 1 507 5 is_stmt 1 view .LVU507
+ 2065              		.loc 1 507 13 is_stmt 0 view .LVU508
+ 2066 001c 4546     		mov	r5, r8
+ 2067 001e 9845     		cmp	r8, r3
+ 2068 0020 28BF     		it	cs
+ 2069 0022 1D46     		movcs	r5, r3
+ 2070              	.LVL220:
+ 508:Core/Src/ssd1306.c ****     uint8_t y_end   = ((y1<=y2) ? y2 : y1);
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 51
+
+
+ 2071              		.loc 1 508 5 is_stmt 1 view .LVU509
+ 2072              		.loc 1 508 13 is_stmt 0 view .LVU510
+ 2073 0024 9845     		cmp	r8, r3
+ 2074 0026 38BF     		it	cc
+ 2075 0028 9846     		movcc	r8, r3
+ 2076              	.LVL221:
+ 509:Core/Src/ssd1306.c **** 
+ 510:Core/Src/ssd1306.c ****     for (uint8_t y= y_start; (y<= y_end)&&(y<SSD1306_HEIGHT); y++) {
+ 2077              		.loc 1 510 5 is_stmt 1 view .LVU511
+ 2078              	.LBB7:
+ 2079              		.loc 1 510 10 view .LVU512
+ 2080              		.loc 1 510 5 is_stmt 0 view .LVU513
+ 2081 002a 0DE0     		b	.L142
+ 2082              	.LVL222:
+ 2083              	.L144:
+ 2084              	.LBB8:
+ 511:Core/Src/ssd1306.c ****         for (uint8_t x= x_start; (x<= x_end)&&(x<SSD1306_WIDTH); x++) {
+ 512:Core/Src/ssd1306.c ****             ssd1306_DrawPixel(x, y, color);
+ 2085              		.loc 1 512 13 is_stmt 1 view .LVU514
+ 2086 002c 3A46     		mov	r2, r7
+ 2087 002e 2946     		mov	r1, r5
+ 2088 0030 2046     		mov	r0, r4
+ 2089 0032 FFF7FEFF 		bl	ssd1306_DrawPixel
+ 2090              	.LVL223:
+ 511:Core/Src/ssd1306.c ****         for (uint8_t x= x_start; (x<= x_end)&&(x<SSD1306_WIDTH); x++) {
+ 2091              		.loc 1 511 67 discriminator 4 view .LVU515
+ 2092 0036 0134     		adds	r4, r4, #1
+ 2093              	.LVL224:
+ 511:Core/Src/ssd1306.c ****         for (uint8_t x= x_start; (x<= x_end)&&(x<SSD1306_WIDTH); x++) {
+ 2094              		.loc 1 511 67 is_stmt 0 discriminator 4 view .LVU516
+ 2095 0038 E4B2     		uxtb	r4, r4
+ 2096              	.LVL225:
+ 2097              	.L146:
+ 511:Core/Src/ssd1306.c ****         for (uint8_t x= x_start; (x<= x_end)&&(x<SSD1306_WIDTH); x++) {
+ 2098              		.loc 1 511 45 is_stmt 1 discriminator 1 view .LVU517
+ 2099 003a B442     		cmp	r4, r6
+ 2100 003c 02D8     		bhi	.L143
+ 511:Core/Src/ssd1306.c ****         for (uint8_t x= x_start; (x<= x_end)&&(x<SSD1306_WIDTH); x++) {
+ 2101              		.loc 1 511 45 is_stmt 0 discriminator 3 view .LVU518
+ 2102 003e 14F0800F 		tst	r4, #128
+ 2103 0042 F3D0     		beq	.L144
+ 2104              	.L143:
+ 2105              	.LBE8:
+ 510:Core/Src/ssd1306.c ****         for (uint8_t x= x_start; (x<= x_end)&&(x<SSD1306_WIDTH); x++) {
+ 2106              		.loc 1 510 64 is_stmt 1 discriminator 2 view .LVU519
+ 2107 0044 0135     		adds	r5, r5, #1
+ 2108              	.LVL226:
+ 510:Core/Src/ssd1306.c ****         for (uint8_t x= x_start; (x<= x_end)&&(x<SSD1306_WIDTH); x++) {
+ 2109              		.loc 1 510 64 is_stmt 0 discriminator 2 view .LVU520
+ 2110 0046 EDB2     		uxtb	r5, r5
+ 2111              	.LVL227:
+ 2112              	.L142:
+ 510:Core/Src/ssd1306.c ****         for (uint8_t x= x_start; (x<= x_end)&&(x<SSD1306_WIDTH); x++) {
+ 2113              		.loc 1 510 41 is_stmt 1 discriminator 1 view .LVU521
+ 2114 0048 4545     		cmp	r5, r8
+ 2115 004a 03D8     		bhi	.L141
+ 510:Core/Src/ssd1306.c ****         for (uint8_t x= x_start; (x<= x_end)&&(x<SSD1306_WIDTH); x++) {
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 52
+
+
+ 2116              		.loc 1 510 41 is_stmt 0 discriminator 3 view .LVU522
+ 2117 004c 3F2D     		cmp	r5, #63
+ 2118 004e 01D8     		bhi	.L141
+ 2119              	.LBB9:
+ 511:Core/Src/ssd1306.c ****         for (uint8_t x= x_start; (x<= x_end)&&(x<SSD1306_WIDTH); x++) {
+ 2120              		.loc 1 511 22 view .LVU523
+ 2121 0050 4C46     		mov	r4, r9
+ 2122 0052 F2E7     		b	.L146
+ 2123              	.L141:
+ 2124              	.LBE9:
+ 2125              	.LBE7:
+ 513:Core/Src/ssd1306.c ****         }
+ 514:Core/Src/ssd1306.c ****     }
+ 515:Core/Src/ssd1306.c ****     return;
+ 516:Core/Src/ssd1306.c **** }
+ 2126              		.loc 1 516 1 view .LVU524
+ 2127 0054 BDE8F883 		pop	{r3, r4, r5, r6, r7, r8, r9, pc}
+ 2128              		.loc 1 516 1 view .LVU525
+ 2129              		.cfi_endproc
+ 2130              	.LFE240:
+ 2132              		.section	.text.ssd1306_InvertRectangle,"ax",%progbits
+ 2133              		.align	1
+ 2134              		.global	ssd1306_InvertRectangle
+ 2135              		.syntax unified
+ 2136              		.thumb
+ 2137              		.thumb_func
+ 2139              	ssd1306_InvertRectangle:
+ 2140              	.LVL228:
+ 2141              	.LFB241:
+ 517:Core/Src/ssd1306.c **** 
+ 518:Core/Src/ssd1306.c **** SSD1306_Error_t ssd1306_InvertRectangle(uint8_t x1, uint8_t y1, uint8_t x2, uint8_t y2) {
+ 2142              		.loc 1 518 89 is_stmt 1 view -0
+ 2143              		.cfi_startproc
+ 2144              		@ args = 0, pretend = 0, frame = 0
+ 2145              		@ frame_needed = 0, uses_anonymous_args = 0
+ 519:Core/Src/ssd1306.c ****   if ((x2 >= SSD1306_WIDTH) || (y2 >= SSD1306_HEIGHT)) {
+ 2146              		.loc 1 519 3 view .LVU527
+ 2147              		.loc 1 519 6 is_stmt 0 view .LVU528
+ 2148 0000 12F0800F 		tst	r2, #128
+ 2149 0004 5BD1     		bne	.L158
+ 518:Core/Src/ssd1306.c ****   if ((x2 >= SSD1306_WIDTH) || (y2 >= SSD1306_HEIGHT)) {
+ 2150              		.loc 1 518 89 view .LVU529
+ 2151 0006 2DE9F041 		push	{r4, r5, r6, r7, r8, lr}
+ 2152              	.LCFI43:
+ 2153              		.cfi_def_cfa_offset 24
+ 2154              		.cfi_offset 4, -24
+ 2155              		.cfi_offset 5, -20
+ 2156              		.cfi_offset 6, -16
+ 2157              		.cfi_offset 7, -12
+ 2158              		.cfi_offset 8, -8
+ 2159              		.cfi_offset 14, -4
+ 2160 000a 0C46     		mov	r4, r1
+ 2161 000c 1146     		mov	r1, r2
+ 2162              	.LVL229:
+ 518:Core/Src/ssd1306.c ****   if ((x2 >= SSD1306_WIDTH) || (y2 >= SSD1306_HEIGHT)) {
+ 2163              		.loc 1 518 89 view .LVU530
+ 2164 000e 1D46     		mov	r5, r3
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 53
+
+
+ 2165              		.loc 1 519 29 discriminator 1 view .LVU531
+ 2166 0010 3F2B     		cmp	r3, #63
+ 2167 0012 56D8     		bhi	.L159
+ 520:Core/Src/ssd1306.c ****     return SSD1306_ERR;
+ 521:Core/Src/ssd1306.c ****   }
+ 522:Core/Src/ssd1306.c ****   if ((x1 > x2) || (y1 > y2)) {
+ 2168              		.loc 1 522 3 is_stmt 1 view .LVU532
+ 2169              		.loc 1 522 6 is_stmt 0 view .LVU533
+ 2170 0014 8242     		cmp	r2, r0
+ 2171 0016 57D3     		bcc	.L160
+ 2172              		.loc 1 522 17 discriminator 1 view .LVU534
+ 2173 0018 A342     		cmp	r3, r4
+ 2174 001a 57D3     		bcc	.L161
+ 523:Core/Src/ssd1306.c ****     return SSD1306_ERR;
+ 524:Core/Src/ssd1306.c ****   }
+ 525:Core/Src/ssd1306.c ****   uint32_t i;
+ 2175              		.loc 1 525 3 is_stmt 1 view .LVU535
+ 526:Core/Src/ssd1306.c ****   if ((y1 / 8) != (y2 / 8)) {
+ 2176              		.loc 1 526 3 view .LVU536
+ 2177              		.loc 1 526 16 is_stmt 0 view .LVU537
+ 2178 001c E308     		lsrs	r3, r4, #3
+ 2179              	.LVL230:
+ 2180              		.loc 1 526 16 view .LVU538
+ 2181 001e 9846     		mov	r8, r3
+ 2182 0020 EA08     		lsrs	r2, r5, #3
+ 2183              	.LVL231:
+ 2184              		.loc 1 526 6 view .LVU539
+ 2185 0022 B2EBD40F 		cmp	r2, r4, lsr #3
+ 2186 0026 31D0     		beq	.L151
+ 527:Core/Src/ssd1306.c ****     /* if rectangle doesn't lie on one 8px row */
+ 528:Core/Src/ssd1306.c ****     for (uint32_t x = x1; x <= x2; x++) {
+ 2187              		.loc 1 528 5 is_stmt 1 view .LVU540
+ 2188              	.LBB10:
+ 2189              		.loc 1 528 10 view .LVU541
+ 2190              		.loc 1 528 19 is_stmt 0 view .LVU542
+ 2191 0028 0346     		mov	r3, r0
+ 2192              	.LVL232:
+ 2193              		.loc 1 528 5 view .LVU543
+ 2194 002a 1BE0     		b	.L152
+ 2195              	.LVL233:
+ 2196              	.L154:
+ 529:Core/Src/ssd1306.c ****       i = x + (y1 / 8) * SSD1306_WIDTH;
+ 530:Core/Src/ssd1306.c ****       SSD1306_Buffer[i] ^= 0xFF << (y1 % 8);
+ 531:Core/Src/ssd1306.c ****       i += SSD1306_WIDTH;
+ 532:Core/Src/ssd1306.c ****       for (; i < x + (y2 / 8) * SSD1306_WIDTH; i += SSD1306_WIDTH) {
+ 533:Core/Src/ssd1306.c ****         SSD1306_Buffer[i] ^= 0xFF;
+ 2197              		.loc 1 533 9 is_stmt 1 view .LVU544
+ 2198              		.loc 1 533 23 is_stmt 0 view .LVU545
+ 2199 002c 2848     		ldr	r0, .L167
+ 2200 002e 10F80CE0 		ldrb	lr, [r0, ip]	@ zero_extendqisi2
+ 2201              		.loc 1 533 27 view .LVU546
+ 2202 0032 6FEA0E0E 		mvn	lr, lr
+ 2203 0036 00F80CE0 		strb	lr, [r0, ip]
+ 532:Core/Src/ssd1306.c ****         SSD1306_Buffer[i] ^= 0xFF;
+ 2204              		.loc 1 532 50 is_stmt 1 discriminator 2 view .LVU547
+ 2205 003a 0CF1800C 		add	ip, ip, #128
+ 2206              	.LVL234:
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 54
+
+
+ 2207              	.L153:
+ 532:Core/Src/ssd1306.c ****         SSD1306_Buffer[i] ^= 0xFF;
+ 2208              		.loc 1 532 16 discriminator 1 view .LVU548
+ 532:Core/Src/ssd1306.c ****         SSD1306_Buffer[i] ^= 0xFF;
+ 2209              		.loc 1 532 20 is_stmt 0 discriminator 1 view .LVU549
+ 2210 003e 03EBC21E 		add	lr, r3, r2, lsl #7
+ 532:Core/Src/ssd1306.c ****         SSD1306_Buffer[i] ^= 0xFF;
+ 2211              		.loc 1 532 16 discriminator 1 view .LVU550
+ 2212 0042 E645     		cmp	lr, ip
+ 2213 0044 F2D8     		bhi	.L154
+ 534:Core/Src/ssd1306.c ****       }
+ 535:Core/Src/ssd1306.c ****       SSD1306_Buffer[i] ^= 0xFF >> (7 - (y2 % 8));
+ 2214              		.loc 1 535 7 is_stmt 1 view .LVU551
+ 2215              		.loc 1 535 21 is_stmt 0 view .LVU552
+ 2216 0046 224F     		ldr	r7, .L167
+ 2217 0048 17F80C00 		ldrb	r0, [r7, ip]	@ zero_extendqisi2
+ 2218              		.loc 1 535 39 view .LVU553
+ 2219 004c EE43     		mvns	r6, r5
+ 2220 004e 06F00706 		and	r6, r6, #7
+ 2221              		.loc 1 535 33 view .LVU554
+ 2222 0052 4FF0FF0E 		mov	lr, #255
+ 2223 0056 4EFA06FE 		asr	lr, lr, r6
+ 2224              		.loc 1 535 25 view .LVU555
+ 2225 005a 80EA0E00 		eor	r0, r0, lr
+ 2226 005e 07F80C00 		strb	r0, [r7, ip]
+ 528:Core/Src/ssd1306.c ****       i = x + (y1 / 8) * SSD1306_WIDTH;
+ 2227              		.loc 1 528 37 is_stmt 1 discriminator 2 view .LVU556
+ 2228 0062 0133     		adds	r3, r3, #1
+ 2229              	.LVL235:
+ 2230              	.L152:
+ 528:Core/Src/ssd1306.c ****       i = x + (y1 / 8) * SSD1306_WIDTH;
+ 2231              		.loc 1 528 29 discriminator 1 view .LVU557
+ 2232 0064 9942     		cmp	r1, r3
+ 2233 0066 0FD3     		bcc	.L166
+ 529:Core/Src/ssd1306.c ****       SSD1306_Buffer[i] ^= 0xFF << (y1 % 8);
+ 2234              		.loc 1 529 7 view .LVU558
+ 529:Core/Src/ssd1306.c ****       SSD1306_Buffer[i] ^= 0xFF << (y1 % 8);
+ 2235              		.loc 1 529 9 is_stmt 0 view .LVU559
+ 2236 0068 03EBC81C 		add	ip, r3, r8, lsl #7
+ 530:Core/Src/ssd1306.c ****       i += SSD1306_WIDTH;
+ 2237              		.loc 1 530 7 is_stmt 1 view .LVU560
+ 530:Core/Src/ssd1306.c ****       i += SSD1306_WIDTH;
+ 2238              		.loc 1 530 21 is_stmt 0 view .LVU561
+ 2239 006c 184F     		ldr	r7, .L167
+ 2240 006e 17F80C00 		ldrb	r0, [r7, ip]	@ zero_extendqisi2
+ 530:Core/Src/ssd1306.c ****       i += SSD1306_WIDTH;
+ 2241              		.loc 1 530 40 view .LVU562
+ 2242 0072 04F0070E 		and	lr, r4, #7
+ 530:Core/Src/ssd1306.c ****       i += SSD1306_WIDTH;
+ 2243              		.loc 1 530 33 view .LVU563
+ 2244 0076 FF26     		movs	r6, #255
+ 2245 0078 06FA0EF6 		lsl	r6, r6, lr
+ 530:Core/Src/ssd1306.c ****       i += SSD1306_WIDTH;
+ 2246              		.loc 1 530 25 view .LVU564
+ 2247 007c 7040     		eors	r0, r0, r6
+ 2248 007e 07F80C00 		strb	r0, [r7, ip]
+ 531:Core/Src/ssd1306.c ****       for (; i < x + (y2 / 8) * SSD1306_WIDTH; i += SSD1306_WIDTH) {
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 55
+
+
+ 2249              		.loc 1 531 7 is_stmt 1 view .LVU565
+ 531:Core/Src/ssd1306.c ****       for (; i < x + (y2 / 8) * SSD1306_WIDTH; i += SSD1306_WIDTH) {
+ 2250              		.loc 1 531 9 is_stmt 0 view .LVU566
+ 2251 0082 0CF1800C 		add	ip, ip, #128
+ 2252              	.LVL236:
+ 532:Core/Src/ssd1306.c ****         SSD1306_Buffer[i] ^= 0xFF;
+ 2253              		.loc 1 532 7 is_stmt 1 view .LVU567
+ 2254 0086 DAE7     		b	.L153
+ 2255              	.LVL237:
+ 2256              	.L166:
+ 532:Core/Src/ssd1306.c ****         SSD1306_Buffer[i] ^= 0xFF;
+ 2257              		.loc 1 532 7 is_stmt 0 view .LVU568
+ 2258              	.LBE10:
+ 536:Core/Src/ssd1306.c ****     }
+ 537:Core/Src/ssd1306.c ****   } else {
+ 538:Core/Src/ssd1306.c ****     /* if rectangle lies on one 8px row */
+ 539:Core/Src/ssd1306.c ****     const uint8_t mask = (0xFF << (y1 % 8)) & (0xFF >> (7 - (y2 % 8)));
+ 540:Core/Src/ssd1306.c ****     for (i = x1 + (y1 / 8) * SSD1306_WIDTH;
+ 541:Core/Src/ssd1306.c ****          i <= (uint32_t)x2 + (y2 / 8) * SSD1306_WIDTH; i++) {
+ 542:Core/Src/ssd1306.c ****       SSD1306_Buffer[i] ^= mask;
+ 543:Core/Src/ssd1306.c ****     }
+ 544:Core/Src/ssd1306.c ****   }
+ 545:Core/Src/ssd1306.c ****   return SSD1306_OK;
+ 2259              		.loc 1 545 10 view .LVU569
+ 2260 0088 0020     		movs	r0, #0
+ 2261 008a 1BE0     		b	.L150
+ 2262              	.LVL238:
+ 2263              	.L151:
+ 2264              	.LBB11:
+ 539:Core/Src/ssd1306.c ****     for (i = x1 + (y1 / 8) * SSD1306_WIDTH;
+ 2265              		.loc 1 539 5 is_stmt 1 view .LVU570
+ 539:Core/Src/ssd1306.c ****     for (i = x1 + (y1 / 8) * SSD1306_WIDTH;
+ 2266              		.loc 1 539 39 is_stmt 0 view .LVU571
+ 2267 008c 04F00704 		and	r4, r4, #7
+ 2268              	.LVL239:
+ 539:Core/Src/ssd1306.c ****     for (i = x1 + (y1 / 8) * SSD1306_WIDTH;
+ 2269              		.loc 1 539 32 view .LVU572
+ 2270 0090 FF26     		movs	r6, #255
+ 2271 0092 06FA04F4 		lsl	r4, r6, r4
+ 539:Core/Src/ssd1306.c ****     for (i = x1 + (y1 / 8) * SSD1306_WIDTH;
+ 2272              		.loc 1 539 59 view .LVU573
+ 2273 0096 EB43     		mvns	r3, r5
+ 2274 0098 03F00703 		and	r3, r3, #7
+ 539:Core/Src/ssd1306.c ****     for (i = x1 + (y1 / 8) * SSD1306_WIDTH;
+ 2275              		.loc 1 539 53 view .LVU574
+ 2276 009c 1E41     		asrs	r6, r6, r3
+ 539:Core/Src/ssd1306.c ****     for (i = x1 + (y1 / 8) * SSD1306_WIDTH;
+ 2277              		.loc 1 539 45 view .LVU575
+ 2278 009e 3440     		ands	r4, r4, r6
+ 539:Core/Src/ssd1306.c ****     for (i = x1 + (y1 / 8) * SSD1306_WIDTH;
+ 2279              		.loc 1 539 19 view .LVU576
+ 2280 00a0 E4B2     		uxtb	r4, r4
+ 2281              	.LVL240:
+ 540:Core/Src/ssd1306.c ****          i <= (uint32_t)x2 + (y2 / 8) * SSD1306_WIDTH; i++) {
+ 2282              		.loc 1 540 5 is_stmt 1 view .LVU577
+ 540:Core/Src/ssd1306.c ****          i <= (uint32_t)x2 + (y2 / 8) * SSD1306_WIDTH; i++) {
+ 2283              		.loc 1 540 17 is_stmt 0 view .LVU578
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 56
+
+
+ 2284 00a2 00EBC813 		add	r3, r0, r8, lsl #7
+ 2285              	.LVL241:
+ 540:Core/Src/ssd1306.c ****          i <= (uint32_t)x2 + (y2 / 8) * SSD1306_WIDTH; i++) {
+ 2286              		.loc 1 540 5 view .LVU579
+ 2287 00a6 04E0     		b	.L156
+ 2288              	.LVL242:
+ 2289              	.L157:
+ 542:Core/Src/ssd1306.c ****     }
+ 2290              		.loc 1 542 7 is_stmt 1 view .LVU580
+ 542:Core/Src/ssd1306.c ****     }
+ 2291              		.loc 1 542 21 is_stmt 0 view .LVU581
+ 2292 00a8 094D     		ldr	r5, .L167
+ 2293 00aa E85C     		ldrb	r0, [r5, r3]	@ zero_extendqisi2
+ 542:Core/Src/ssd1306.c ****     }
+ 2294              		.loc 1 542 25 view .LVU582
+ 2295 00ac 6040     		eors	r0, r0, r4
+ 2296 00ae E854     		strb	r0, [r5, r3]
+ 541:Core/Src/ssd1306.c ****       SSD1306_Buffer[i] ^= mask;
+ 2297              		.loc 1 541 57 is_stmt 1 discriminator 2 view .LVU583
+ 2298 00b0 0133     		adds	r3, r3, #1
+ 2299              	.LVL243:
+ 2300              	.L156:
+ 541:Core/Src/ssd1306.c ****       SSD1306_Buffer[i] ^= mask;
+ 2301              		.loc 1 541 12 discriminator 1 view .LVU584
+ 541:Core/Src/ssd1306.c ****       SSD1306_Buffer[i] ^= mask;
+ 2302              		.loc 1 541 28 is_stmt 0 discriminator 1 view .LVU585
+ 2303 00b2 01EBC210 		add	r0, r1, r2, lsl #7
+ 541:Core/Src/ssd1306.c ****       SSD1306_Buffer[i] ^= mask;
+ 2304              		.loc 1 541 12 discriminator 1 view .LVU586
+ 2305 00b6 9842     		cmp	r0, r3
+ 2306 00b8 F6D2     		bcs	.L157
+ 2307              	.LBE11:
+ 2308              		.loc 1 545 10 view .LVU587
+ 2309 00ba 0020     		movs	r0, #0
+ 2310              	.LBB12:
+ 2311 00bc 02E0     		b	.L150
+ 2312              	.LVL244:
+ 2313              	.L158:
+ 2314              	.LCFI44:
+ 2315              		.cfi_def_cfa_offset 0
+ 2316              		.cfi_restore 4
+ 2317              		.cfi_restore 5
+ 2318              		.cfi_restore 6
+ 2319              		.cfi_restore 7
+ 2320              		.cfi_restore 8
+ 2321              		.cfi_restore 14
+ 2322              		.loc 1 545 10 view .LVU588
+ 2323              	.LBE12:
+ 520:Core/Src/ssd1306.c ****   }
+ 2324              		.loc 1 520 12 view .LVU589
+ 2325 00be 0120     		movs	r0, #1
+ 2326              	.LVL245:
+ 546:Core/Src/ssd1306.c **** }
+ 2327              		.loc 1 546 1 view .LVU590
+ 2328 00c0 7047     		bx	lr
+ 2329              	.LVL246:
+ 2330              	.L159:
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 57
+
+
+ 2331              	.LCFI45:
+ 2332              		.cfi_def_cfa_offset 24
+ 2333              		.cfi_offset 4, -24
+ 2334              		.cfi_offset 5, -20
+ 2335              		.cfi_offset 6, -16
+ 2336              		.cfi_offset 7, -12
+ 2337              		.cfi_offset 8, -8
+ 2338              		.cfi_offset 14, -4
+ 520:Core/Src/ssd1306.c ****   }
+ 2339              		.loc 1 520 12 view .LVU591
+ 2340 00c2 0120     		movs	r0, #1
+ 2341              	.LVL247:
+ 2342              	.L150:
+ 2343              		.loc 1 546 1 view .LVU592
+ 2344 00c4 BDE8F081 		pop	{r4, r5, r6, r7, r8, pc}
+ 2345              	.LVL248:
+ 2346              	.L160:
+ 523:Core/Src/ssd1306.c ****   }
+ 2347              		.loc 1 523 12 view .LVU593
+ 2348 00c8 0120     		movs	r0, #1
+ 2349              	.LVL249:
+ 523:Core/Src/ssd1306.c ****   }
+ 2350              		.loc 1 523 12 view .LVU594
+ 2351 00ca FBE7     		b	.L150
+ 2352              	.LVL250:
+ 2353              	.L161:
+ 523:Core/Src/ssd1306.c ****   }
+ 2354              		.loc 1 523 12 view .LVU595
+ 2355 00cc 0120     		movs	r0, #1
+ 2356              	.LVL251:
+ 523:Core/Src/ssd1306.c ****   }
+ 2357              		.loc 1 523 12 view .LVU596
+ 2358 00ce F9E7     		b	.L150
+ 2359              	.L168:
+ 2360              		.align	2
+ 2361              	.L167:
+ 2362 00d0 00000000 		.word	SSD1306_Buffer
+ 2363              		.cfi_endproc
+ 2364              	.LFE241:
+ 2366              		.section	.text.ssd1306_DrawBitmap,"ax",%progbits
+ 2367              		.align	1
+ 2368              		.global	ssd1306_DrawBitmap
+ 2369              		.syntax unified
+ 2370              		.thumb
+ 2371              		.thumb_func
+ 2373              	ssd1306_DrawBitmap:
+ 2374              	.LVL252:
+ 2375              	.LFB242:
+ 547:Core/Src/ssd1306.c **** 
+ 548:Core/Src/ssd1306.c **** /* Draw a bitmap */
+ 549:Core/Src/ssd1306.c **** void ssd1306_DrawBitmap(uint8_t x, uint8_t y, const unsigned char* bitmap, uint8_t w, uint8_t h, SS
+ 2376              		.loc 1 549 119 is_stmt 1 view -0
+ 2377              		.cfi_startproc
+ 2378              		@ args = 8, pretend = 0, frame = 8
+ 2379              		@ frame_needed = 0, uses_anonymous_args = 0
+ 2380              		.loc 1 549 119 is_stmt 0 view .LVU598
+ 2381 0000 2DE9F04F 		push	{r4, r5, r6, r7, r8, r9, r10, fp, lr}
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 58
+
+
+ 2382              	.LCFI46:
+ 2383              		.cfi_def_cfa_offset 36
+ 2384              		.cfi_offset 4, -36
+ 2385              		.cfi_offset 5, -32
+ 2386              		.cfi_offset 6, -28
+ 2387              		.cfi_offset 7, -24
+ 2388              		.cfi_offset 8, -20
+ 2389              		.cfi_offset 9, -16
+ 2390              		.cfi_offset 10, -12
+ 2391              		.cfi_offset 11, -8
+ 2392              		.cfi_offset 14, -4
+ 2393 0004 83B0     		sub	sp, sp, #12
+ 2394              	.LCFI47:
+ 2395              		.cfi_def_cfa_offset 48
+ 2396 0006 9146     		mov	r9, r2
+ 2397 0008 1E46     		mov	r6, r3
+ 2398 000a 9DF83020 		ldrb	r2, [sp, #48]	@ zero_extendqisi2
+ 2399              	.LVL253:
+ 2400              		.loc 1 549 119 view .LVU599
+ 2401 000e 9DF83430 		ldrb	r3, [sp, #52]	@ zero_extendqisi2
+ 2402              	.LVL254:
+ 550:Core/Src/ssd1306.c ****     int16_t byteWidth = (w + 7) / 8; // Bitmap scanline pad = whole byte
+ 2403              		.loc 1 550 5 is_stmt 1 view .LVU600
+ 551:Core/Src/ssd1306.c ****     uint8_t byte = 0;
+ 2404              		.loc 1 551 5 view .LVU601
+ 552:Core/Src/ssd1306.c **** 
+ 553:Core/Src/ssd1306.c ****     if (x >= SSD1306_WIDTH || y >= SSD1306_HEIGHT) {
+ 2405              		.loc 1 553 5 view .LVU602
+ 2406              		.loc 1 553 8 is_stmt 0 view .LVU603
+ 2407 0012 10F0800F 		tst	r0, #128
+ 2408 0016 31D1     		bne	.L169
+ 2409 0018 8246     		mov	r10, r0
+ 2410 001a 8B46     		mov	fp, r1
+ 2411 001c 06F10708 		add	r8, r6, #7
+ 2412              	.LVL255:
+ 2413              		.loc 1 553 8 view .LVU604
+ 2414 0020 4FEAD808 		lsr	r8, r8, #3
+ 2415              	.LVL256:
+ 2416              		.loc 1 553 28 discriminator 1 view .LVU605
+ 2417 0024 3F29     		cmp	r1, #63
+ 2418 0026 29D8     		bhi	.L169
+ 2419              	.LBB13:
+ 554:Core/Src/ssd1306.c ****         return;
+ 555:Core/Src/ssd1306.c ****     }
+ 556:Core/Src/ssd1306.c **** 
+ 557:Core/Src/ssd1306.c ****     for (uint8_t j = 0; j < h; j++, y++) {
+ 2420              		.loc 1 557 18 view .LVU606
+ 2421 0028 0027     		movs	r7, #0
+ 2422              	.LBE13:
+ 551:Core/Src/ssd1306.c **** 
+ 2423              		.loc 1 551 13 view .LVU607
+ 2424 002a 3D46     		mov	r5, r7
+ 2425 002c 0192     		str	r2, [sp, #4]
+ 2426 002e 0093     		str	r3, [sp]
+ 2427 0030 1FE0     		b	.L172
+ 2428              	.LVL257:
+ 2429              	.L173:
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 59
+
+
+ 2430              	.LBB16:
+ 2431              	.LBB14:
+ 558:Core/Src/ssd1306.c ****         for (uint8_t i = 0; i < w; i++) {
+ 559:Core/Src/ssd1306.c ****             if (i & 7) {
+ 560:Core/Src/ssd1306.c ****                 byte <<= 1;
+ 561:Core/Src/ssd1306.c ****             } else {
+ 562:Core/Src/ssd1306.c ****                 byte = (*(const unsigned char *)(&bitmap[j * byteWidth + i / 8]));
+ 2432              		.loc 1 562 17 is_stmt 1 view .LVU608
+ 2433              		.loc 1 562 76 is_stmt 0 view .LVU609
+ 2434 0032 E308     		lsrs	r3, r4, #3
+ 2435              		.loc 1 562 72 view .LVU610
+ 2436 0034 08FB0733 		mla	r3, r8, r7, r3
+ 2437              		.loc 1 562 22 view .LVU611
+ 2438 0038 19F80350 		ldrb	r5, [r9, r3]	@ zero_extendqisi2
+ 2439              	.LVL258:
+ 2440              	.L174:
+ 563:Core/Src/ssd1306.c ****             }
+ 564:Core/Src/ssd1306.c **** 
+ 565:Core/Src/ssd1306.c ****             if (byte & 0x80) {
+ 2441              		.loc 1 565 13 is_stmt 1 view .LVU612
+ 2442              		.loc 1 565 16 is_stmt 0 view .LVU613
+ 2443 003c 15F0800F 		tst	r5, #128
+ 2444 0040 09D1     		bne	.L180
+ 2445              	.L175:
+ 558:Core/Src/ssd1306.c ****         for (uint8_t i = 0; i < w; i++) {
+ 2446              		.loc 1 558 37 is_stmt 1 discriminator 2 view .LVU614
+ 2447 0042 0134     		adds	r4, r4, #1
+ 2448              	.LVL259:
+ 558:Core/Src/ssd1306.c ****         for (uint8_t i = 0; i < w; i++) {
+ 2449              		.loc 1 558 37 is_stmt 0 discriminator 2 view .LVU615
+ 2450 0044 E4B2     		uxtb	r4, r4
+ 2451              	.LVL260:
+ 2452              	.L177:
+ 558:Core/Src/ssd1306.c ****         for (uint8_t i = 0; i < w; i++) {
+ 2453              		.loc 1 558 31 is_stmt 1 discriminator 1 view .LVU616
+ 2454 0046 B442     		cmp	r4, r6
+ 2455 0048 0DD2     		bcs	.L181
+ 559:Core/Src/ssd1306.c ****                 byte <<= 1;
+ 2456              		.loc 1 559 13 view .LVU617
+ 559:Core/Src/ssd1306.c ****                 byte <<= 1;
+ 2457              		.loc 1 559 16 is_stmt 0 view .LVU618
+ 2458 004a 14F0070F 		tst	r4, #7
+ 2459 004e F0D0     		beq	.L173
+ 560:Core/Src/ssd1306.c ****             } else {
+ 2460              		.loc 1 560 17 is_stmt 1 view .LVU619
+ 560:Core/Src/ssd1306.c ****             } else {
+ 2461              		.loc 1 560 22 is_stmt 0 view .LVU620
+ 2462 0050 6D00     		lsls	r5, r5, #1
+ 2463              	.LVL261:
+ 560:Core/Src/ssd1306.c ****             } else {
+ 2464              		.loc 1 560 22 view .LVU621
+ 2465 0052 EDB2     		uxtb	r5, r5
+ 2466              	.LVL262:
+ 560:Core/Src/ssd1306.c ****             } else {
+ 2467              		.loc 1 560 22 view .LVU622
+ 2468 0054 F2E7     		b	.L174
+ 2469              	.L180:
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 60
+
+
+ 566:Core/Src/ssd1306.c ****                 ssd1306_DrawPixel(x + i, y, color);
+ 2470              		.loc 1 566 17 is_stmt 1 view .LVU623
+ 2471 0056 04EB0A00 		add	r0, r4, r10
+ 2472 005a 009A     		ldr	r2, [sp]
+ 2473 005c 5946     		mov	r1, fp
+ 2474 005e C0B2     		uxtb	r0, r0
+ 2475 0060 FFF7FEFF 		bl	ssd1306_DrawPixel
+ 2476              	.LVL263:
+ 2477 0064 EDE7     		b	.L175
+ 2478              	.L181:
+ 2479              		.loc 1 566 17 is_stmt 0 view .LVU624
+ 2480              	.LBE14:
+ 557:Core/Src/ssd1306.c ****         for (uint8_t i = 0; i < w; i++) {
+ 2481              		.loc 1 557 35 is_stmt 1 discriminator 2 view .LVU625
+ 557:Core/Src/ssd1306.c ****         for (uint8_t i = 0; i < w; i++) {
+ 2482              		.loc 1 557 33 is_stmt 0 discriminator 2 view .LVU626
+ 2483 0066 0137     		adds	r7, r7, #1
+ 2484              	.LVL264:
+ 557:Core/Src/ssd1306.c ****         for (uint8_t i = 0; i < w; i++) {
+ 2485              		.loc 1 557 33 discriminator 2 view .LVU627
+ 2486 0068 FFB2     		uxtb	r7, r7
+ 2487              	.LVL265:
+ 557:Core/Src/ssd1306.c ****         for (uint8_t i = 0; i < w; i++) {
+ 2488              		.loc 1 557 38 discriminator 2 view .LVU628
+ 2489 006a 0BF10101 		add	r1, fp, #1
+ 2490 006e 5FFA81FB 		uxtb	fp, r1
+ 2491              	.LVL266:
+ 2492              	.L172:
+ 557:Core/Src/ssd1306.c ****         for (uint8_t i = 0; i < w; i++) {
+ 2493              		.loc 1 557 27 is_stmt 1 discriminator 1 view .LVU629
+ 2494 0072 019B     		ldr	r3, [sp, #4]
+ 2495 0074 9F42     		cmp	r7, r3
+ 2496 0076 01D2     		bcs	.L169
+ 2497              	.LBB15:
+ 558:Core/Src/ssd1306.c ****             if (i & 7) {
+ 2498              		.loc 1 558 22 is_stmt 0 view .LVU630
+ 2499 0078 0024     		movs	r4, #0
+ 2500 007a E4E7     		b	.L177
+ 2501              	.LVL267:
+ 2502              	.L169:
+ 558:Core/Src/ssd1306.c ****             if (i & 7) {
+ 2503              		.loc 1 558 22 view .LVU631
+ 2504              	.LBE15:
+ 2505              	.LBE16:
+ 567:Core/Src/ssd1306.c ****             }
+ 568:Core/Src/ssd1306.c ****         }
+ 569:Core/Src/ssd1306.c ****     }
+ 570:Core/Src/ssd1306.c ****     return;
+ 571:Core/Src/ssd1306.c **** }
+ 2506              		.loc 1 571 1 view .LVU632
+ 2507 007c 03B0     		add	sp, sp, #12
+ 2508              	.LCFI48:
+ 2509              		.cfi_def_cfa_offset 36
+ 2510              		@ sp needed
+ 2511 007e BDE8F08F 		pop	{r4, r5, r6, r7, r8, r9, r10, fp, pc}
+ 2512              		.loc 1 571 1 view .LVU633
+ 2513              		.cfi_endproc
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 61
+
+
+ 2514              	.LFE242:
+ 2516              		.section	.text.ssd1306_SetContrast,"ax",%progbits
+ 2517              		.align	1
+ 2518              		.global	ssd1306_SetContrast
+ 2519              		.syntax unified
+ 2520              		.thumb
+ 2521              		.thumb_func
+ 2523              	ssd1306_SetContrast:
+ 2524              	.LVL268:
+ 2525              	.LFB243:
+ 572:Core/Src/ssd1306.c **** 
+ 573:Core/Src/ssd1306.c **** void ssd1306_SetContrast(const uint8_t value) {
+ 2526              		.loc 1 573 47 is_stmt 1 view -0
+ 2527              		.cfi_startproc
+ 2528              		@ args = 0, pretend = 0, frame = 0
+ 2529              		@ frame_needed = 0, uses_anonymous_args = 0
+ 2530              		.loc 1 573 47 is_stmt 0 view .LVU635
+ 2531 0000 10B5     		push	{r4, lr}
+ 2532              	.LCFI49:
+ 2533              		.cfi_def_cfa_offset 8
+ 2534              		.cfi_offset 4, -8
+ 2535              		.cfi_offset 14, -4
+ 2536 0002 0446     		mov	r4, r0
+ 574:Core/Src/ssd1306.c ****     const uint8_t kSetContrastControlRegister = 0x81;
+ 2537              		.loc 1 574 5 is_stmt 1 view .LVU636
+ 2538              	.LVL269:
+ 575:Core/Src/ssd1306.c ****     ssd1306_WriteCommand(kSetContrastControlRegister);
+ 2539              		.loc 1 575 5 view .LVU637
+ 2540 0004 8120     		movs	r0, #129
+ 2541              	.LVL270:
+ 2542              		.loc 1 575 5 is_stmt 0 view .LVU638
+ 2543 0006 FFF7FEFF 		bl	ssd1306_WriteCommand
+ 2544              	.LVL271:
+ 576:Core/Src/ssd1306.c ****     ssd1306_WriteCommand(value);
+ 2545              		.loc 1 576 5 is_stmt 1 view .LVU639
+ 2546 000a 2046     		mov	r0, r4
+ 2547 000c FFF7FEFF 		bl	ssd1306_WriteCommand
+ 2548              	.LVL272:
+ 577:Core/Src/ssd1306.c **** }
+ 2549              		.loc 1 577 1 is_stmt 0 view .LVU640
+ 2550 0010 10BD     		pop	{r4, pc}
+ 2551              		.loc 1 577 1 view .LVU641
+ 2552              		.cfi_endproc
+ 2553              	.LFE243:
+ 2555              		.section	.text.ssd1306_SetDisplayOn,"ax",%progbits
+ 2556              		.align	1
+ 2557              		.global	ssd1306_SetDisplayOn
+ 2558              		.syntax unified
+ 2559              		.thumb
+ 2560              		.thumb_func
+ 2562              	ssd1306_SetDisplayOn:
+ 2563              	.LVL273:
+ 2564              	.LFB244:
+ 578:Core/Src/ssd1306.c **** 
+ 579:Core/Src/ssd1306.c **** void ssd1306_SetDisplayOn(const uint8_t on) {
+ 2565              		.loc 1 579 45 is_stmt 1 view -0
+ 2566              		.cfi_startproc
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 62
+
+
+ 2567              		@ args = 0, pretend = 0, frame = 0
+ 2568              		@ frame_needed = 0, uses_anonymous_args = 0
+ 2569              		.loc 1 579 45 is_stmt 0 view .LVU643
+ 2570 0000 08B5     		push	{r3, lr}
+ 2571              	.LCFI50:
+ 2572              		.cfi_def_cfa_offset 8
+ 2573              		.cfi_offset 3, -8
+ 2574              		.cfi_offset 14, -4
+ 580:Core/Src/ssd1306.c ****     uint8_t value;
+ 2575              		.loc 1 580 5 is_stmt 1 view .LVU644
+ 581:Core/Src/ssd1306.c ****     if (on) {
+ 2576              		.loc 1 581 5 view .LVU645
+ 2577              		.loc 1 581 8 is_stmt 0 view .LVU646
+ 2578 0002 30B1     		cbz	r0, .L185
+ 582:Core/Src/ssd1306.c ****         value = 0xAF;   // Display on
+ 2579              		.loc 1 582 9 is_stmt 1 view .LVU647
+ 2580              	.LVL274:
+ 583:Core/Src/ssd1306.c ****         SSD1306.DisplayOn = 1;
+ 2581              		.loc 1 583 9 view .LVU648
+ 2582              		.loc 1 583 27 is_stmt 0 view .LVU649
+ 2583 0004 054B     		ldr	r3, .L188
+ 2584 0006 0122     		movs	r2, #1
+ 2585 0008 5A71     		strb	r2, [r3, #5]
+ 582:Core/Src/ssd1306.c ****         value = 0xAF;   // Display on
+ 2586              		.loc 1 582 15 view .LVU650
+ 2587 000a AF20     		movs	r0, #175
+ 2588              	.LVL275:
+ 2589              	.L186:
+ 584:Core/Src/ssd1306.c ****     } else {
+ 585:Core/Src/ssd1306.c ****         value = 0xAE;   // Display off
+ 586:Core/Src/ssd1306.c ****         SSD1306.DisplayOn = 0;
+ 587:Core/Src/ssd1306.c ****     }
+ 588:Core/Src/ssd1306.c ****     ssd1306_WriteCommand(value);
+ 2590              		.loc 1 588 5 is_stmt 1 view .LVU651
+ 2591 000c FFF7FEFF 		bl	ssd1306_WriteCommand
+ 2592              	.LVL276:
+ 589:Core/Src/ssd1306.c **** }
+ 2593              		.loc 1 589 1 is_stmt 0 view .LVU652
+ 2594 0010 08BD     		pop	{r3, pc}
+ 2595              	.LVL277:
+ 2596              	.L185:
+ 585:Core/Src/ssd1306.c ****         SSD1306.DisplayOn = 0;
+ 2597              		.loc 1 585 9 is_stmt 1 view .LVU653
+ 586:Core/Src/ssd1306.c ****     }
+ 2598              		.loc 1 586 9 view .LVU654
+ 586:Core/Src/ssd1306.c ****     }
+ 2599              		.loc 1 586 27 is_stmt 0 view .LVU655
+ 2600 0012 024B     		ldr	r3, .L188
+ 2601 0014 5871     		strb	r0, [r3, #5]
+ 585:Core/Src/ssd1306.c ****         SSD1306.DisplayOn = 0;
+ 2602              		.loc 1 585 15 view .LVU656
+ 2603 0016 AE20     		movs	r0, #174
+ 2604              	.LVL278:
+ 585:Core/Src/ssd1306.c ****         SSD1306.DisplayOn = 0;
+ 2605              		.loc 1 585 15 view .LVU657
+ 2606 0018 F8E7     		b	.L186
+ 2607              	.L189:
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 63
+
+
+ 2608 001a 00BF     		.align	2
+ 2609              	.L188:
+ 2610 001c 00000000 		.word	SSD1306
+ 2611              		.cfi_endproc
+ 2612              	.LFE244:
+ 2614              		.section	.text.ssd1306_Init,"ax",%progbits
+ 2615              		.align	1
+ 2616              		.global	ssd1306_Init
+ 2617              		.syntax unified
+ 2618              		.thumb
+ 2619              		.thumb_func
+ 2621              	ssd1306_Init:
+ 2622              	.LFB224:
+  73:Core/Src/ssd1306.c ****     // Reset OLED
+ 2623              		.loc 1 73 25 is_stmt 1 view -0
+ 2624              		.cfi_startproc
+ 2625              		@ args = 0, pretend = 0, frame = 0
+ 2626              		@ frame_needed = 0, uses_anonymous_args = 0
+ 2627 0000 08B5     		push	{r3, lr}
+ 2628              	.LCFI51:
+ 2629              		.cfi_def_cfa_offset 8
+ 2630              		.cfi_offset 3, -8
+ 2631              		.cfi_offset 14, -4
+  75:Core/Src/ssd1306.c **** 
+ 2632              		.loc 1 75 5 view .LVU659
+  78:Core/Src/ssd1306.c **** 
+ 2633              		.loc 1 78 5 view .LVU660
+ 2634 0002 6420     		movs	r0, #100
+ 2635 0004 FFF7FEFF 		bl	HAL_Delay
+ 2636              	.LVL279:
+  81:Core/Src/ssd1306.c **** 
+ 2637              		.loc 1 81 5 view .LVU661
+ 2638 0008 0020     		movs	r0, #0
+ 2639 000a FFF7FEFF 		bl	ssd1306_SetDisplayOn
+ 2640              	.LVL280:
+  83:Core/Src/ssd1306.c ****     ssd1306_WriteCommand(0x00); // 00b,Horizontal Addressing Mode; 01b,Vertical Addressing Mode;
+ 2641              		.loc 1 83 5 view .LVU662
+ 2642 000e 2020     		movs	r0, #32
+ 2643 0010 FFF7FEFF 		bl	ssd1306_WriteCommand
+ 2644              	.LVL281:
+  84:Core/Src/ssd1306.c ****                                 // 10b,Page Addressing Mode (RESET); 11b,Invalid
+ 2645              		.loc 1 84 5 view .LVU663
+ 2646 0014 0020     		movs	r0, #0
+ 2647 0016 FFF7FEFF 		bl	ssd1306_WriteCommand
+ 2648              	.LVL282:
+  87:Core/Src/ssd1306.c **** 
+ 2649              		.loc 1 87 5 view .LVU664
+ 2650 001a B020     		movs	r0, #176
+ 2651 001c FFF7FEFF 		bl	ssd1306_WriteCommand
+ 2652              	.LVL283:
+  92:Core/Src/ssd1306.c **** #endif
+ 2653              		.loc 1 92 5 view .LVU665
+ 2654 0020 C820     		movs	r0, #200
+ 2655 0022 FFF7FEFF 		bl	ssd1306_WriteCommand
+ 2656              	.LVL284:
+  95:Core/Src/ssd1306.c ****     ssd1306_WriteCommand(0x10); //---set high column address
+ 2657              		.loc 1 95 5 view .LVU666
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 64
+
+
+ 2658 0026 0020     		movs	r0, #0
+ 2659 0028 FFF7FEFF 		bl	ssd1306_WriteCommand
+ 2660              	.LVL285:
+  96:Core/Src/ssd1306.c **** 
+ 2661              		.loc 1 96 5 view .LVU667
+ 2662 002c 1020     		movs	r0, #16
+ 2663 002e FFF7FEFF 		bl	ssd1306_WriteCommand
+ 2664              	.LVL286:
+  98:Core/Src/ssd1306.c **** 
+ 2665              		.loc 1 98 5 view .LVU668
+ 2666 0032 4020     		movs	r0, #64
+ 2667 0034 FFF7FEFF 		bl	ssd1306_WriteCommand
+ 2668              	.LVL287:
+ 100:Core/Src/ssd1306.c **** 
+ 2669              		.loc 1 100 5 view .LVU669
+ 2670 0038 FF20     		movs	r0, #255
+ 2671 003a FFF7FEFF 		bl	ssd1306_SetContrast
+ 2672              	.LVL288:
+ 105:Core/Src/ssd1306.c **** #endif
+ 2673              		.loc 1 105 5 view .LVU670
+ 2674 003e A120     		movs	r0, #161
+ 2675 0040 FFF7FEFF 		bl	ssd1306_WriteCommand
+ 2676              	.LVL289:
+ 111:Core/Src/ssd1306.c **** #endif
+ 2677              		.loc 1 111 5 view .LVU671
+ 2678 0044 A620     		movs	r0, #166
+ 2679 0046 FFF7FEFF 		bl	ssd1306_WriteCommand
+ 2680              	.LVL290:
+ 119:Core/Src/ssd1306.c **** #endif
+ 2681              		.loc 1 119 5 view .LVU672
+ 2682 004a A820     		movs	r0, #168
+ 2683 004c FFF7FEFF 		bl	ssd1306_WriteCommand
+ 2684              	.LVL291:
+ 125:Core/Src/ssd1306.c **** #elif (SSD1306_HEIGHT == 128)
+ 2685              		.loc 1 125 5 view .LVU673
+ 2686 0050 3F20     		movs	r0, #63
+ 2687 0052 FFF7FEFF 		bl	ssd1306_WriteCommand
+ 2688              	.LVL292:
+ 132:Core/Src/ssd1306.c **** 
+ 2689              		.loc 1 132 5 view .LVU674
+ 2690 0056 A420     		movs	r0, #164
+ 2691 0058 FFF7FEFF 		bl	ssd1306_WriteCommand
+ 2692              	.LVL293:
+ 134:Core/Src/ssd1306.c ****     ssd1306_WriteCommand(0x00); //-not offset
+ 2693              		.loc 1 134 5 view .LVU675
+ 2694 005c D320     		movs	r0, #211
+ 2695 005e FFF7FEFF 		bl	ssd1306_WriteCommand
+ 2696              	.LVL294:
+ 135:Core/Src/ssd1306.c **** 
+ 2697              		.loc 1 135 5 view .LVU676
+ 2698 0062 0020     		movs	r0, #0
+ 2699 0064 FFF7FEFF 		bl	ssd1306_WriteCommand
+ 2700              	.LVL295:
+ 137:Core/Src/ssd1306.c ****     ssd1306_WriteCommand(0xF0); //--set divide ratio
+ 2701              		.loc 1 137 5 view .LVU677
+ 2702 0068 D520     		movs	r0, #213
+ 2703 006a FFF7FEFF 		bl	ssd1306_WriteCommand
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 65
+
+
+ 2704              	.LVL296:
+ 138:Core/Src/ssd1306.c **** 
+ 2705              		.loc 1 138 5 view .LVU678
+ 2706 006e F020     		movs	r0, #240
+ 2707 0070 FFF7FEFF 		bl	ssd1306_WriteCommand
+ 2708              	.LVL297:
+ 140:Core/Src/ssd1306.c ****     ssd1306_WriteCommand(0x22); //
+ 2709              		.loc 1 140 5 view .LVU679
+ 2710 0074 D920     		movs	r0, #217
+ 2711 0076 FFF7FEFF 		bl	ssd1306_WriteCommand
+ 2712              	.LVL298:
+ 141:Core/Src/ssd1306.c **** 
+ 2713              		.loc 1 141 5 view .LVU680
+ 2714 007a 2220     		movs	r0, #34
+ 2715 007c FFF7FEFF 		bl	ssd1306_WriteCommand
+ 2716              	.LVL299:
+ 143:Core/Src/ssd1306.c **** #if (SSD1306_HEIGHT == 32)
+ 2717              		.loc 1 143 5 view .LVU681
+ 2718 0080 DA20     		movs	r0, #218
+ 2719 0082 FFF7FEFF 		bl	ssd1306_WriteCommand
+ 2720              	.LVL300:
+ 147:Core/Src/ssd1306.c **** #elif (SSD1306_HEIGHT == 128)
+ 2721              		.loc 1 147 5 view .LVU682
+ 2722 0086 1220     		movs	r0, #18
+ 2723 0088 FFF7FEFF 		bl	ssd1306_WriteCommand
+ 2724              	.LVL301:
+ 154:Core/Src/ssd1306.c ****     ssd1306_WriteCommand(0x20); //0x20,0.77xVcc
+ 2725              		.loc 1 154 5 view .LVU683
+ 2726 008c DB20     		movs	r0, #219
+ 2727 008e FFF7FEFF 		bl	ssd1306_WriteCommand
+ 2728              	.LVL302:
+ 155:Core/Src/ssd1306.c **** 
+ 2729              		.loc 1 155 5 view .LVU684
+ 2730 0092 2020     		movs	r0, #32
+ 2731 0094 FFF7FEFF 		bl	ssd1306_WriteCommand
+ 2732              	.LVL303:
+ 157:Core/Src/ssd1306.c ****     ssd1306_WriteCommand(0x14); //
+ 2733              		.loc 1 157 5 view .LVU685
+ 2734 0098 8D20     		movs	r0, #141
+ 2735 009a FFF7FEFF 		bl	ssd1306_WriteCommand
+ 2736              	.LVL304:
+ 158:Core/Src/ssd1306.c ****     ssd1306_SetDisplayOn(1); //--turn on SSD1306 panel
+ 2737              		.loc 1 158 5 view .LVU686
+ 2738 009e 1420     		movs	r0, #20
+ 2739 00a0 FFF7FEFF 		bl	ssd1306_WriteCommand
+ 2740              	.LVL305:
+ 159:Core/Src/ssd1306.c **** 
+ 2741              		.loc 1 159 5 view .LVU687
+ 2742 00a4 0120     		movs	r0, #1
+ 2743 00a6 FFF7FEFF 		bl	ssd1306_SetDisplayOn
+ 2744              	.LVL306:
+ 162:Core/Src/ssd1306.c ****     
+ 2745              		.loc 1 162 5 view .LVU688
+ 2746 00aa 0020     		movs	r0, #0
+ 2747 00ac FFF7FEFF 		bl	ssd1306_Fill
+ 2748              	.LVL307:
+ 165:Core/Src/ssd1306.c ****     
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 66
+
+
+ 2749              		.loc 1 165 5 view .LVU689
+ 2750 00b0 FFF7FEFF 		bl	ssd1306_UpdateScreen
+ 2751              	.LVL308:
+ 168:Core/Src/ssd1306.c ****     SSD1306.CurrentY = 0;
+ 2752              		.loc 1 168 5 view .LVU690
+ 168:Core/Src/ssd1306.c ****     SSD1306.CurrentY = 0;
+ 2753              		.loc 1 168 22 is_stmt 0 view .LVU691
+ 2754 00b4 034B     		ldr	r3, .L192
+ 2755 00b6 0022     		movs	r2, #0
+ 2756 00b8 1A80     		strh	r2, [r3]	@ movhi
+ 169:Core/Src/ssd1306.c ****     
+ 2757              		.loc 1 169 5 is_stmt 1 view .LVU692
+ 169:Core/Src/ssd1306.c ****     
+ 2758              		.loc 1 169 22 is_stmt 0 view .LVU693
+ 2759 00ba 5A80     		strh	r2, [r3, #2]	@ movhi
+ 171:Core/Src/ssd1306.c **** }
+ 2760              		.loc 1 171 5 is_stmt 1 view .LVU694
+ 171:Core/Src/ssd1306.c **** }
+ 2761              		.loc 1 171 25 is_stmt 0 view .LVU695
+ 2762 00bc 0122     		movs	r2, #1
+ 2763 00be 1A71     		strb	r2, [r3, #4]
+ 172:Core/Src/ssd1306.c **** 
+ 2764              		.loc 1 172 1 view .LVU696
+ 2765 00c0 08BD     		pop	{r3, pc}
+ 2766              	.L193:
+ 2767 00c2 00BF     		.align	2
+ 2768              	.L192:
+ 2769 00c4 00000000 		.word	SSD1306
+ 2770              		.cfi_endproc
+ 2771              	.LFE224:
+ 2773              		.section	.text.ssd1306_GetDisplayOn,"ax",%progbits
+ 2774              		.align	1
+ 2775              		.global	ssd1306_GetDisplayOn
+ 2776              		.syntax unified
+ 2777              		.thumb
+ 2778              		.thumb_func
+ 2780              	ssd1306_GetDisplayOn:
+ 2781              	.LFB245:
+ 590:Core/Src/ssd1306.c **** 
+ 591:Core/Src/ssd1306.c **** uint8_t ssd1306_GetDisplayOn() {
+ 2782              		.loc 1 591 32 is_stmt 1 view -0
+ 2783              		.cfi_startproc
+ 2784              		@ args = 0, pretend = 0, frame = 0
+ 2785              		@ frame_needed = 0, uses_anonymous_args = 0
+ 2786              		@ link register save eliminated.
+ 592:Core/Src/ssd1306.c ****     return SSD1306.DisplayOn;
+ 2787              		.loc 1 592 5 view .LVU698
+ 593:Core/Src/ssd1306.c **** }
+ 2788              		.loc 1 593 1 is_stmt 0 view .LVU699
+ 2789 0000 014B     		ldr	r3, .L195
+ 2790 0002 5879     		ldrb	r0, [r3, #5]	@ zero_extendqisi2
+ 2791 0004 7047     		bx	lr
+ 2792              	.L196:
+ 2793 0006 00BF     		.align	2
+ 2794              	.L195:
+ 2795 0008 00000000 		.word	SSD1306
+ 2796              		.cfi_endproc
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 67
+
+
+ 2797              	.LFE245:
+ 2799              		.section	.bss.SSD1306,"aw",%nobits
+ 2800              		.align	2
+ 2803              	SSD1306:
+ 2804 0000 00000000 		.space	6
+ 2804      0000
+ 2805              		.section	.bss.SSD1306_Buffer,"aw",%nobits
+ 2806              		.align	2
+ 2809              	SSD1306_Buffer:
+ 2810 0000 00000000 		.space	1024
+ 2810      00000000 
+ 2810      00000000 
+ 2810      00000000 
+ 2810      00000000 
+ 2811              		.text
+ 2812              	.Letext0:
+ 2813              		.file 2 "/nix/store/3y7lyg1ykgxhlb9sa5iy0gb8hnshb302-gcc-arm-embedded-15.2.rel1/lib/gcc/arm-none-e
+ 2814              		.file 3 "/nix/store/3y7lyg1ykgxhlb9sa5iy0gb8hnshb302-gcc-arm-embedded-15.2.rel1/arm-none-eabi/incl
+ 2815              		.file 4 "/nix/store/3y7lyg1ykgxhlb9sa5iy0gb8hnshb302-gcc-arm-embedded-15.2.rel1/arm-none-eabi/incl
+ 2816              		.file 5 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f411xe.h"
+ 2817              		.file 6 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_def.h"
+ 2818              		.file 7 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_dma.h"
+ 2819              		.file 8 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_i2c.h"
+ 2820              		.file 9 "Core/Inc/ssd1306.h"
+ 2821              		.file 10 "/nix/store/3y7lyg1ykgxhlb9sa5iy0gb8hnshb302-gcc-arm-embedded-15.2.rel1/arm-none-eabi/inc
+ 2822              		.file 11 "/nix/store/3y7lyg1ykgxhlb9sa5iy0gb8hnshb302-gcc-arm-embedded-15.2.rel1/arm-none-eabi/inc
+ 2823              		.file 12 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h"
+ 2824              		.file 13 "<built-in>"
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 68
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 ssd1306.c
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:21     .text.ssd1306_DegToRad:00000000 $t
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:26     .text.ssd1306_DegToRad:00000000 ssd1306_DegToRad
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:44     .text.ssd1306_DegToRad:0000000c $d
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:49     .text.ssd1306_NormalizeTo0_360:00000000 $t
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:54     .text.ssd1306_NormalizeTo0_360:00000000 ssd1306_NormalizeTo0_360
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:96     .text.ssd1306_NormalizeTo0_360:00000024 $d
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:101    .text.ssd1306_Reset:00000000 $t
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:107    .text.ssd1306_Reset:00000000 ssd1306_Reset
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:120    .text.ssd1306_WriteCommand:00000000 $t
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:126    .text.ssd1306_WriteCommand:00000000 ssd1306_WriteCommand
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:165    .text.ssd1306_WriteCommand:00000028 $d
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:170    .text.ssd1306_WriteData:00000000 $t
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:176    .text.ssd1306_WriteData:00000000 ssd1306_WriteData
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:216    .text.ssd1306_WriteData:00000020 $d
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:221    .text.ssd1306_FillBuffer:00000000 $t
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:227    .text.ssd1306_FillBuffer:00000000 ssd1306_FillBuffer
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:273    .text.ssd1306_FillBuffer:0000001c $d
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:2809   .bss.SSD1306_Buffer:00000000 SSD1306_Buffer
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:278    .text.ssd1306_Fill:00000000 $t
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:284    .text.ssd1306_Fill:00000000 ssd1306_Fill
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:319    .text.ssd1306_Fill:00000018 $d
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:324    .text.ssd1306_UpdateScreen:00000000 $t
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:330    .text.ssd1306_UpdateScreen:00000000 ssd1306_UpdateScreen
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:388    .text.ssd1306_UpdateScreen:00000034 $d
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:393    .text.ssd1306_DrawPixel:00000000 $t
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:399    .text.ssd1306_DrawPixel:00000000 ssd1306_DrawPixel
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:464    .text.ssd1306_DrawPixel:0000004c $d
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:469    .text.ssd1306_WriteChar:00000000 $t
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:475    .text.ssd1306_WriteChar:00000000 ssd1306_WriteChar
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:657    .text.ssd1306_WriteChar:000000bc $d
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:2803   .bss.SSD1306:00000000 SSD1306
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:662    .text.ssd1306_WriteString:00000000 $t
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:668    .text.ssd1306_WriteString:00000000 ssd1306_WriteString
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:728    .text.ssd1306_SetCursor:00000000 $t
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:734    .text.ssd1306_SetCursor:00000000 ssd1306_SetCursor
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:754    .text.ssd1306_SetCursor:00000008 $d
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:759    .text.ssd1306_Line:00000000 $t
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:765    .text.ssd1306_Line:00000000 ssd1306_Line
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:932    .text.ssd1306_Polyline:00000000 $t
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:938    .text.ssd1306_Polyline:00000000 ssd1306_Polyline
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:1020   .text.ssd1306_DrawArc:00000000 $t
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:1026   .text.ssd1306_DrawArc:00000000 ssd1306_DrawArc
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:1246   .text.ssd1306_DrawArc:0000011c $d
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:1252   .text.ssd1306_DrawArcWithRadiusLine:00000000 $t
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:1258   .text.ssd1306_DrawArcWithRadiusLine:00000000 ssd1306_DrawArcWithRadiusLine
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:1551   .text.ssd1306_DrawArcWithRadiusLine:00000194 $d
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:1556   .text.ssd1306_DrawCircle:00000000 $t
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:1562   .text.ssd1306_DrawCircle:00000000 ssd1306_DrawCircle
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:1740   .text.ssd1306_FillCircle:00000000 $t
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:1746   .text.ssd1306_FillCircle:00000000 ssd1306_FillCircle
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:1946   .text.ssd1306_DrawRectangle:00000000 $t
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:1952   .text.ssd1306_DrawRectangle:00000000 ssd1306_DrawRectangle
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:2020   .text.ssd1306_FillRectangle:00000000 $t
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:2026   .text.ssd1306_FillRectangle:00000000 ssd1306_FillRectangle
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:2133   .text.ssd1306_InvertRectangle:00000000 $t
+ARM GAS  /tmp/nix-shell.Eer9wP/cc9OQaje.s 			page 69
+
+
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:2139   .text.ssd1306_InvertRectangle:00000000 ssd1306_InvertRectangle
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:2362   .text.ssd1306_InvertRectangle:000000d0 $d
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:2367   .text.ssd1306_DrawBitmap:00000000 $t
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:2373   .text.ssd1306_DrawBitmap:00000000 ssd1306_DrawBitmap
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:2517   .text.ssd1306_SetContrast:00000000 $t
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:2523   .text.ssd1306_SetContrast:00000000 ssd1306_SetContrast
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:2556   .text.ssd1306_SetDisplayOn:00000000 $t
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:2562   .text.ssd1306_SetDisplayOn:00000000 ssd1306_SetDisplayOn
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:2610   .text.ssd1306_SetDisplayOn:0000001c $d
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:2615   .text.ssd1306_Init:00000000 $t
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:2621   .text.ssd1306_Init:00000000 ssd1306_Init
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:2769   .text.ssd1306_Init:000000c4 $d
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:2774   .text.ssd1306_GetDisplayOn:00000000 $t
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:2780   .text.ssd1306_GetDisplayOn:00000000 ssd1306_GetDisplayOn
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:2795   .text.ssd1306_GetDisplayOn:00000008 $d
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:2800   .bss.SSD1306:00000000 $d
+/tmp/nix-shell.Eer9wP/cc9OQaje.s:2806   .bss.SSD1306_Buffer:00000000 $d
+
+UNDEFINED SYMBOLS
+HAL_I2C_Mem_Write
+hi2c1
+memcpy
+memset
+sinf
+cosf
+HAL_Delay

@@ -1,0 +1,488 @@
+ARM GAS  /tmp/nix-shell.Eer9wP/ccm4Ioqj.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"diskio.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.file 1 "Middlewares/Third_Party/FatFs/src/diskio.c"
+  20              		.section	.text.disk_status,"ax",%progbits
+  21              		.align	1
+  22              		.global	disk_status
+  23              		.syntax unified
+  24              		.thumb
+  25              		.thumb_func
+  27              	disk_status:
+  28              	.LVL0:
+  29              	.LFB220:
+   1:Middlewares/Third_Party/FatFs/src/diskio.c **** /*-----------------------------------------------------------------------*/
+   2:Middlewares/Third_Party/FatFs/src/diskio.c **** /* Low level disk I/O module skeleton for FatFs     (C)ChaN, 2017        */
+   3:Middlewares/Third_Party/FatFs/src/diskio.c **** /*                                                                       */
+   4:Middlewares/Third_Party/FatFs/src/diskio.c **** /*   Portions COPYRIGHT 2017 STMicroelectronics                          */
+   5:Middlewares/Third_Party/FatFs/src/diskio.c **** /*   Portions Copyright (C) 2017, ChaN, all right reserved               */
+   6:Middlewares/Third_Party/FatFs/src/diskio.c **** /*-----------------------------------------------------------------------*/
+   7:Middlewares/Third_Party/FatFs/src/diskio.c **** /* If a working storage control module is available, it should be        */
+   8:Middlewares/Third_Party/FatFs/src/diskio.c **** /* attached to the FatFs via a glue function rather than modifying it.   */
+   9:Middlewares/Third_Party/FatFs/src/diskio.c **** /* This is an example of glue functions to attach various existing      */
+  10:Middlewares/Third_Party/FatFs/src/diskio.c **** /* storage control modules to the FatFs module with a defined API.       */
+  11:Middlewares/Third_Party/FatFs/src/diskio.c **** /*-----------------------------------------------------------------------*/
+  12:Middlewares/Third_Party/FatFs/src/diskio.c **** 
+  13:Middlewares/Third_Party/FatFs/src/diskio.c **** /* Includes ------------------------------------------------------------------*/
+  14:Middlewares/Third_Party/FatFs/src/diskio.c **** #include "diskio.h"
+  15:Middlewares/Third_Party/FatFs/src/diskio.c **** #include "ff_gen_drv.h"
+  16:Middlewares/Third_Party/FatFs/src/diskio.c **** 
+  17:Middlewares/Third_Party/FatFs/src/diskio.c **** #if defined ( __GNUC__ )
+  18:Middlewares/Third_Party/FatFs/src/diskio.c **** #ifndef __weak
+  19:Middlewares/Third_Party/FatFs/src/diskio.c **** #define __weak __attribute__((weak))
+  20:Middlewares/Third_Party/FatFs/src/diskio.c **** #endif
+  21:Middlewares/Third_Party/FatFs/src/diskio.c **** #endif
+  22:Middlewares/Third_Party/FatFs/src/diskio.c **** 
+  23:Middlewares/Third_Party/FatFs/src/diskio.c **** /* Private typedef -----------------------------------------------------------*/
+  24:Middlewares/Third_Party/FatFs/src/diskio.c **** /* Private define ------------------------------------------------------------*/
+  25:Middlewares/Third_Party/FatFs/src/diskio.c **** /* Private variables ---------------------------------------------------------*/
+  26:Middlewares/Third_Party/FatFs/src/diskio.c **** extern Disk_drvTypeDef  disk;
+  27:Middlewares/Third_Party/FatFs/src/diskio.c **** 
+  28:Middlewares/Third_Party/FatFs/src/diskio.c **** /* Private function prototypes -----------------------------------------------*/
+  29:Middlewares/Third_Party/FatFs/src/diskio.c **** /* Private functions ---------------------------------------------------------*/
+ARM GAS  /tmp/nix-shell.Eer9wP/ccm4Ioqj.s 			page 2
+
+
+  30:Middlewares/Third_Party/FatFs/src/diskio.c **** 
+  31:Middlewares/Third_Party/FatFs/src/diskio.c **** /**
+  32:Middlewares/Third_Party/FatFs/src/diskio.c ****   * @brief  Gets Disk Status
+  33:Middlewares/Third_Party/FatFs/src/diskio.c ****   * @param  pdrv: Physical drive number (0..)
+  34:Middlewares/Third_Party/FatFs/src/diskio.c ****   * @retval DSTATUS: Operation status
+  35:Middlewares/Third_Party/FatFs/src/diskio.c ****   */
+  36:Middlewares/Third_Party/FatFs/src/diskio.c **** DSTATUS disk_status (
+  37:Middlewares/Third_Party/FatFs/src/diskio.c **** 	BYTE pdrv		/* Physical drive number to identify the drive */
+  38:Middlewares/Third_Party/FatFs/src/diskio.c **** )
+  39:Middlewares/Third_Party/FatFs/src/diskio.c **** {
+  30              		.loc 1 39 1 view -0
+  31              		.cfi_startproc
+  32              		@ args = 0, pretend = 0, frame = 0
+  33              		@ frame_needed = 0, uses_anonymous_args = 0
+  34              		.loc 1 39 1 is_stmt 0 view .LVU1
+  35 0000 08B5     		push	{r3, lr}
+  36              	.LCFI0:
+  37              		.cfi_def_cfa_offset 8
+  38              		.cfi_offset 3, -8
+  39              		.cfi_offset 14, -4
+  40:Middlewares/Third_Party/FatFs/src/diskio.c ****   DSTATUS stat;
+  40              		.loc 1 40 3 is_stmt 1 view .LVU2
+  41:Middlewares/Third_Party/FatFs/src/diskio.c **** 
+  42:Middlewares/Third_Party/FatFs/src/diskio.c ****   stat = disk.drv[pdrv]->disk_status(disk.lun[pdrv]);
+  41              		.loc 1 42 3 view .LVU3
+  42              		.loc 1 42 18 is_stmt 0 view .LVU4
+  43 0002 044B     		ldr	r3, .L3
+  44 0004 03EB8002 		add	r2, r3, r0, lsl #2
+  45 0008 5268     		ldr	r2, [r2, #4]
+  46              		.loc 1 42 24 view .LVU5
+  47 000a 5268     		ldr	r2, [r2, #4]
+  48              		.loc 1 42 46 view .LVU6
+  49 000c 0344     		add	r3, r3, r0
+  50              		.loc 1 42 10 view .LVU7
+  51 000e 187A     		ldrb	r0, [r3, #8]	@ zero_extendqisi2
+  52              	.LVL1:
+  53              		.loc 1 42 10 view .LVU8
+  54 0010 9047     		blx	r2
+  55              	.LVL2:
+  43:Middlewares/Third_Party/FatFs/src/diskio.c ****   return stat;
+  56              		.loc 1 43 3 is_stmt 1 view .LVU9
+  44:Middlewares/Third_Party/FatFs/src/diskio.c **** }
+  57              		.loc 1 44 1 is_stmt 0 view .LVU10
+  58 0012 08BD     		pop	{r3, pc}
+  59              	.L4:
+  60              		.align	2
+  61              	.L3:
+  62 0014 00000000 		.word	disk
+  63              		.cfi_endproc
+  64              	.LFE220:
+  66              		.section	.text.disk_initialize,"ax",%progbits
+  67              		.align	1
+  68              		.global	disk_initialize
+  69              		.syntax unified
+  70              		.thumb
+  71              		.thumb_func
+  73              	disk_initialize:
+ARM GAS  /tmp/nix-shell.Eer9wP/ccm4Ioqj.s 			page 3
+
+
+  74              	.LVL3:
+  75              	.LFB221:
+  45:Middlewares/Third_Party/FatFs/src/diskio.c **** 
+  46:Middlewares/Third_Party/FatFs/src/diskio.c **** /**
+  47:Middlewares/Third_Party/FatFs/src/diskio.c ****   * @brief  Initializes a Drive
+  48:Middlewares/Third_Party/FatFs/src/diskio.c ****   * @param  pdrv: Physical drive number (0..)
+  49:Middlewares/Third_Party/FatFs/src/diskio.c ****   * @retval DSTATUS: Operation status
+  50:Middlewares/Third_Party/FatFs/src/diskio.c ****   */
+  51:Middlewares/Third_Party/FatFs/src/diskio.c **** DSTATUS disk_initialize (
+  52:Middlewares/Third_Party/FatFs/src/diskio.c **** 	BYTE pdrv				/* Physical drive nmuber to identify the drive */
+  53:Middlewares/Third_Party/FatFs/src/diskio.c **** )
+  54:Middlewares/Third_Party/FatFs/src/diskio.c **** {
+  76              		.loc 1 54 1 is_stmt 1 view -0
+  77              		.cfi_startproc
+  78              		@ args = 0, pretend = 0, frame = 0
+  79              		@ frame_needed = 0, uses_anonymous_args = 0
+  55:Middlewares/Third_Party/FatFs/src/diskio.c ****   DSTATUS stat = RES_OK;
+  80              		.loc 1 55 3 view .LVU12
+  56:Middlewares/Third_Party/FatFs/src/diskio.c **** 
+  57:Middlewares/Third_Party/FatFs/src/diskio.c ****   if(disk.is_initialized[pdrv] == 0)
+  81              		.loc 1 57 3 view .LVU13
+  82              		.loc 1 57 25 is_stmt 0 view .LVU14
+  83 0000 094B     		ldr	r3, .L12
+  84 0002 1B5C     		ldrb	r3, [r3, r0]	@ zero_extendqisi2
+  85              		.loc 1 57 5 view .LVU15
+  86 0004 73B9     		cbnz	r3, .L7
+  54:Middlewares/Third_Party/FatFs/src/diskio.c ****   DSTATUS stat = RES_OK;
+  87              		.loc 1 54 1 view .LVU16
+  88 0006 10B5     		push	{r4, lr}
+  89              	.LCFI1:
+  90              		.cfi_def_cfa_offset 8
+  91              		.cfi_offset 4, -8
+  92              		.cfi_offset 14, -4
+  93 0008 0446     		mov	r4, r0
+  58:Middlewares/Third_Party/FatFs/src/diskio.c ****   {
+  59:Middlewares/Third_Party/FatFs/src/diskio.c ****     stat = disk.drv[pdrv]->disk_initialize(disk.lun[pdrv]);
+  94              		.loc 1 59 5 is_stmt 1 view .LVU17
+  95              		.loc 1 59 20 is_stmt 0 view .LVU18
+  96 000a 074B     		ldr	r3, .L12
+  97 000c 03EB8002 		add	r2, r3, r0, lsl #2
+  98 0010 5268     		ldr	r2, [r2, #4]
+  99              		.loc 1 59 26 view .LVU19
+ 100 0012 1268     		ldr	r2, [r2]
+ 101              		.loc 1 59 52 view .LVU20
+ 102 0014 0344     		add	r3, r3, r0
+ 103              		.loc 1 59 12 view .LVU21
+ 104 0016 187A     		ldrb	r0, [r3, #8]	@ zero_extendqisi2
+ 105              	.LVL4:
+ 106              		.loc 1 59 12 view .LVU22
+ 107 0018 9047     		blx	r2
+ 108              	.LVL5:
+  60:Middlewares/Third_Party/FatFs/src/diskio.c ****     if(stat == RES_OK)
+ 109              		.loc 1 60 5 is_stmt 1 view .LVU23
+ 110              		.loc 1 60 7 is_stmt 0 view .LVU24
+ 111 001a 10B9     		cbnz	r0, .L6
+  61:Middlewares/Third_Party/FatFs/src/diskio.c ****     {
+  62:Middlewares/Third_Party/FatFs/src/diskio.c ****       disk.is_initialized[pdrv] = 1;
+ARM GAS  /tmp/nix-shell.Eer9wP/ccm4Ioqj.s 			page 4
+
+
+ 112              		.loc 1 62 7 is_stmt 1 view .LVU25
+ 113              		.loc 1 62 33 is_stmt 0 view .LVU26
+ 114 001c 024B     		ldr	r3, .L12
+ 115 001e 0122     		movs	r2, #1
+ 116 0020 1A55     		strb	r2, [r3, r4]
+ 117              	.L6:
+  63:Middlewares/Third_Party/FatFs/src/diskio.c ****     }
+  64:Middlewares/Third_Party/FatFs/src/diskio.c ****   }
+  65:Middlewares/Third_Party/FatFs/src/diskio.c ****   return stat;
+ 118              		.loc 1 65 3 is_stmt 1 view .LVU27
+  66:Middlewares/Third_Party/FatFs/src/diskio.c **** }
+ 119              		.loc 1 66 1 is_stmt 0 view .LVU28
+ 120 0022 10BD     		pop	{r4, pc}
+ 121              	.LVL6:
+ 122              	.L7:
+ 123              	.LCFI2:
+ 124              		.cfi_def_cfa_offset 0
+ 125              		.cfi_restore 4
+ 126              		.cfi_restore 14
+  55:Middlewares/Third_Party/FatFs/src/diskio.c **** 
+ 127              		.loc 1 55 11 view .LVU29
+ 128 0024 0020     		movs	r0, #0
+ 129              	.LVL7:
+  65:Middlewares/Third_Party/FatFs/src/diskio.c **** }
+ 130              		.loc 1 65 3 is_stmt 1 view .LVU30
+ 131              		.loc 1 66 1 is_stmt 0 view .LVU31
+ 132 0026 7047     		bx	lr
+ 133              	.L13:
+ 134              		.align	2
+ 135              	.L12:
+ 136 0028 00000000 		.word	disk
+ 137              		.cfi_endproc
+ 138              	.LFE221:
+ 140              		.section	.text.disk_read,"ax",%progbits
+ 141              		.align	1
+ 142              		.global	disk_read
+ 143              		.syntax unified
+ 144              		.thumb
+ 145              		.thumb_func
+ 147              	disk_read:
+ 148              	.LVL8:
+ 149              	.LFB222:
+  67:Middlewares/Third_Party/FatFs/src/diskio.c **** 
+  68:Middlewares/Third_Party/FatFs/src/diskio.c **** /**
+  69:Middlewares/Third_Party/FatFs/src/diskio.c ****   * @brief  Reads Sector(s)
+  70:Middlewares/Third_Party/FatFs/src/diskio.c ****   * @param  pdrv: Physical drive number (0..)
+  71:Middlewares/Third_Party/FatFs/src/diskio.c ****   * @param  *buff: Data buffer to store read data
+  72:Middlewares/Third_Party/FatFs/src/diskio.c ****   * @param  sector: Sector address (LBA)
+  73:Middlewares/Third_Party/FatFs/src/diskio.c ****   * @param  count: Number of sectors to read (1..128)
+  74:Middlewares/Third_Party/FatFs/src/diskio.c ****   * @retval DRESULT: Operation result
+  75:Middlewares/Third_Party/FatFs/src/diskio.c ****   */
+  76:Middlewares/Third_Party/FatFs/src/diskio.c **** DRESULT disk_read (
+  77:Middlewares/Third_Party/FatFs/src/diskio.c **** 	BYTE pdrv,		/* Physical drive nmuber to identify the drive */
+  78:Middlewares/Third_Party/FatFs/src/diskio.c **** 	BYTE *buff,		/* Data buffer to store read data */
+  79:Middlewares/Third_Party/FatFs/src/diskio.c **** 	DWORD sector,	        /* Sector address in LBA */
+  80:Middlewares/Third_Party/FatFs/src/diskio.c **** 	UINT count		/* Number of sectors to read */
+  81:Middlewares/Third_Party/FatFs/src/diskio.c **** )
+ARM GAS  /tmp/nix-shell.Eer9wP/ccm4Ioqj.s 			page 5
+
+
+  82:Middlewares/Third_Party/FatFs/src/diskio.c **** {
+ 150              		.loc 1 82 1 is_stmt 1 view -0
+ 151              		.cfi_startproc
+ 152              		@ args = 0, pretend = 0, frame = 0
+ 153              		@ frame_needed = 0, uses_anonymous_args = 0
+ 154              		.loc 1 82 1 is_stmt 0 view .LVU33
+ 155 0000 10B5     		push	{r4, lr}
+ 156              	.LCFI3:
+ 157              		.cfi_def_cfa_offset 8
+ 158              		.cfi_offset 4, -8
+ 159              		.cfi_offset 14, -4
+ 160 0002 8446     		mov	ip, r0
+  83:Middlewares/Third_Party/FatFs/src/diskio.c ****   DRESULT res;
+ 161              		.loc 1 83 3 is_stmt 1 view .LVU34
+  84:Middlewares/Third_Party/FatFs/src/diskio.c **** 
+  85:Middlewares/Third_Party/FatFs/src/diskio.c ****   res = disk.drv[pdrv]->disk_read(disk.lun[pdrv], buff, sector, count);
+ 162              		.loc 1 85 3 view .LVU35
+ 163              		.loc 1 85 17 is_stmt 0 view .LVU36
+ 164 0004 0448     		ldr	r0, .L16
+ 165              	.LVL9:
+ 166              		.loc 1 85 17 view .LVU37
+ 167 0006 00EB8C04 		add	r4, r0, ip, lsl #2
+ 168 000a 6468     		ldr	r4, [r4, #4]
+ 169              		.loc 1 85 23 view .LVU38
+ 170 000c A468     		ldr	r4, [r4, #8]
+ 171              		.loc 1 85 43 view .LVU39
+ 172 000e 6044     		add	r0, r0, ip
+ 173              		.loc 1 85 9 view .LVU40
+ 174 0010 007A     		ldrb	r0, [r0, #8]	@ zero_extendqisi2
+ 175 0012 A047     		blx	r4
+ 176              	.LVL10:
+  86:Middlewares/Third_Party/FatFs/src/diskio.c ****   return res;
+ 177              		.loc 1 86 3 is_stmt 1 view .LVU41
+  87:Middlewares/Third_Party/FatFs/src/diskio.c **** }
+ 178              		.loc 1 87 1 is_stmt 0 view .LVU42
+ 179 0014 10BD     		pop	{r4, pc}
+ 180              	.L17:
+ 181 0016 00BF     		.align	2
+ 182              	.L16:
+ 183 0018 00000000 		.word	disk
+ 184              		.cfi_endproc
+ 185              	.LFE222:
+ 187              		.section	.text.disk_write,"ax",%progbits
+ 188              		.align	1
+ 189              		.global	disk_write
+ 190              		.syntax unified
+ 191              		.thumb
+ 192              		.thumb_func
+ 194              	disk_write:
+ 195              	.LVL11:
+ 196              	.LFB223:
+  88:Middlewares/Third_Party/FatFs/src/diskio.c **** 
+  89:Middlewares/Third_Party/FatFs/src/diskio.c **** /**
+  90:Middlewares/Third_Party/FatFs/src/diskio.c ****   * @brief  Writes Sector(s)
+  91:Middlewares/Third_Party/FatFs/src/diskio.c ****   * @param  pdrv: Physical drive number (0..)
+  92:Middlewares/Third_Party/FatFs/src/diskio.c ****   * @param  *buff: Data to be written
+  93:Middlewares/Third_Party/FatFs/src/diskio.c ****   * @param  sector: Sector address (LBA)
+ARM GAS  /tmp/nix-shell.Eer9wP/ccm4Ioqj.s 			page 6
+
+
+  94:Middlewares/Third_Party/FatFs/src/diskio.c ****   * @param  count: Number of sectors to write (1..128)
+  95:Middlewares/Third_Party/FatFs/src/diskio.c ****   * @retval DRESULT: Operation result
+  96:Middlewares/Third_Party/FatFs/src/diskio.c ****   */
+  97:Middlewares/Third_Party/FatFs/src/diskio.c **** #if _USE_WRITE == 1
+  98:Middlewares/Third_Party/FatFs/src/diskio.c **** DRESULT disk_write (
+  99:Middlewares/Third_Party/FatFs/src/diskio.c **** 	BYTE pdrv,		/* Physical drive nmuber to identify the drive */
+ 100:Middlewares/Third_Party/FatFs/src/diskio.c **** 	const BYTE *buff,	/* Data to be written */
+ 101:Middlewares/Third_Party/FatFs/src/diskio.c **** 	DWORD sector,		/* Sector address in LBA */
+ 102:Middlewares/Third_Party/FatFs/src/diskio.c **** 	UINT count        	/* Number of sectors to write */
+ 103:Middlewares/Third_Party/FatFs/src/diskio.c **** )
+ 104:Middlewares/Third_Party/FatFs/src/diskio.c **** {
+ 197              		.loc 1 104 1 is_stmt 1 view -0
+ 198              		.cfi_startproc
+ 199              		@ args = 0, pretend = 0, frame = 0
+ 200              		@ frame_needed = 0, uses_anonymous_args = 0
+ 201              		.loc 1 104 1 is_stmt 0 view .LVU44
+ 202 0000 10B5     		push	{r4, lr}
+ 203              	.LCFI4:
+ 204              		.cfi_def_cfa_offset 8
+ 205              		.cfi_offset 4, -8
+ 206              		.cfi_offset 14, -4
+ 207 0002 8446     		mov	ip, r0
+ 105:Middlewares/Third_Party/FatFs/src/diskio.c ****   DRESULT res;
+ 208              		.loc 1 105 3 is_stmt 1 view .LVU45
+ 106:Middlewares/Third_Party/FatFs/src/diskio.c **** 
+ 107:Middlewares/Third_Party/FatFs/src/diskio.c ****   res = disk.drv[pdrv]->disk_write(disk.lun[pdrv], buff, sector, count);
+ 209              		.loc 1 107 3 view .LVU46
+ 210              		.loc 1 107 17 is_stmt 0 view .LVU47
+ 211 0004 0448     		ldr	r0, .L20
+ 212              	.LVL12:
+ 213              		.loc 1 107 17 view .LVU48
+ 214 0006 00EB8C04 		add	r4, r0, ip, lsl #2
+ 215 000a 6468     		ldr	r4, [r4, #4]
+ 216              		.loc 1 107 23 view .LVU49
+ 217 000c E468     		ldr	r4, [r4, #12]
+ 218              		.loc 1 107 44 view .LVU50
+ 219 000e 6044     		add	r0, r0, ip
+ 220              		.loc 1 107 9 view .LVU51
+ 221 0010 007A     		ldrb	r0, [r0, #8]	@ zero_extendqisi2
+ 222 0012 A047     		blx	r4
+ 223              	.LVL13:
+ 108:Middlewares/Third_Party/FatFs/src/diskio.c ****   return res;
+ 224              		.loc 1 108 3 is_stmt 1 view .LVU52
+ 109:Middlewares/Third_Party/FatFs/src/diskio.c **** }
+ 225              		.loc 1 109 1 is_stmt 0 view .LVU53
+ 226 0014 10BD     		pop	{r4, pc}
+ 227              	.L21:
+ 228 0016 00BF     		.align	2
+ 229              	.L20:
+ 230 0018 00000000 		.word	disk
+ 231              		.cfi_endproc
+ 232              	.LFE223:
+ 234              		.section	.text.disk_ioctl,"ax",%progbits
+ 235              		.align	1
+ 236              		.global	disk_ioctl
+ 237              		.syntax unified
+ 238              		.thumb
+ARM GAS  /tmp/nix-shell.Eer9wP/ccm4Ioqj.s 			page 7
+
+
+ 239              		.thumb_func
+ 241              	disk_ioctl:
+ 242              	.LVL14:
+ 243              	.LFB224:
+ 110:Middlewares/Third_Party/FatFs/src/diskio.c **** #endif /* _USE_WRITE == 1 */
+ 111:Middlewares/Third_Party/FatFs/src/diskio.c **** 
+ 112:Middlewares/Third_Party/FatFs/src/diskio.c **** /**
+ 113:Middlewares/Third_Party/FatFs/src/diskio.c ****   * @brief  I/O control operation
+ 114:Middlewares/Third_Party/FatFs/src/diskio.c ****   * @param  pdrv: Physical drive number (0..)
+ 115:Middlewares/Third_Party/FatFs/src/diskio.c ****   * @param  cmd: Control code
+ 116:Middlewares/Third_Party/FatFs/src/diskio.c ****   * @param  *buff: Buffer to send/receive control data
+ 117:Middlewares/Third_Party/FatFs/src/diskio.c ****   * @retval DRESULT: Operation result
+ 118:Middlewares/Third_Party/FatFs/src/diskio.c ****   */
+ 119:Middlewares/Third_Party/FatFs/src/diskio.c **** #if _USE_IOCTL == 1
+ 120:Middlewares/Third_Party/FatFs/src/diskio.c **** DRESULT disk_ioctl (
+ 121:Middlewares/Third_Party/FatFs/src/diskio.c **** 	BYTE pdrv,		/* Physical drive nmuber (0..) */
+ 122:Middlewares/Third_Party/FatFs/src/diskio.c **** 	BYTE cmd,		/* Control code */
+ 123:Middlewares/Third_Party/FatFs/src/diskio.c **** 	void *buff		/* Buffer to send/receive control data */
+ 124:Middlewares/Third_Party/FatFs/src/diskio.c **** )
+ 125:Middlewares/Third_Party/FatFs/src/diskio.c **** {
+ 244              		.loc 1 125 1 is_stmt 1 view -0
+ 245              		.cfi_startproc
+ 246              		@ args = 0, pretend = 0, frame = 0
+ 247              		@ frame_needed = 0, uses_anonymous_args = 0
+ 248              		.loc 1 125 1 is_stmt 0 view .LVU55
+ 249 0000 10B5     		push	{r4, lr}
+ 250              	.LCFI5:
+ 251              		.cfi_def_cfa_offset 8
+ 252              		.cfi_offset 4, -8
+ 253              		.cfi_offset 14, -4
+ 126:Middlewares/Third_Party/FatFs/src/diskio.c ****   DRESULT res;
+ 254              		.loc 1 126 3 is_stmt 1 view .LVU56
+ 127:Middlewares/Third_Party/FatFs/src/diskio.c **** 
+ 128:Middlewares/Third_Party/FatFs/src/diskio.c ****   res = disk.drv[pdrv]->disk_ioctl(disk.lun[pdrv], cmd, buff);
+ 255              		.loc 1 128 3 view .LVU57
+ 256              		.loc 1 128 17 is_stmt 0 view .LVU58
+ 257 0002 044B     		ldr	r3, .L24
+ 258 0004 03EB8004 		add	r4, r3, r0, lsl #2
+ 259 0008 6468     		ldr	r4, [r4, #4]
+ 260              		.loc 1 128 23 view .LVU59
+ 261 000a 2469     		ldr	r4, [r4, #16]
+ 262              		.loc 1 128 44 view .LVU60
+ 263 000c 0344     		add	r3, r3, r0
+ 264              		.loc 1 128 9 view .LVU61
+ 265 000e 187A     		ldrb	r0, [r3, #8]	@ zero_extendqisi2
+ 266              	.LVL15:
+ 267              		.loc 1 128 9 view .LVU62
+ 268 0010 A047     		blx	r4
+ 269              	.LVL16:
+ 129:Middlewares/Third_Party/FatFs/src/diskio.c ****   return res;
+ 270              		.loc 1 129 3 is_stmt 1 view .LVU63
+ 130:Middlewares/Third_Party/FatFs/src/diskio.c **** }
+ 271              		.loc 1 130 1 is_stmt 0 view .LVU64
+ 272 0012 10BD     		pop	{r4, pc}
+ 273              	.L25:
+ 274              		.align	2
+ 275              	.L24:
+ARM GAS  /tmp/nix-shell.Eer9wP/ccm4Ioqj.s 			page 8
+
+
+ 276 0014 00000000 		.word	disk
+ 277              		.cfi_endproc
+ 278              	.LFE224:
+ 280              		.section	.text.get_fattime,"ax",%progbits
+ 281              		.align	1
+ 282              		.weak	get_fattime
+ 283              		.syntax unified
+ 284              		.thumb
+ 285              		.thumb_func
+ 287              	get_fattime:
+ 288              	.LFB225:
+ 131:Middlewares/Third_Party/FatFs/src/diskio.c **** #endif /* _USE_IOCTL == 1 */
+ 132:Middlewares/Third_Party/FatFs/src/diskio.c **** 
+ 133:Middlewares/Third_Party/FatFs/src/diskio.c **** /**
+ 134:Middlewares/Third_Party/FatFs/src/diskio.c ****   * @brief  Gets Time from RTC
+ 135:Middlewares/Third_Party/FatFs/src/diskio.c ****   * @param  None
+ 136:Middlewares/Third_Party/FatFs/src/diskio.c ****   * @retval Time in DWORD
+ 137:Middlewares/Third_Party/FatFs/src/diskio.c ****   */
+ 138:Middlewares/Third_Party/FatFs/src/diskio.c **** __weak DWORD get_fattime (void)
+ 139:Middlewares/Third_Party/FatFs/src/diskio.c **** {
+ 289              		.loc 1 139 1 is_stmt 1 view -0
+ 290              		.cfi_startproc
+ 291              		@ args = 0, pretend = 0, frame = 0
+ 292              		@ frame_needed = 0, uses_anonymous_args = 0
+ 293              		@ link register save eliminated.
+ 140:Middlewares/Third_Party/FatFs/src/diskio.c ****   return 0;
+ 294              		.loc 1 140 3 view .LVU66
+ 141:Middlewares/Third_Party/FatFs/src/diskio.c **** }
+ 295              		.loc 1 141 1 is_stmt 0 view .LVU67
+ 296 0000 0020     		movs	r0, #0
+ 297 0002 7047     		bx	lr
+ 298              		.cfi_endproc
+ 299              	.LFE225:
+ 301              		.text
+ 302              	.Letext0:
+ 303              		.file 2 "Middlewares/Third_Party/FatFs/src/integer.h"
+ 304              		.file 3 "Middlewares/Third_Party/FatFs/src/diskio.h"
+ 305              		.file 4 "/nix/store/3y7lyg1ykgxhlb9sa5iy0gb8hnshb302-gcc-arm-embedded-15.2.rel1/arm-none-eabi/incl
+ 306              		.file 5 "/nix/store/3y7lyg1ykgxhlb9sa5iy0gb8hnshb302-gcc-arm-embedded-15.2.rel1/arm-none-eabi/incl
+ 307              		.file 6 "Middlewares/Third_Party/FatFs/src/ff_gen_drv.h"
+ARM GAS  /tmp/nix-shell.Eer9wP/ccm4Ioqj.s 			page 9
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 diskio.c
+/tmp/nix-shell.Eer9wP/ccm4Ioqj.s:21     .text.disk_status:00000000 $t
+/tmp/nix-shell.Eer9wP/ccm4Ioqj.s:27     .text.disk_status:00000000 disk_status
+/tmp/nix-shell.Eer9wP/ccm4Ioqj.s:62     .text.disk_status:00000014 $d
+/tmp/nix-shell.Eer9wP/ccm4Ioqj.s:67     .text.disk_initialize:00000000 $t
+/tmp/nix-shell.Eer9wP/ccm4Ioqj.s:73     .text.disk_initialize:00000000 disk_initialize
+/tmp/nix-shell.Eer9wP/ccm4Ioqj.s:136    .text.disk_initialize:00000028 $d
+/tmp/nix-shell.Eer9wP/ccm4Ioqj.s:141    .text.disk_read:00000000 $t
+/tmp/nix-shell.Eer9wP/ccm4Ioqj.s:147    .text.disk_read:00000000 disk_read
+/tmp/nix-shell.Eer9wP/ccm4Ioqj.s:183    .text.disk_read:00000018 $d
+/tmp/nix-shell.Eer9wP/ccm4Ioqj.s:188    .text.disk_write:00000000 $t
+/tmp/nix-shell.Eer9wP/ccm4Ioqj.s:194    .text.disk_write:00000000 disk_write
+/tmp/nix-shell.Eer9wP/ccm4Ioqj.s:230    .text.disk_write:00000018 $d
+/tmp/nix-shell.Eer9wP/ccm4Ioqj.s:235    .text.disk_ioctl:00000000 $t
+/tmp/nix-shell.Eer9wP/ccm4Ioqj.s:241    .text.disk_ioctl:00000000 disk_ioctl
+/tmp/nix-shell.Eer9wP/ccm4Ioqj.s:276    .text.disk_ioctl:00000014 $d
+/tmp/nix-shell.Eer9wP/ccm4Ioqj.s:281    .text.get_fattime:00000000 $t
+/tmp/nix-shell.Eer9wP/ccm4Ioqj.s:287    .text.get_fattime:00000000 get_fattime
+
+UNDEFINED SYMBOLS
+disk
