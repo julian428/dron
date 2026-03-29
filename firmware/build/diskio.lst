@@ -1,4 +1,4 @@
-ARM GAS  /tmp/nix-shell.XhVtm4/ccCkUlM2.s 			page 1
+ARM GAS  /tmp/nix-shell.XhVtm4/ccVuCNtB.s 			page 1
 
 
    1              		.cpu cortex-m4
@@ -58,7 +58,7 @@ ARM GAS  /tmp/nix-shell.XhVtm4/ccCkUlM2.s 			page 1
   27:Middlewares/Third_Party/FatFs/src/diskio.c **** 
   28:Middlewares/Third_Party/FatFs/src/diskio.c **** /* Private function prototypes -----------------------------------------------*/
   29:Middlewares/Third_Party/FatFs/src/diskio.c **** /* Private functions ---------------------------------------------------------*/
-ARM GAS  /tmp/nix-shell.XhVtm4/ccCkUlM2.s 			page 2
+ARM GAS  /tmp/nix-shell.XhVtm4/ccVuCNtB.s 			page 2
 
 
   30:Middlewares/Third_Party/FatFs/src/diskio.c **** 
@@ -118,7 +118,7 @@ ARM GAS  /tmp/nix-shell.XhVtm4/ccCkUlM2.s 			page 1
   70              		.thumb
   71              		.thumb_func
   73              	disk_initialize:
-ARM GAS  /tmp/nix-shell.XhVtm4/ccCkUlM2.s 			page 3
+ARM GAS  /tmp/nix-shell.XhVtm4/ccVuCNtB.s 			page 3
 
 
   74              	.LVL3:
@@ -178,7 +178,7 @@ ARM GAS  /tmp/nix-shell.XhVtm4/ccCkUlM2.s 			page 1
  111 001a 10B9     		cbnz	r0, .L6
   61:Middlewares/Third_Party/FatFs/src/diskio.c ****     {
   62:Middlewares/Third_Party/FatFs/src/diskio.c ****       disk.is_initialized[pdrv] = 1;
-ARM GAS  /tmp/nix-shell.XhVtm4/ccCkUlM2.s 			page 4
+ARM GAS  /tmp/nix-shell.XhVtm4/ccVuCNtB.s 			page 4
 
 
  112              		.loc 1 62 7 is_stmt 1 view .LVU25
@@ -238,7 +238,7 @@ ARM GAS  /tmp/nix-shell.XhVtm4/ccCkUlM2.s 			page 1
   79:Middlewares/Third_Party/FatFs/src/diskio.c **** 	DWORD sector,	        /* Sector address in LBA */
   80:Middlewares/Third_Party/FatFs/src/diskio.c **** 	UINT count		/* Number of sectors to read */
   81:Middlewares/Third_Party/FatFs/src/diskio.c **** )
-ARM GAS  /tmp/nix-shell.XhVtm4/ccCkUlM2.s 			page 5
+ARM GAS  /tmp/nix-shell.XhVtm4/ccVuCNtB.s 			page 5
 
 
   82:Middlewares/Third_Party/FatFs/src/diskio.c **** {
@@ -298,7 +298,7 @@ ARM GAS  /tmp/nix-shell.XhVtm4/ccCkUlM2.s 			page 1
   91:Middlewares/Third_Party/FatFs/src/diskio.c ****   * @param  pdrv: Physical drive number (0..)
   92:Middlewares/Third_Party/FatFs/src/diskio.c ****   * @param  *buff: Data to be written
   93:Middlewares/Third_Party/FatFs/src/diskio.c ****   * @param  sector: Sector address (LBA)
-ARM GAS  /tmp/nix-shell.XhVtm4/ccCkUlM2.s 			page 6
+ARM GAS  /tmp/nix-shell.XhVtm4/ccVuCNtB.s 			page 6
 
 
   94:Middlewares/Third_Party/FatFs/src/diskio.c ****   * @param  count: Number of sectors to write (1..128)
@@ -358,7 +358,7 @@ ARM GAS  /tmp/nix-shell.XhVtm4/ccCkUlM2.s 			page 1
  236              		.global	disk_ioctl
  237              		.syntax unified
  238              		.thumb
-ARM GAS  /tmp/nix-shell.XhVtm4/ccCkUlM2.s 			page 7
+ARM GAS  /tmp/nix-shell.XhVtm4/ccVuCNtB.s 			page 7
 
 
  239              		.thumb_func
@@ -418,7 +418,7 @@ ARM GAS  /tmp/nix-shell.XhVtm4/ccCkUlM2.s 			page 1
  273              	.L25:
  274              		.align	2
  275              	.L24:
-ARM GAS  /tmp/nix-shell.XhVtm4/ccCkUlM2.s 			page 8
+ARM GAS  /tmp/nix-shell.XhVtm4/ccVuCNtB.s 			page 8
 
 
  276 0014 00000000 		.word	disk
@@ -461,28 +461,28 @@ ARM GAS  /tmp/nix-shell.XhVtm4/ccCkUlM2.s 			page 1
  305              		.file 4 "/nix/store/3y7lyg1ykgxhlb9sa5iy0gb8hnshb302-gcc-arm-embedded-15.2.rel1/arm-none-eabi/incl
  306              		.file 5 "/nix/store/3y7lyg1ykgxhlb9sa5iy0gb8hnshb302-gcc-arm-embedded-15.2.rel1/arm-none-eabi/incl
  307              		.file 6 "Middlewares/Third_Party/FatFs/src/ff_gen_drv.h"
-ARM GAS  /tmp/nix-shell.XhVtm4/ccCkUlM2.s 			page 9
+ARM GAS  /tmp/nix-shell.XhVtm4/ccVuCNtB.s 			page 9
 
 
 DEFINED SYMBOLS
                             *ABS*:00000000 diskio.c
-/tmp/nix-shell.XhVtm4/ccCkUlM2.s:21     .text.disk_status:00000000 $t
-/tmp/nix-shell.XhVtm4/ccCkUlM2.s:27     .text.disk_status:00000000 disk_status
-/tmp/nix-shell.XhVtm4/ccCkUlM2.s:62     .text.disk_status:00000014 $d
-/tmp/nix-shell.XhVtm4/ccCkUlM2.s:67     .text.disk_initialize:00000000 $t
-/tmp/nix-shell.XhVtm4/ccCkUlM2.s:73     .text.disk_initialize:00000000 disk_initialize
-/tmp/nix-shell.XhVtm4/ccCkUlM2.s:136    .text.disk_initialize:00000028 $d
-/tmp/nix-shell.XhVtm4/ccCkUlM2.s:141    .text.disk_read:00000000 $t
-/tmp/nix-shell.XhVtm4/ccCkUlM2.s:147    .text.disk_read:00000000 disk_read
-/tmp/nix-shell.XhVtm4/ccCkUlM2.s:183    .text.disk_read:00000018 $d
-/tmp/nix-shell.XhVtm4/ccCkUlM2.s:188    .text.disk_write:00000000 $t
-/tmp/nix-shell.XhVtm4/ccCkUlM2.s:194    .text.disk_write:00000000 disk_write
-/tmp/nix-shell.XhVtm4/ccCkUlM2.s:230    .text.disk_write:00000018 $d
-/tmp/nix-shell.XhVtm4/ccCkUlM2.s:235    .text.disk_ioctl:00000000 $t
-/tmp/nix-shell.XhVtm4/ccCkUlM2.s:241    .text.disk_ioctl:00000000 disk_ioctl
-/tmp/nix-shell.XhVtm4/ccCkUlM2.s:276    .text.disk_ioctl:00000014 $d
-/tmp/nix-shell.XhVtm4/ccCkUlM2.s:281    .text.get_fattime:00000000 $t
-/tmp/nix-shell.XhVtm4/ccCkUlM2.s:287    .text.get_fattime:00000000 get_fattime
+/tmp/nix-shell.XhVtm4/ccVuCNtB.s:21     .text.disk_status:00000000 $t
+/tmp/nix-shell.XhVtm4/ccVuCNtB.s:27     .text.disk_status:00000000 disk_status
+/tmp/nix-shell.XhVtm4/ccVuCNtB.s:62     .text.disk_status:00000014 $d
+/tmp/nix-shell.XhVtm4/ccVuCNtB.s:67     .text.disk_initialize:00000000 $t
+/tmp/nix-shell.XhVtm4/ccVuCNtB.s:73     .text.disk_initialize:00000000 disk_initialize
+/tmp/nix-shell.XhVtm4/ccVuCNtB.s:136    .text.disk_initialize:00000028 $d
+/tmp/nix-shell.XhVtm4/ccVuCNtB.s:141    .text.disk_read:00000000 $t
+/tmp/nix-shell.XhVtm4/ccVuCNtB.s:147    .text.disk_read:00000000 disk_read
+/tmp/nix-shell.XhVtm4/ccVuCNtB.s:183    .text.disk_read:00000018 $d
+/tmp/nix-shell.XhVtm4/ccVuCNtB.s:188    .text.disk_write:00000000 $t
+/tmp/nix-shell.XhVtm4/ccVuCNtB.s:194    .text.disk_write:00000000 disk_write
+/tmp/nix-shell.XhVtm4/ccVuCNtB.s:230    .text.disk_write:00000018 $d
+/tmp/nix-shell.XhVtm4/ccVuCNtB.s:235    .text.disk_ioctl:00000000 $t
+/tmp/nix-shell.XhVtm4/ccVuCNtB.s:241    .text.disk_ioctl:00000000 disk_ioctl
+/tmp/nix-shell.XhVtm4/ccVuCNtB.s:276    .text.disk_ioctl:00000014 $d
+/tmp/nix-shell.XhVtm4/ccVuCNtB.s:281    .text.get_fattime:00000000 $t
+/tmp/nix-shell.XhVtm4/ccVuCNtB.s:287    .text.get_fattime:00000000 get_fattime
 
 UNDEFINED SYMBOLS
 disk

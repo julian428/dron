@@ -1,4 +1,4 @@
-ARM GAS  /tmp/nix-shell.XhVtm4/ccw4vsGu.s 			page 1
+ARM GAS  /tmp/nix-shell.XhVtm4/cce0JBrB.s 			page 1
 
 
    1              		.cpu cortex-m4
@@ -58,7 +58,7 @@ ARM GAS  /tmp/nix-shell.XhVtm4/ccw4vsGu.s 			page 1
   41 0004 0A46     		mov	r2, r1
   16:Core/Src/vl6180x.c ****     uint8_t val = 0xFF;
   42              		.loc 1 16 5 is_stmt 1 view .LVU2
-ARM GAS  /tmp/nix-shell.XhVtm4/ccw4vsGu.s 			page 2
+ARM GAS  /tmp/nix-shell.XhVtm4/cce0JBrB.s 			page 2
 
 
   43              		.loc 1 16 13 is_stmt 0 view .LVU3
@@ -118,7 +118,7 @@ ARM GAS  /tmp/nix-shell.XhVtm4/ccw4vsGu.s 			page 1
   94              		.cfi_offset 14, -4
   95 0002 87B0     		sub	sp, sp, #28
   96              	.LCFI4:
-ARM GAS  /tmp/nix-shell.XhVtm4/ccw4vsGu.s 			page 3
+ARM GAS  /tmp/nix-shell.XhVtm4/cce0JBrB.s 			page 3
 
 
   97              		.cfi_def_cfa_offset 32
@@ -178,7 +178,7 @@ ARM GAS  /tmp/nix-shell.XhVtm4/ccw4vsGu.s 			page 1
  144              		.loc 1 21 35 is_stmt 1 view -0
  145              		.cfi_startproc
  146              		@ args = 0, pretend = 0, frame = 0
-ARM GAS  /tmp/nix-shell.XhVtm4/ccw4vsGu.s 			page 4
+ARM GAS  /tmp/nix-shell.XhVtm4/cce0JBrB.s 			page 4
 
 
  147              		@ frame_needed = 0, uses_anonymous_args = 0
@@ -238,7 +238,7 @@ ARM GAS  /tmp/nix-shell.XhVtm4/ccw4vsGu.s 			page 1
   57:Core/Src/vl6180x.c **** 
   58:Core/Src/vl6180x.c ****     return true;
   59:Core/Src/vl6180x.c **** }
-ARM GAS  /tmp/nix-shell.XhVtm4/ccw4vsGu.s 			page 5
+ARM GAS  /tmp/nix-shell.XhVtm4/cce0JBrB.s 			page 5
 
 
  166              		.loc 1 59 1 view .LVU26
@@ -298,7 +298,7 @@ ARM GAS  /tmp/nix-shell.XhVtm4/ccw4vsGu.s 			page 1
  212              		.loc 1 34 5 view .LVU34
  213 005c 0122     		movs	r2, #1
  214 005e E621     		movs	r1, #230
-ARM GAS  /tmp/nix-shell.XhVtm4/ccw4vsGu.s 			page 6
+ARM GAS  /tmp/nix-shell.XhVtm4/cce0JBrB.s 			page 6
 
 
  215 0060 2046     		mov	r0, r4
@@ -358,7 +358,7 @@ ARM GAS  /tmp/nix-shell.XhVtm4/ccw4vsGu.s 			page 1
  261 00ac 3C22     		movs	r2, #60
  262 00ae A321     		movs	r1, #163
  263 00b0 2046     		mov	r0, r4
-ARM GAS  /tmp/nix-shell.XhVtm4/ccw4vsGu.s 			page 7
+ARM GAS  /tmp/nix-shell.XhVtm4/cce0JBrB.s 			page 7
 
 
  264 00b2 FFF7FEFF 		bl	write8
@@ -418,7 +418,7 @@ ARM GAS  /tmp/nix-shell.XhVtm4/ccw4vsGu.s 			page 1
  310 0104 40F2FF11 		movw	r1, #511
  311 0108 2046     		mov	r0, r4
  312 010a FFF7FEFF 		bl	write8
-ARM GAS  /tmp/nix-shell.XhVtm4/ccw4vsGu.s 			page 8
+ARM GAS  /tmp/nix-shell.XhVtm4/cce0JBrB.s 			page 8
 
 
  313              	.LVL35:
@@ -478,7 +478,7 @@ ARM GAS  /tmp/nix-shell.XhVtm4/ccw4vsGu.s 			page 1
  360              		.syntax unified
  361              		.thumb
  362              		.thumb_func
-ARM GAS  /tmp/nix-shell.XhVtm4/ccw4vsGu.s 			page 9
+ARM GAS  /tmp/nix-shell.XhVtm4/cce0JBrB.s 			page 9
 
 
  364              	vl6180x_read_range:
@@ -538,7 +538,7 @@ ARM GAS  /tmp/nix-shell.XhVtm4/ccw4vsGu.s 			page 1
  407              	.LVL47:
  408              		.loc 1 69 12 view .LVU71
  409 0024 F3D1     		bne	.L11
-ARM GAS  /tmp/nix-shell.XhVtm4/ccw4vsGu.s 			page 10
+ARM GAS  /tmp/nix-shell.XhVtm4/cce0JBrB.s 			page 10
 
 
  410              		.loc 1 69 36 discriminator 1 view .LVU72
@@ -598,7 +598,7 @@ ARM GAS  /tmp/nix-shell.XhVtm4/ccw4vsGu.s 			page 1
  455 0000 38B5     		push	{r3, r4, r5, lr}
  456              	.LCFI8:
  457              		.cfi_def_cfa_offset 16
-ARM GAS  /tmp/nix-shell.XhVtm4/ccw4vsGu.s 			page 11
+ARM GAS  /tmp/nix-shell.XhVtm4/cce0JBrB.s 			page 11
 
 
  458              		.cfi_offset 3, -16
@@ -650,21 +650,21 @@ ARM GAS  /tmp/nix-shell.XhVtm4/ccw4vsGu.s 			page 1
  495              		.file 7 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_i2c.h"
  496              		.file 8 "Core/Inc/vl6180x.h"
  497              		.file 9 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h"
-ARM GAS  /tmp/nix-shell.XhVtm4/ccw4vsGu.s 			page 12
+ARM GAS  /tmp/nix-shell.XhVtm4/cce0JBrB.s 			page 12
 
 
 DEFINED SYMBOLS
                             *ABS*:00000000 vl6180x.c
-/tmp/nix-shell.XhVtm4/ccw4vsGu.s:21     .text.read8:00000000 $t
-/tmp/nix-shell.XhVtm4/ccw4vsGu.s:26     .text.read8:00000000 read8
-/tmp/nix-shell.XhVtm4/ccw4vsGu.s:78     .text.write8:00000000 $t
-/tmp/nix-shell.XhVtm4/ccw4vsGu.s:83     .text.write8:00000000 write8
-/tmp/nix-shell.XhVtm4/ccw4vsGu.s:135    .text.vl6180x_init:00000000 $t
-/tmp/nix-shell.XhVtm4/ccw4vsGu.s:141    .text.vl6180x_init:00000000 vl6180x_init
-/tmp/nix-shell.XhVtm4/ccw4vsGu.s:358    .text.vl6180x_read_range:00000000 $t
-/tmp/nix-shell.XhVtm4/ccw4vsGu.s:364    .text.vl6180x_read_range:00000000 vl6180x_read_range
-/tmp/nix-shell.XhVtm4/ccw4vsGu.s:441    .text.vl6180x_set_address:00000000 $t
-/tmp/nix-shell.XhVtm4/ccw4vsGu.s:447    .text.vl6180x_set_address:00000000 vl6180x_set_address
+/tmp/nix-shell.XhVtm4/cce0JBrB.s:21     .text.read8:00000000 $t
+/tmp/nix-shell.XhVtm4/cce0JBrB.s:26     .text.read8:00000000 read8
+/tmp/nix-shell.XhVtm4/cce0JBrB.s:78     .text.write8:00000000 $t
+/tmp/nix-shell.XhVtm4/cce0JBrB.s:83     .text.write8:00000000 write8
+/tmp/nix-shell.XhVtm4/cce0JBrB.s:135    .text.vl6180x_init:00000000 $t
+/tmp/nix-shell.XhVtm4/cce0JBrB.s:141    .text.vl6180x_init:00000000 vl6180x_init
+/tmp/nix-shell.XhVtm4/cce0JBrB.s:358    .text.vl6180x_read_range:00000000 $t
+/tmp/nix-shell.XhVtm4/cce0JBrB.s:364    .text.vl6180x_read_range:00000000 vl6180x_read_range
+/tmp/nix-shell.XhVtm4/cce0JBrB.s:441    .text.vl6180x_set_address:00000000 $t
+/tmp/nix-shell.XhVtm4/cce0JBrB.s:447    .text.vl6180x_set_address:00000000 vl6180x_set_address
 
 UNDEFINED SYMBOLS
 HAL_I2C_Mem_Read

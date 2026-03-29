@@ -76,6 +76,7 @@ Core/Src/qmc5883l.c \
 Core/Src/gps.c \
 Core/Src/vl6180x.c \
 Core/Src/vl53l5cx_platform.c \
+Core/Src/esc.c \
 Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_api.c \
 Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c \
 Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c \

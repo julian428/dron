@@ -30,6 +30,7 @@
 #include "gps.h"
 #include "vl6180x.h"
 #include "vl53l5cx_api.h"
+#include "esc.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -187,6 +188,10 @@ int main(void)
 	printf("\t-Inicjalizacja Modułu GPS BN-220.");
 	gps_init(&huart1);
 	printf("\tPomyślnie zainicjalizowano GPS.\n");
+
+	printf("\t-Inicjalizacja ESC (TIM2 PWM).");
+	esc_init(&htim2);
+	printf("\tPomyślnie zainicjalizowano ESC.\n");
 	
 	// ustawienie adresów oraz konfiguracja sensorów TOF.
 	printf("\r\n3. Konfiguracja sensorów TOF.\r\n");
@@ -271,8 +276,12 @@ int main(void)
 		if (vl53l5cx_check_data_ready(&tof2_config, &tof2_ready) == 0 && tof2_ready) {
 			vl53l5cx_get_ranging_data(&tof2_config, &tof2_results);
 			// Print center zone distance (zone 35 for 8x8)
-			printf("TOF2 | Dystans (Center): %ld mm\r\n\n", (long)tof2_results.distance_mm[35]);
+			printf("TOF2 | Dystans (Center): %ld mm\r\n", (long)tof2_results.distance_mm[35]);
 		}
+
+		// Current sense
+		float current = esc_read_current(&hadc1);
+		printf("ESC | Prąd: %d.%02d A\r\n\n", (int)current, (int)(fabs(current - (int)current) * 100));
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
@@ -468,9 +477,9 @@ static void MX_TIM2_Init(void)
 
   /* USER CODE END TIM2_Init 1 */
   htim2.Instance = TIM2;
-  htim2.Init.Prescaler = 0;
+  htim2.Init.Prescaler = 99;
   htim2.Init.CounterMode = TIM_COUNTERMODE_UP;
-  htim2.Init.Period = 166;
+  htim2.Init.Period = 19999;
   htim2.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
   htim2.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_DISABLE;
   if (HAL_TIM_PWM_Init(&htim2) != HAL_OK)
