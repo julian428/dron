@@ -34,6 +34,8 @@
             echo "--- Środowisko deweloperskie drona aktywne ---"
             echo "MCU: STM32F411CEU6 | Kompilator: arm-none-eabi-gcc"
             echo "Dostępne narzędzia: make, st-flash, openocd"
+            echo "Komenda do Flashowania projektu na STM:"
+            echo "st-flash write build/Dron.bin 0x08000000"
           '';
         };
       });

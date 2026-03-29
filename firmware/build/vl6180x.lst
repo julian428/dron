@@ -1,0 +1,672 @@
+ARM GAS  /tmp/nix-shell.XhVtm4/ccw4vsGu.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"vl6180x.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.file 1 "Core/Src/vl6180x.c"
+  20              		.section	.text.read8,"ax",%progbits
+  21              		.align	1
+  22              		.syntax unified
+  23              		.thumb
+  24              		.thumb_func
+  26              	read8:
+  27              	.LVL0:
+  28              	.LFB221:
+   1:Core/Src/vl6180x.c **** #include "vl6180x.h"
+   2:Core/Src/vl6180x.c **** 
+   3:Core/Src/vl6180x.c **** // VL6180X Register Map
+   4:Core/Src/vl6180x.c **** #define VL6180X_ID_MODEL_ID             0x000
+   5:Core/Src/vl6180x.c **** #define VL6180X_SYSTEM_FRESH_OUT_OF_RESET 0x016
+   6:Core/Src/vl6180x.c **** #define VL6180X_SYSRANGE_START          0x018
+   7:Core/Src/vl6180x.c **** #define VL6180X_SYSRANGE_RESULT_RANGE_VAL 0x062
+   8:Core/Src/vl6180x.c **** #define VL6180X_SYSRANGE_RESULT_STATUS  0x04D
+   9:Core/Src/vl6180x.c **** #define VL6180X_I2C_SLAVE_DEVICE_ADDRESS 0x212
+  10:Core/Src/vl6180x.c **** 
+  11:Core/Src/vl6180x.c **** static bool write8(vl6180x_t *dev, uint16_t reg, uint8_t val) {
+  12:Core/Src/vl6180x.c ****     return HAL_I2C_Mem_Write(dev->i2c, dev->addr << 1, reg, I2C_MEMADD_SIZE_16BIT, &val, 1, 100) ==
+  13:Core/Src/vl6180x.c **** }
+  14:Core/Src/vl6180x.c **** 
+  15:Core/Src/vl6180x.c **** static uint8_t read8(vl6180x_t *dev, uint16_t reg) {
+  29              		.loc 1 15 52 view -0
+  30              		.cfi_startproc
+  31              		@ args = 0, pretend = 0, frame = 8
+  32              		@ frame_needed = 0, uses_anonymous_args = 0
+  33              		.loc 1 15 52 is_stmt 0 view .LVU1
+  34 0000 00B5     		push	{lr}
+  35              	.LCFI0:
+  36              		.cfi_def_cfa_offset 4
+  37              		.cfi_offset 14, -4
+  38 0002 87B0     		sub	sp, sp, #28
+  39              	.LCFI1:
+  40              		.cfi_def_cfa_offset 32
+  41 0004 0A46     		mov	r2, r1
+  16:Core/Src/vl6180x.c ****     uint8_t val = 0xFF;
+  42              		.loc 1 16 5 is_stmt 1 view .LVU2
+ARM GAS  /tmp/nix-shell.XhVtm4/ccw4vsGu.s 			page 2
+
+
+  43              		.loc 1 16 13 is_stmt 0 view .LVU3
+  44 0006 FF23     		movs	r3, #255
+  45 0008 8DF81730 		strb	r3, [sp, #23]
+  17:Core/Src/vl6180x.c ****     HAL_I2C_Mem_Read(dev->i2c, dev->addr << 1, reg, I2C_MEMADD_SIZE_16BIT, &val, 1, 100);
+  46              		.loc 1 17 5 is_stmt 1 view .LVU4
+  47              		.loc 1 17 35 is_stmt 0 view .LVU5
+  48 000c 8388     		ldrh	r3, [r0, #4]
+  49              		.loc 1 17 5 view .LVU6
+  50 000e 5B00     		lsls	r3, r3, #1
+  51 0010 99B2     		uxth	r1, r3
+  52              	.LVL1:
+  53              		.loc 1 17 5 view .LVU7
+  54 0012 6423     		movs	r3, #100
+  55 0014 0293     		str	r3, [sp, #8]
+  56 0016 0123     		movs	r3, #1
+  57 0018 0193     		str	r3, [sp, #4]
+  58 001a 0DF11703 		add	r3, sp, #23
+  59 001e 0093     		str	r3, [sp]
+  60 0020 1023     		movs	r3, #16
+  61 0022 0068     		ldr	r0, [r0]
+  62              	.LVL2:
+  63              		.loc 1 17 5 view .LVU8
+  64 0024 FFF7FEFF 		bl	HAL_I2C_Mem_Read
+  65              	.LVL3:
+  18:Core/Src/vl6180x.c ****     return val;
+  66              		.loc 1 18 5 is_stmt 1 view .LVU9
+  19:Core/Src/vl6180x.c **** }
+  67              		.loc 1 19 1 is_stmt 0 view .LVU10
+  68 0028 9DF81700 		ldrb	r0, [sp, #23]	@ zero_extendqisi2
+  69 002c 07B0     		add	sp, sp, #28
+  70              	.LCFI2:
+  71              		.cfi_def_cfa_offset 4
+  72              		@ sp needed
+  73 002e 00BD     		pop	{pc}
+  74              		.cfi_endproc
+  75              	.LFE221:
+  77              		.section	.text.write8,"ax",%progbits
+  78              		.align	1
+  79              		.syntax unified
+  80              		.thumb
+  81              		.thumb_func
+  83              	write8:
+  84              	.LVL4:
+  85              	.LFB220:
+  11:Core/Src/vl6180x.c ****     return HAL_I2C_Mem_Write(dev->i2c, dev->addr << 1, reg, I2C_MEMADD_SIZE_16BIT, &val, 1, 100) ==
+  86              		.loc 1 11 63 is_stmt 1 view -0
+  87              		.cfi_startproc
+  88              		@ args = 0, pretend = 0, frame = 8
+  89              		@ frame_needed = 0, uses_anonymous_args = 0
+  11:Core/Src/vl6180x.c ****     return HAL_I2C_Mem_Write(dev->i2c, dev->addr << 1, reg, I2C_MEMADD_SIZE_16BIT, &val, 1, 100) ==
+  90              		.loc 1 11 63 is_stmt 0 view .LVU12
+  91 0000 00B5     		push	{lr}
+  92              	.LCFI3:
+  93              		.cfi_def_cfa_offset 4
+  94              		.cfi_offset 14, -4
+  95 0002 87B0     		sub	sp, sp, #28
+  96              	.LCFI4:
+ARM GAS  /tmp/nix-shell.XhVtm4/ccw4vsGu.s 			page 3
+
+
+  97              		.cfi_def_cfa_offset 32
+  98 0004 8C46     		mov	ip, r1
+  99 0006 8DF81720 		strb	r2, [sp, #23]
+  12:Core/Src/vl6180x.c **** }
+ 100              		.loc 1 12 5 is_stmt 1 view .LVU13
+  12:Core/Src/vl6180x.c **** }
+ 101              		.loc 1 12 43 is_stmt 0 view .LVU14
+ 102 000a 8388     		ldrh	r3, [r0, #4]
+  12:Core/Src/vl6180x.c **** }
+ 103              		.loc 1 12 12 view .LVU15
+ 104 000c 5B00     		lsls	r3, r3, #1
+ 105 000e 99B2     		uxth	r1, r3
+ 106              	.LVL5:
+  12:Core/Src/vl6180x.c **** }
+ 107              		.loc 1 12 12 view .LVU16
+ 108 0010 6423     		movs	r3, #100
+ 109 0012 0293     		str	r3, [sp, #8]
+ 110 0014 0123     		movs	r3, #1
+ 111 0016 0193     		str	r3, [sp, #4]
+ 112 0018 0DF11703 		add	r3, sp, #23
+ 113 001c 0093     		str	r3, [sp]
+ 114 001e 1023     		movs	r3, #16
+ 115 0020 6246     		mov	r2, ip
+ 116              	.LVL6:
+  12:Core/Src/vl6180x.c **** }
+ 117              		.loc 1 12 12 view .LVU17
+ 118 0022 0068     		ldr	r0, [r0]
+ 119              	.LVL7:
+  12:Core/Src/vl6180x.c **** }
+ 120              		.loc 1 12 12 view .LVU18
+ 121 0024 FFF7FEFF 		bl	HAL_I2C_Mem_Write
+ 122              	.LVL8:
+  13:Core/Src/vl6180x.c **** 
+ 123              		.loc 1 13 1 view .LVU19
+ 124 0028 B0FA80F0 		clz	r0, r0
+ 125 002c 4009     		lsrs	r0, r0, #5
+ 126 002e 07B0     		add	sp, sp, #28
+ 127              	.LCFI5:
+ 128              		.cfi_def_cfa_offset 4
+ 129              		@ sp needed
+ 130 0030 00BD     		pop	{pc}
+ 131              		.cfi_endproc
+ 132              	.LFE220:
+ 134              		.section	.text.vl6180x_init,"ax",%progbits
+ 135              		.align	1
+ 136              		.global	vl6180x_init
+ 137              		.syntax unified
+ 138              		.thumb
+ 139              		.thumb_func
+ 141              	vl6180x_init:
+ 142              	.LVL9:
+ 143              	.LFB222:
+  20:Core/Src/vl6180x.c **** 
+  21:Core/Src/vl6180x.c **** bool vl6180x_init(vl6180x_t *dev) {
+ 144              		.loc 1 21 35 is_stmt 1 view -0
+ 145              		.cfi_startproc
+ 146              		@ args = 0, pretend = 0, frame = 0
+ARM GAS  /tmp/nix-shell.XhVtm4/ccw4vsGu.s 			page 4
+
+
+ 147              		@ frame_needed = 0, uses_anonymous_args = 0
+ 148              		.loc 1 21 35 is_stmt 0 view .LVU21
+ 149 0000 10B5     		push	{r4, lr}
+ 150              	.LCFI6:
+ 151              		.cfi_def_cfa_offset 8
+ 152              		.cfi_offset 4, -8
+ 153              		.cfi_offset 14, -4
+ 154 0002 0446     		mov	r4, r0
+  22:Core/Src/vl6180x.c ****     if (read8(dev, VL6180X_ID_MODEL_ID) != 0xB4) {
+ 155              		.loc 1 22 5 is_stmt 1 view .LVU22
+ 156              		.loc 1 22 9 is_stmt 0 view .LVU23
+ 157 0004 0021     		movs	r1, #0
+ 158 0006 FFF7FEFF 		bl	read8
+ 159              	.LVL10:
+ 160              		.loc 1 22 8 discriminator 1 view .LVU24
+ 161 000a B428     		cmp	r0, #180
+ 162 000c 01D0     		beq	.L9
+  23:Core/Src/vl6180x.c ****         return false;
+ 163              		.loc 1 23 16 view .LVU25
+ 164 000e 0020     		movs	r0, #0
+ 165              	.L6:
+  24:Core/Src/vl6180x.c ****     }
+  25:Core/Src/vl6180x.c **** 
+  26:Core/Src/vl6180x.c ****     // Recommended initialization sequence from datasheet (mandatory)
+  27:Core/Src/vl6180x.c ****     write8(dev, 0x0207, 0x01);
+  28:Core/Src/vl6180x.c ****     write8(dev, 0x0208, 0x01);
+  29:Core/Src/vl6180x.c ****     write8(dev, 0x0096, 0x00);
+  30:Core/Src/vl6180x.c ****     write8(dev, 0x0097, 0xfd);
+  31:Core/Src/vl6180x.c ****     write8(dev, 0x00e3, 0x00);
+  32:Core/Src/vl6180x.c ****     write8(dev, 0x00e4, 0x04);
+  33:Core/Src/vl6180x.c ****     write8(dev, 0x00e5, 0x02);
+  34:Core/Src/vl6180x.c ****     write8(dev, 0x00e6, 0x01);
+  35:Core/Src/vl6180x.c ****     write8(dev, 0x00e7, 0x03);
+  36:Core/Src/vl6180x.c ****     write8(dev, 0x00f5, 0x02);
+  37:Core/Src/vl6180x.c ****     write8(dev, 0x00d9, 0x05);
+  38:Core/Src/vl6180x.c ****     write8(dev, 0x00db, 0xce);
+  39:Core/Src/vl6180x.c ****     write8(dev, 0x00dc, 0x03);
+  40:Core/Src/vl6180x.c ****     write8(dev, 0x00dd, 0xf8);
+  41:Core/Src/vl6180x.c ****     write8(dev, 0x009f, 0x00);
+  42:Core/Src/vl6180x.c ****     write8(dev, 0x00a3, 0x3c);
+  43:Core/Src/vl6180x.c ****     write8(dev, 0x00b7, 0x00);
+  44:Core/Src/vl6180x.c ****     write8(dev, 0x00bb, 0x3c);
+  45:Core/Src/vl6180x.c ****     write8(dev, 0x00b2, 0x09);
+  46:Core/Src/vl6180x.c ****     write8(dev, 0x00ca, 0x09);
+  47:Core/Src/vl6180x.c ****     write8(dev, 0x0198, 0x01);
+  48:Core/Src/vl6180x.c ****     write8(dev, 0x01b0, 0x17);
+  49:Core/Src/vl6180x.c ****     write8(dev, 0x01ad, 0x00);
+  50:Core/Src/vl6180x.c ****     write8(dev, 0x01ff, 0x05);
+  51:Core/Src/vl6180x.c ****     write8(dev, 0x0100, 0x05);
+  52:Core/Src/vl6180x.c ****     write8(dev, 0x0199, 0x05);
+  53:Core/Src/vl6180x.c ****     write8(dev, 0x01a6, 0x1b);
+  54:Core/Src/vl6180x.c ****     write8(dev, 0x01ac, 0x3e);
+  55:Core/Src/vl6180x.c ****     write8(dev, 0x01a7, 0x1f);
+  56:Core/Src/vl6180x.c ****     write8(dev, 0x0030, 0x00);
+  57:Core/Src/vl6180x.c **** 
+  58:Core/Src/vl6180x.c ****     return true;
+  59:Core/Src/vl6180x.c **** }
+ARM GAS  /tmp/nix-shell.XhVtm4/ccw4vsGu.s 			page 5
+
+
+ 166              		.loc 1 59 1 view .LVU26
+ 167 0010 10BD     		pop	{r4, pc}
+ 168              	.LVL11:
+ 169              	.L9:
+  27:Core/Src/vl6180x.c ****     write8(dev, 0x0208, 0x01);
+ 170              		.loc 1 27 5 is_stmt 1 view .LVU27
+ 171 0012 0122     		movs	r2, #1
+ 172 0014 40F20721 		movw	r1, #519
+ 173 0018 2046     		mov	r0, r4
+ 174 001a FFF7FEFF 		bl	write8
+ 175              	.LVL12:
+  28:Core/Src/vl6180x.c ****     write8(dev, 0x0096, 0x00);
+ 176              		.loc 1 28 5 view .LVU28
+ 177 001e 0122     		movs	r2, #1
+ 178 0020 4FF40271 		mov	r1, #520
+ 179 0024 2046     		mov	r0, r4
+ 180 0026 FFF7FEFF 		bl	write8
+ 181              	.LVL13:
+  29:Core/Src/vl6180x.c ****     write8(dev, 0x0097, 0xfd);
+ 182              		.loc 1 29 5 view .LVU29
+ 183 002a 0022     		movs	r2, #0
+ 184 002c 9621     		movs	r1, #150
+ 185 002e 2046     		mov	r0, r4
+ 186 0030 FFF7FEFF 		bl	write8
+ 187              	.LVL14:
+  30:Core/Src/vl6180x.c ****     write8(dev, 0x00e3, 0x00);
+ 188              		.loc 1 30 5 view .LVU30
+ 189 0034 FD22     		movs	r2, #253
+ 190 0036 9721     		movs	r1, #151
+ 191 0038 2046     		mov	r0, r4
+ 192 003a FFF7FEFF 		bl	write8
+ 193              	.LVL15:
+  31:Core/Src/vl6180x.c ****     write8(dev, 0x00e4, 0x04);
+ 194              		.loc 1 31 5 view .LVU31
+ 195 003e 0022     		movs	r2, #0
+ 196 0040 E321     		movs	r1, #227
+ 197 0042 2046     		mov	r0, r4
+ 198 0044 FFF7FEFF 		bl	write8
+ 199              	.LVL16:
+  32:Core/Src/vl6180x.c ****     write8(dev, 0x00e5, 0x02);
+ 200              		.loc 1 32 5 view .LVU32
+ 201 0048 0422     		movs	r2, #4
+ 202 004a E421     		movs	r1, #228
+ 203 004c 2046     		mov	r0, r4
+ 204 004e FFF7FEFF 		bl	write8
+ 205              	.LVL17:
+  33:Core/Src/vl6180x.c ****     write8(dev, 0x00e6, 0x01);
+ 206              		.loc 1 33 5 view .LVU33
+ 207 0052 0222     		movs	r2, #2
+ 208 0054 E521     		movs	r1, #229
+ 209 0056 2046     		mov	r0, r4
+ 210 0058 FFF7FEFF 		bl	write8
+ 211              	.LVL18:
+  34:Core/Src/vl6180x.c ****     write8(dev, 0x00e7, 0x03);
+ 212              		.loc 1 34 5 view .LVU34
+ 213 005c 0122     		movs	r2, #1
+ 214 005e E621     		movs	r1, #230
+ARM GAS  /tmp/nix-shell.XhVtm4/ccw4vsGu.s 			page 6
+
+
+ 215 0060 2046     		mov	r0, r4
+ 216 0062 FFF7FEFF 		bl	write8
+ 217              	.LVL19:
+  35:Core/Src/vl6180x.c ****     write8(dev, 0x00f5, 0x02);
+ 218              		.loc 1 35 5 view .LVU35
+ 219 0066 0322     		movs	r2, #3
+ 220 0068 E721     		movs	r1, #231
+ 221 006a 2046     		mov	r0, r4
+ 222 006c FFF7FEFF 		bl	write8
+ 223              	.LVL20:
+  36:Core/Src/vl6180x.c ****     write8(dev, 0x00d9, 0x05);
+ 224              		.loc 1 36 5 view .LVU36
+ 225 0070 0222     		movs	r2, #2
+ 226 0072 F521     		movs	r1, #245
+ 227 0074 2046     		mov	r0, r4
+ 228 0076 FFF7FEFF 		bl	write8
+ 229              	.LVL21:
+  37:Core/Src/vl6180x.c ****     write8(dev, 0x00db, 0xce);
+ 230              		.loc 1 37 5 view .LVU37
+ 231 007a 0522     		movs	r2, #5
+ 232 007c D921     		movs	r1, #217
+ 233 007e 2046     		mov	r0, r4
+ 234 0080 FFF7FEFF 		bl	write8
+ 235              	.LVL22:
+  38:Core/Src/vl6180x.c ****     write8(dev, 0x00dc, 0x03);
+ 236              		.loc 1 38 5 view .LVU38
+ 237 0084 CE22     		movs	r2, #206
+ 238 0086 DB21     		movs	r1, #219
+ 239 0088 2046     		mov	r0, r4
+ 240 008a FFF7FEFF 		bl	write8
+ 241              	.LVL23:
+  39:Core/Src/vl6180x.c ****     write8(dev, 0x00dd, 0xf8);
+ 242              		.loc 1 39 5 view .LVU39
+ 243 008e 0322     		movs	r2, #3
+ 244 0090 DC21     		movs	r1, #220
+ 245 0092 2046     		mov	r0, r4
+ 246 0094 FFF7FEFF 		bl	write8
+ 247              	.LVL24:
+  40:Core/Src/vl6180x.c ****     write8(dev, 0x009f, 0x00);
+ 248              		.loc 1 40 5 view .LVU40
+ 249 0098 F822     		movs	r2, #248
+ 250 009a DD21     		movs	r1, #221
+ 251 009c 2046     		mov	r0, r4
+ 252 009e FFF7FEFF 		bl	write8
+ 253              	.LVL25:
+  41:Core/Src/vl6180x.c ****     write8(dev, 0x00a3, 0x3c);
+ 254              		.loc 1 41 5 view .LVU41
+ 255 00a2 0022     		movs	r2, #0
+ 256 00a4 9F21     		movs	r1, #159
+ 257 00a6 2046     		mov	r0, r4
+ 258 00a8 FFF7FEFF 		bl	write8
+ 259              	.LVL26:
+  42:Core/Src/vl6180x.c ****     write8(dev, 0x00b7, 0x00);
+ 260              		.loc 1 42 5 view .LVU42
+ 261 00ac 3C22     		movs	r2, #60
+ 262 00ae A321     		movs	r1, #163
+ 263 00b0 2046     		mov	r0, r4
+ARM GAS  /tmp/nix-shell.XhVtm4/ccw4vsGu.s 			page 7
+
+
+ 264 00b2 FFF7FEFF 		bl	write8
+ 265              	.LVL27:
+  43:Core/Src/vl6180x.c ****     write8(dev, 0x00bb, 0x3c);
+ 266              		.loc 1 43 5 view .LVU43
+ 267 00b6 0022     		movs	r2, #0
+ 268 00b8 B721     		movs	r1, #183
+ 269 00ba 2046     		mov	r0, r4
+ 270 00bc FFF7FEFF 		bl	write8
+ 271              	.LVL28:
+  44:Core/Src/vl6180x.c ****     write8(dev, 0x00b2, 0x09);
+ 272              		.loc 1 44 5 view .LVU44
+ 273 00c0 3C22     		movs	r2, #60
+ 274 00c2 BB21     		movs	r1, #187
+ 275 00c4 2046     		mov	r0, r4
+ 276 00c6 FFF7FEFF 		bl	write8
+ 277              	.LVL29:
+  45:Core/Src/vl6180x.c ****     write8(dev, 0x00ca, 0x09);
+ 278              		.loc 1 45 5 view .LVU45
+ 279 00ca 0922     		movs	r2, #9
+ 280 00cc B221     		movs	r1, #178
+ 281 00ce 2046     		mov	r0, r4
+ 282 00d0 FFF7FEFF 		bl	write8
+ 283              	.LVL30:
+  46:Core/Src/vl6180x.c ****     write8(dev, 0x0198, 0x01);
+ 284              		.loc 1 46 5 view .LVU46
+ 285 00d4 0922     		movs	r2, #9
+ 286 00d6 CA21     		movs	r1, #202
+ 287 00d8 2046     		mov	r0, r4
+ 288 00da FFF7FEFF 		bl	write8
+ 289              	.LVL31:
+  47:Core/Src/vl6180x.c ****     write8(dev, 0x01b0, 0x17);
+ 290              		.loc 1 47 5 view .LVU47
+ 291 00de 0122     		movs	r2, #1
+ 292 00e0 4FF4CC71 		mov	r1, #408
+ 293 00e4 2046     		mov	r0, r4
+ 294 00e6 FFF7FEFF 		bl	write8
+ 295              	.LVL32:
+  48:Core/Src/vl6180x.c ****     write8(dev, 0x01ad, 0x00);
+ 296              		.loc 1 48 5 view .LVU48
+ 297 00ea 1722     		movs	r2, #23
+ 298 00ec 4FF4D871 		mov	r1, #432
+ 299 00f0 2046     		mov	r0, r4
+ 300 00f2 FFF7FEFF 		bl	write8
+ 301              	.LVL33:
+  49:Core/Src/vl6180x.c ****     write8(dev, 0x01ff, 0x05);
+ 302              		.loc 1 49 5 view .LVU49
+ 303 00f6 0022     		movs	r2, #0
+ 304 00f8 40F2AD11 		movw	r1, #429
+ 305 00fc 2046     		mov	r0, r4
+ 306 00fe FFF7FEFF 		bl	write8
+ 307              	.LVL34:
+  50:Core/Src/vl6180x.c ****     write8(dev, 0x0100, 0x05);
+ 308              		.loc 1 50 5 view .LVU50
+ 309 0102 0522     		movs	r2, #5
+ 310 0104 40F2FF11 		movw	r1, #511
+ 311 0108 2046     		mov	r0, r4
+ 312 010a FFF7FEFF 		bl	write8
+ARM GAS  /tmp/nix-shell.XhVtm4/ccw4vsGu.s 			page 8
+
+
+ 313              	.LVL35:
+  51:Core/Src/vl6180x.c ****     write8(dev, 0x0199, 0x05);
+ 314              		.loc 1 51 5 view .LVU51
+ 315 010e 0522     		movs	r2, #5
+ 316 0110 4FF48071 		mov	r1, #256
+ 317 0114 2046     		mov	r0, r4
+ 318 0116 FFF7FEFF 		bl	write8
+ 319              	.LVL36:
+  52:Core/Src/vl6180x.c ****     write8(dev, 0x01a6, 0x1b);
+ 320              		.loc 1 52 5 view .LVU52
+ 321 011a 0522     		movs	r2, #5
+ 322 011c 40F29911 		movw	r1, #409
+ 323 0120 2046     		mov	r0, r4
+ 324 0122 FFF7FEFF 		bl	write8
+ 325              	.LVL37:
+  53:Core/Src/vl6180x.c ****     write8(dev, 0x01ac, 0x3e);
+ 326              		.loc 1 53 5 view .LVU53
+ 327 0126 1B22     		movs	r2, #27
+ 328 0128 4FF4D371 		mov	r1, #422
+ 329 012c 2046     		mov	r0, r4
+ 330 012e FFF7FEFF 		bl	write8
+ 331              	.LVL38:
+  54:Core/Src/vl6180x.c ****     write8(dev, 0x01a7, 0x1f);
+ 332              		.loc 1 54 5 view .LVU54
+ 333 0132 3E22     		movs	r2, #62
+ 334 0134 4FF4D671 		mov	r1, #428
+ 335 0138 2046     		mov	r0, r4
+ 336 013a FFF7FEFF 		bl	write8
+ 337              	.LVL39:
+  55:Core/Src/vl6180x.c ****     write8(dev, 0x0030, 0x00);
+ 338              		.loc 1 55 5 view .LVU55
+ 339 013e 1F22     		movs	r2, #31
+ 340 0140 40F2A711 		movw	r1, #423
+ 341 0144 2046     		mov	r0, r4
+ 342 0146 FFF7FEFF 		bl	write8
+ 343              	.LVL40:
+  56:Core/Src/vl6180x.c **** 
+ 344              		.loc 1 56 5 view .LVU56
+ 345 014a 0022     		movs	r2, #0
+ 346 014c 3021     		movs	r1, #48
+ 347 014e 2046     		mov	r0, r4
+ 348 0150 FFF7FEFF 		bl	write8
+ 349              	.LVL41:
+  58:Core/Src/vl6180x.c **** }
+ 350              		.loc 1 58 5 view .LVU57
+  58:Core/Src/vl6180x.c **** }
+ 351              		.loc 1 58 12 is_stmt 0 view .LVU58
+ 352 0154 0120     		movs	r0, #1
+ 353 0156 5BE7     		b	.L6
+ 354              		.cfi_endproc
+ 355              	.LFE222:
+ 357              		.section	.text.vl6180x_read_range,"ax",%progbits
+ 358              		.align	1
+ 359              		.global	vl6180x_read_range
+ 360              		.syntax unified
+ 361              		.thumb
+ 362              		.thumb_func
+ARM GAS  /tmp/nix-shell.XhVtm4/ccw4vsGu.s 			page 9
+
+
+ 364              	vl6180x_read_range:
+ 365              	.LVL42:
+ 366              	.LFB223:
+  60:Core/Src/vl6180x.c **** 
+  61:Core/Src/vl6180x.c **** uint8_t vl6180x_read_range(vl6180x_t *dev) {
+ 367              		.loc 1 61 44 is_stmt 1 view -0
+ 368              		.cfi_startproc
+ 369              		@ args = 0, pretend = 0, frame = 0
+ 370              		@ frame_needed = 0, uses_anonymous_args = 0
+ 371              		.loc 1 61 44 is_stmt 0 view .LVU60
+ 372 0000 38B5     		push	{r3, r4, r5, lr}
+ 373              	.LCFI7:
+ 374              		.cfi_def_cfa_offset 16
+ 375              		.cfi_offset 3, -16
+ 376              		.cfi_offset 4, -12
+ 377              		.cfi_offset 5, -8
+ 378              		.cfi_offset 14, -4
+ 379 0002 0546     		mov	r5, r0
+  62:Core/Src/vl6180x.c ****     // Start ranging
+  63:Core/Src/vl6180x.c ****     write8(dev, VL6180X_SYSRANGE_START, 0x01);
+ 380              		.loc 1 63 5 is_stmt 1 view .LVU61
+ 381 0004 0122     		movs	r2, #1
+ 382 0006 1821     		movs	r1, #24
+ 383 0008 FFF7FEFF 		bl	write8
+ 384              	.LVL43:
+  64:Core/Src/vl6180x.c ****     
+  65:Core/Src/vl6180x.c ****     // Wait for data ready (minimal polling for lightweight driver)
+  66:Core/Src/vl6180x.c ****     uint32_t timeout = 100;
+ 385              		.loc 1 66 5 view .LVU62
+  67:Core/Src/vl6180x.c ****     while (!(read8(dev, VL6180X_SYSRANGE_RESULT_STATUS) & 0x04)) {
+ 386              		.loc 1 67 5 view .LVU63
+  66:Core/Src/vl6180x.c ****     while (!(read8(dev, VL6180X_SYSRANGE_RESULT_STATUS) & 0x04)) {
+ 387              		.loc 1 66 14 is_stmt 0 view .LVU64
+ 388 000c 6424     		movs	r4, #100
+ 389              	.LVL44:
+ 390              	.L11:
+ 391              		.loc 1 67 12 is_stmt 1 view .LVU65
+ 392              		.loc 1 67 14 is_stmt 0 view .LVU66
+ 393 000e 4D21     		movs	r1, #77
+ 394 0010 2846     		mov	r0, r5
+ 395 0012 FFF7FEFF 		bl	read8
+ 396              	.LVL45:
+ 397              		.loc 1 67 12 discriminator 1 view .LVU67
+ 398 0016 10F0040F 		tst	r0, #4
+ 399 001a 06D1     		bne	.L16
+  68:Core/Src/vl6180x.c ****         HAL_Delay(1);
+ 400              		.loc 1 68 9 is_stmt 1 view .LVU68
+ 401 001c 0120     		movs	r0, #1
+ 402 001e FFF7FEFF 		bl	HAL_Delay
+ 403              	.LVL46:
+  69:Core/Src/vl6180x.c ****         if (--timeout == 0) return 0xFF;
+ 404              		.loc 1 69 9 view .LVU69
+ 405              		.loc 1 69 12 is_stmt 0 view .LVU70
+ 406 0022 013C     		subs	r4, r4, #1
+ 407              	.LVL47:
+ 408              		.loc 1 69 12 view .LVU71
+ 409 0024 F3D1     		bne	.L11
+ARM GAS  /tmp/nix-shell.XhVtm4/ccw4vsGu.s 			page 10
+
+
+ 410              		.loc 1 69 36 discriminator 1 view .LVU72
+ 411 0026 FF24     		movs	r4, #255
+ 412              	.LVL48:
+ 413              		.loc 1 69 36 discriminator 1 view .LVU73
+ 414 0028 09E0     		b	.L12
+ 415              	.LVL49:
+ 416              	.L16:
+  70:Core/Src/vl6180x.c ****     }
+  71:Core/Src/vl6180x.c **** 
+  72:Core/Src/vl6180x.c ****     uint8_t range = read8(dev, VL6180X_SYSRANGE_RESULT_RANGE_VAL);
+ 417              		.loc 1 72 5 is_stmt 1 view .LVU74
+ 418              		.loc 1 72 21 is_stmt 0 view .LVU75
+ 419 002a 6221     		movs	r1, #98
+ 420 002c 2846     		mov	r0, r5
+ 421 002e FFF7FEFF 		bl	read8
+ 422              	.LVL50:
+ 423 0032 0446     		mov	r4, r0
+ 424              	.LVL51:
+  73:Core/Src/vl6180x.c ****     
+  74:Core/Src/vl6180x.c ****     // Clear interrupt
+  75:Core/Src/vl6180x.c ****     write8(dev, 0x015, 0x07);
+ 425              		.loc 1 75 5 is_stmt 1 view .LVU76
+ 426 0034 0722     		movs	r2, #7
+ 427 0036 1521     		movs	r1, #21
+ 428 0038 2846     		mov	r0, r5
+ 429 003a FFF7FEFF 		bl	write8
+ 430              	.LVL52:
+  76:Core/Src/vl6180x.c ****     
+  77:Core/Src/vl6180x.c ****     return range;
+ 431              		.loc 1 77 5 view .LVU77
+ 432              	.L12:
+  78:Core/Src/vl6180x.c **** }
+ 433              		.loc 1 78 1 is_stmt 0 view .LVU78
+ 434 003e 2046     		mov	r0, r4
+ 435 0040 38BD     		pop	{r3, r4, r5, pc}
+ 436              		.loc 1 78 1 view .LVU79
+ 437              		.cfi_endproc
+ 438              	.LFE223:
+ 440              		.section	.text.vl6180x_set_address,"ax",%progbits
+ 441              		.align	1
+ 442              		.global	vl6180x_set_address
+ 443              		.syntax unified
+ 444              		.thumb
+ 445              		.thumb_func
+ 447              	vl6180x_set_address:
+ 448              	.LVL53:
+ 449              	.LFB224:
+  79:Core/Src/vl6180x.c **** 
+  80:Core/Src/vl6180x.c **** bool vl6180x_set_address(vl6180x_t *dev, uint8_t new_addr) {
+ 450              		.loc 1 80 60 is_stmt 1 view -0
+ 451              		.cfi_startproc
+ 452              		@ args = 0, pretend = 0, frame = 0
+ 453              		@ frame_needed = 0, uses_anonymous_args = 0
+ 454              		.loc 1 80 60 is_stmt 0 view .LVU81
+ 455 0000 38B5     		push	{r3, r4, r5, lr}
+ 456              	.LCFI8:
+ 457              		.cfi_def_cfa_offset 16
+ARM GAS  /tmp/nix-shell.XhVtm4/ccw4vsGu.s 			page 11
+
+
+ 458              		.cfi_offset 3, -16
+ 459              		.cfi_offset 4, -12
+ 460              		.cfi_offset 5, -8
+ 461              		.cfi_offset 14, -4
+ 462 0002 0446     		mov	r4, r0
+ 463 0004 0D46     		mov	r5, r1
+  81:Core/Src/vl6180x.c ****     if (write8(dev, VL6180X_I2C_SLAVE_DEVICE_ADDRESS, new_addr & 0x7F)) {
+ 464              		.loc 1 81 5 is_stmt 1 view .LVU82
+ 465              		.loc 1 81 9 is_stmt 0 view .LVU83
+ 466 0006 01F07F02 		and	r2, r1, #127
+ 467 000a 40F21221 		movw	r1, #530
+ 468              	.LVL54:
+ 469              		.loc 1 81 9 view .LVU84
+ 470 000e FFF7FEFF 		bl	write8
+ 471              	.LVL55:
+ 472              		.loc 1 81 8 discriminator 1 view .LVU85
+ 473 0012 00B9     		cbnz	r0, .L20
+ 474              	.L18:
+  82:Core/Src/vl6180x.c ****         dev->addr = new_addr;
+  83:Core/Src/vl6180x.c ****         return true;
+  84:Core/Src/vl6180x.c ****     }
+  85:Core/Src/vl6180x.c ****     return false;
+  86:Core/Src/vl6180x.c **** }
+ 475              		.loc 1 86 1 view .LVU86
+ 476 0014 38BD     		pop	{r3, r4, r5, pc}
+ 477              	.LVL56:
+ 478              	.L20:
+  82:Core/Src/vl6180x.c ****         dev->addr = new_addr;
+ 479              		.loc 1 82 9 is_stmt 1 view .LVU87
+  82:Core/Src/vl6180x.c ****         dev->addr = new_addr;
+ 480              		.loc 1 82 19 is_stmt 0 view .LVU88
+ 481 0016 A580     		strh	r5, [r4, #4]	@ movhi
+  83:Core/Src/vl6180x.c ****     }
+ 482              		.loc 1 83 9 is_stmt 1 view .LVU89
+  83:Core/Src/vl6180x.c ****     }
+ 483              		.loc 1 83 16 is_stmt 0 view .LVU90
+ 484 0018 FCE7     		b	.L18
+ 485              		.cfi_endproc
+ 486              	.LFE224:
+ 488              		.text
+ 489              	.Letext0:
+ 490              		.file 2 "/nix/store/3y7lyg1ykgxhlb9sa5iy0gb8hnshb302-gcc-arm-embedded-15.2.rel1/arm-none-eabi/incl
+ 491              		.file 3 "/nix/store/3y7lyg1ykgxhlb9sa5iy0gb8hnshb302-gcc-arm-embedded-15.2.rel1/arm-none-eabi/incl
+ 492              		.file 4 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f411xe.h"
+ 493              		.file 5 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_def.h"
+ 494              		.file 6 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_dma.h"
+ 495              		.file 7 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_i2c.h"
+ 496              		.file 8 "Core/Inc/vl6180x.h"
+ 497              		.file 9 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h"
+ARM GAS  /tmp/nix-shell.XhVtm4/ccw4vsGu.s 			page 12
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 vl6180x.c
+/tmp/nix-shell.XhVtm4/ccw4vsGu.s:21     .text.read8:00000000 $t
+/tmp/nix-shell.XhVtm4/ccw4vsGu.s:26     .text.read8:00000000 read8
+/tmp/nix-shell.XhVtm4/ccw4vsGu.s:78     .text.write8:00000000 $t
+/tmp/nix-shell.XhVtm4/ccw4vsGu.s:83     .text.write8:00000000 write8
+/tmp/nix-shell.XhVtm4/ccw4vsGu.s:135    .text.vl6180x_init:00000000 $t
+/tmp/nix-shell.XhVtm4/ccw4vsGu.s:141    .text.vl6180x_init:00000000 vl6180x_init
+/tmp/nix-shell.XhVtm4/ccw4vsGu.s:358    .text.vl6180x_read_range:00000000 $t
+/tmp/nix-shell.XhVtm4/ccw4vsGu.s:364    .text.vl6180x_read_range:00000000 vl6180x_read_range
+/tmp/nix-shell.XhVtm4/ccw4vsGu.s:441    .text.vl6180x_set_address:00000000 $t
+/tmp/nix-shell.XhVtm4/ccw4vsGu.s:447    .text.vl6180x_set_address:00000000 vl6180x_set_address
+
+UNDEFINED SYMBOLS
+HAL_I2C_Mem_Read
+HAL_I2C_Mem_Write
+HAL_Delay

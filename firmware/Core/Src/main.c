@@ -22,12 +22,14 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-#include "ssd1306.h"
-#include "ssd1306_fonts.h"
-#include "mpu6050.h"
-#include "bmp280.h"
 #include <stdio.h>
 #include <math.h>
+#include "bmp280.h"
+#include "mpu6050.h"
+#include "qmc5883l.h"
+#include "gps.h"
+#include "vl6180x.h"
+#include "vl53l5cx_api.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -61,8 +63,20 @@ UART_HandleTypeDef huart1;
 UART_HandleTypeDef huart6;
 
 /* USER CODE BEGIN PV */
-char display_buf[32]; // Bufor tekstowy dla ekranu
-uint8_t bmp_ok = 0, tof_ok = 0;
+
+BMP280_HandleTypedef bmp280;
+float pressure, temperature, humidity;
+
+mpu6050_t mpu6050;
+mpu6050_data_t mpu_data;
+
+qmc5883l_t qmc5883l;
+qmc5883l_data_t qmc_data;
+
+vl6180x_t tof1; // TOF050C
+VL53L5CX_Configuration tof2_config;
+VL53L5CX_ResultsData tof2_results;
+
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -81,6 +95,11 @@ static void MX_USART6_UART_Init(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+
+int _write(int file, char *ptr, int len){
+	HAL_UART_Transmit(&huart6, (uint8_t*)ptr, len, HAL_MAX_DELAY);
+	return len;
+}
 
 /* USER CODE END 0 */
 
@@ -122,87 +141,138 @@ int main(void)
   MX_USART6_UART_Init();
   MX_FATFS_Init();
   /* USER CODE BEGIN 2 */
-	ssd1306_Init();
-	ssd1306_Fill(Black);
-	ssd1306_UpdateScreen();
 
-	// Sprawdzenie obecności urządzeń I2C
-	if (HAL_I2C_IsDeviceReady(&hi2c1, (0x76 << 1), 3, 10) == HAL_OK) bmp_ok = 1; // BMP280 
-	if (HAL_I2C_IsDeviceReady(&hi2c1, (0x29 << 1), 3, 10) == HAL_OK) tof_ok = 1; // TOF050C
+	printf("\r\n-- Inicjalizacja Systemu Lotu --\r\n");
+
+	// upewnienie się że oba sensory TOF są uśpione.
+	printf("\r\n1. Usypianie Sensorów TOF.\r\n");
+	HAL_GPIO_WritePin(GPIOB, TOF1_XSHUT_Pin | TOF2_XSHUT_Pin, GPIO_PIN_RESET);
+	HAL_Delay(20); // czas na rozładowanie kondensatorów.
 	
-	// 1. Wybudzenie MPU-6050 (Rejestr 0x6B ustawiamy na 0)
-	(void)MPU6050_Init(&hi2c1);
-	MPU6050_t mpu = {0};
-	mpu.last_tick = HAL_GetTick();
-	(void)MPU6050_Calibrate(&hi2c1, &mpu, 1000);
+	// inicjalizacja pozostałych sensorów na magistrali I2C.
+	printf("\r\n2. Inicjalizacja pozostałych sensorów.\r\n");
 
-	// 2. Prosta inicjalizacja BMP280 (Tryb Normal, Standard Resolution)
-	BMP280_t bmp = {0};
-	(void)BMP280_Init(&hi2c1, &bmp);
-	(void)BMP280_SetBaseline(&hi2c1, &bmp, 1000);
-  
-	/* USER CODE END 2 */
+	// inicjalizacja BMP280
+	printf("\t-Inicjalizacja Sensora BMP280.");
+	bmp280_init_default_params(&bmp280.params);
+	bmp280.addr = BMP280_I2C_ADDRESS_0;
+	bmp280.i2c = &hi2c1;
+
+	if (!bmp280_init(&bmp280, &bmp280.params)) {
+		printf("\tNie udało się zainicjalizować BMP280.\n");
+		HAL_Delay(2000);
+	}else{
+		printf("\tPomyślnie zainicjalizowano BMP280.\n");
+	}
+
+	//inicjalizacja MPU6050 oraz QMC5883L
+	printf("\t-Inicjalizacja Sensora MPU6050.");
+	mpu6050.addr = MPU6050_I2C_ADDR;
+	mpu6050.i2c = &hi2c1;
+	if (mpu6050_init(&mpu6050)) {
+		printf("\tPomyślnie zainicjalizowano MPU6050\n");
+	} else {
+		printf("\tNie udało się zainicjalizować MPU6050.\n");
+	}
+
+	printf("\t-Inicjalizacja Sensora QMC5883L.");
+	qmc5883l.addr = QMC5883L_I2C_ADDR;
+	qmc5883l.i2c = &hi2c1;
+	if (qmc5883l_init(&qmc5883l)) {
+		printf("\tPomyślnie zainicjalizowano QMC5883L\n");
+	} else {
+		printf("\tNie udało się zainicjalizować QMC5883L.\n");
+	}
+
+	printf("\t-Inicjalizacja Modułu GPS BN-220.");
+	gps_init(&huart1);
+	printf("\tPomyślnie zainicjalizowano GPS.\n");
+	
+	// ustawienie adresów oraz konfiguracja sensorów TOF.
+	printf("\r\n3. Konfiguracja sensorów TOF.\r\n");
+	
+	// Wybudzenie i inicjalizacja TOF1 (VL6180X)
+	printf("\t- Inicjalizacja TOF1 (VL6180X).");
+	HAL_GPIO_WritePin(GPIOB, TOF1_XSHUT_Pin, GPIO_PIN_SET);
+  	HAL_Delay(50); // Czekamy na boot sensora
+	
+	tof1.i2c = &hi2c1;
+	tof1.addr = VL6180X_DEFAULT_ADDR;
+	
+	if (vl6180x_init(&tof1)) {
+		// Zmieniamy adres TOF1, aby nie kolidował z TOF2
+		if (vl6180x_set_address(&tof1, 0x30)) {
+			printf("\tPomyślnie zainicjalizowano TOF1 (Nowy adres: 0x30)\n");
+		}
+	} else {
+		printf("\tNie udało się zainicjalizować TOF1.\n");
+	}
+
+	// Wybudzenie TOF2 (VL53L5CX)
+	printf("\t- Inicjalizacja TOF2 (VL53L5CX).");
+	HAL_GPIO_WritePin(GPIOB, TOF2_XSHUT_Pin, GPIO_PIN_SET);
+	HAL_Delay(50);
+	
+	tof2_config.platform.address = VL53L5CX_DEFAULT_I2C_ADDRESS;
+	tof2_config.platform.handle = &hi2c1;
+
+	if (vl53l5cx_init(&tof2_config) == 0) {
+		vl53l5cx_set_resolution(&tof2_config, VL53L5CX_RESOLUTION_8X8);
+		vl53l5cx_start_ranging(&tof2_config);
+		printf("\tPomyślnie zainicjalizowano TOF2 (8x8).\n");
+	} else {
+		printf("\tNie udało się zainicjalizować TOF2.\n");
+	}
+	
+	printf("\r\n-- Koniec Inicjalizacji Systemu Lotu --\r\n");
+
+  /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-		// --- ODCZYT MPU-6050 (Akcelerometr) ---
-		(void)MPU6050_Update(&hi2c1, &mpu);
-		
-		static float filtered_ax = 0, filtered_ay = 0, filtered_az = 0;
-		float alpha = 0.5f; // Współczynnik wygładzania (0.0 - 1.0)
-		filtered_ax = (alpha * mpu.ax) + ((1.0f - alpha) * filtered_ax);
-		filtered_ay = (alpha * mpu.ay) + ((1.0f - alpha) * filtered_ay);
-		filtered_az = (alpha * mpu.az) + ((1.0f - alpha) * filtered_az);
+		HAL_Delay(100);
+		if (!bmp280_read_float(&bmp280, &temperature, &pressure, &humidity)) {
+			printf("Nie udało się odczytać temperatury/ciśnienia\r\n");
+		}
+		else printf("BMP | Temperatura %d.%d C, Ciśnienie: %d.%d Pa\r\n", (int)temperature, (int)(fabs(temperature - (int)temperature) * 100), (int)pressure, (int)(fabs(pressure - (int)pressure)*100));
 
-		// Obliczanie kąta z akcelerometru (prosta trygonometria)
-		float pitch_acc = atan2f(filtered_ay, filtered_az) * 180 / M_PI;
-		float roll_acc = atan2f(-filtered_ax, sqrtf(filtered_ay*filtered_ay + filtered_az*filtered_az)) * 180 / M_PI;
+		//QMC5883L
+		if (qmc5883l_read_data(&qmc5883l, &qmc_data)) {
+			printf("mx: %d; my: %d; mz: %d\n", qmc_data.mag_x, qmc_data.mag_y, qmc_data.mag_z);
+		}
 
-		// FILTR KOMPLEMENTARNY
-		double dt = (double)(HAL_GetTick() - mpu.last_tick)/1000;
-		mpu.last_tick = HAL_GetTick();
-		mpu.pitch = 0.98 * (mpu.pitch + mpu.gx * dt) + 0.02 * pitch_acc;
-		mpu.roll = 0.98 * (mpu.roll + mpu.gy * dt) + 0.02 * roll_acc;
+		// mpu6050
+		if (mpu6050.data_ready) {
+			if (mpu6050_read_data(&mpu6050, &mpu_data)) {
+				printf("ax: %d; ay: %d, az: %d\r\n", mpu_data.accel_x, mpu_data.accel_y, mpu_data.accel_z);
+				printf("gx: %d; gy: %d, gz: %d\r\n\n", mpu_data.gyro_x, mpu_data.gyro_y, mpu_data.gyro_z);
+			}
+		}
 
-		// --- ODCZYT BMP280 ---
-		static float filtered_alt = 0.0f;
-		float beta = 0.05f; // Bardzo silne wygładzanie dla barometru
-		
-		(void)BMP280_Read(&hi2c1, &bmp);
-		
-		// Filtr EMA
-		filtered_alt = (beta * bmp.alt) + ((1.0f - beta) * filtered_alt);
+		// GPS
+		gps_t *gps = gps_get_data();
+		if (gps->is_valid) {
+			printf("GPS | Lat: %d.%06d, Lon: %d.%06d, Alt: %d.%d m, Sats: %d\r\n",
+				(int)gps->latitude, (int)(fabs(gps->latitude - (int)gps->latitude) * 1000000),
+				(int)gps->longitude, (int)(fabs(gps->longitude - (int)gps->longitude) * 1000000),
+				(int)gps->altitude, (int)(fabs(gps->altitude - (int)gps->altitude) * 10),
+				gps->satellites);
+		} else {
+			printf("GPS | Czekam na fix... (Sats: %d)\r\n", gps->satellites);
+		}
 
-    // --- WYŚWIETLANIE NA OLED ---
-    ssd1306_Fill(Black);
-    
-    // Akcelerometr (do stabilizacji Roll/Pitch) [cite: 25]
-    ssd1306_SetCursor(2, 0);
-    sprintf(display_buf, "pitch: %d", (int)mpu.pitch);
-    ssd1306_WriteString(display_buf, Font_7x10, White);
-    
-    ssd1306_SetCursor(2, 12);
-    sprintf(display_buf, "roll: %d", (int)mpu.roll);
-    ssd1306_WriteString(display_buf, Font_7x10, White);
+		// TOF
+		uint8_t range1 = vl6180x_read_range(&tof1);
+		printf("TOF1 | Dystans: %d mm\r\n", range1);
 
-    ssd1306_SetCursor(2, 24);
-    sprintf(display_buf, "AZ: %d", (int)(filtered_az*1000));
-    ssd1306_WriteString(display_buf, Font_7x10, White);
-
-    // Status BMP280
-		sprintf(display_buf, "Alt: %d.%02d m", (int)filtered_alt, (int)(fabsf(filtered_alt)*100)%100);
-		//sprintf(display_buf, "Alt: %d [m]", (int)bmp.alt);
-    ssd1306_SetCursor(2, 36);
-		ssd1306_WriteString(display_buf, Font_7x10, White);
-
-		sprintf(display_buf, "Temp: %d [C]", (int)bmp.temp);
-    ssd1306_SetCursor(2, 48);
-		ssd1306_WriteString(display_buf, Font_7x10, White);
-
-    ssd1306_UpdateScreen();
-    HAL_Delay(100);
+		uint8_t tof2_ready;
+		if (vl53l5cx_check_data_ready(&tof2_config, &tof2_ready) == 0 && tof2_ready) {
+			vl53l5cx_get_ranging_data(&tof2_config, &tof2_results);
+			// Print center zone distance (zone 35 for 8x8)
+			printf("TOF2 | Dystans (Center): %ld mm\r\n\n", (long)tof2_results.distance_mm[35]);
+		}
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
@@ -489,7 +559,7 @@ static void MX_USART6_UART_Init(void)
 
   /* USER CODE END USART6_Init 1 */
   huart6.Instance = USART6;
-  huart6.Init.BaudRate = 420000;
+  huart6.Init.BaudRate = 115200;
   huart6.Init.WordLength = UART_WORDLENGTH_8B;
   huart6.Init.StopBits = UART_STOPBITS_1;
   huart6.Init.Parity = UART_PARITY_NONE;
@@ -546,20 +616,13 @@ static void MX_GPIO_Init(void)
   __HAL_RCC_GPIOB_CLK_ENABLE();
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOC, TOF1_XSHUT_Pin|TOF2_XSHUT_Pin|STAT_LED_Pin, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(STAT_LED_GPIO_Port, STAT_LED_Pin, GPIO_PIN_RESET);
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(IMU_CS_GPIO_Port, IMU_CS_Pin, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(uSD_CS_GPIO_Port, uSD_CS_Pin, GPIO_PIN_RESET);
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOB, BUZZER_Pin|SD_CS_Pin, GPIO_PIN_RESET);
-
-  /*Configure GPIO pins : TOF1_XSHUT_Pin TOF2_XSHUT_Pin */
-  GPIO_InitStruct.Pin = TOF1_XSHUT_Pin|TOF2_XSHUT_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
-  GPIO_InitStruct.Pull = GPIO_PULLDOWN;
-  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-  HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
+  HAL_GPIO_WritePin(GPIOB, TOF1_XSHUT_Pin|TOF2_XSHUT_Pin, GPIO_PIN_RESET);
 
   /*Configure GPIO pin : STAT_LED_Pin */
   GPIO_InitStruct.Pin = STAT_LED_Pin;
@@ -568,26 +631,41 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(STAT_LED_GPIO_Port, &GPIO_InitStruct);
 
-  /*Configure GPIO pin : IMU_CS_Pin */
-  GPIO_InitStruct.Pin = IMU_CS_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
-  GPIO_InitStruct.Pull = GPIO_PULLUP;
-  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-  HAL_GPIO_Init(IMU_CS_GPIO_Port, &GPIO_InitStruct);
-
-  /*Configure GPIO pin : BUZZER_Pin */
-  GPIO_InitStruct.Pin = BUZZER_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+  /*Configure GPIO pins : uSD_CD_Pin IMU_INT_Pin */
+  GPIO_InitStruct.Pin = uSD_CD_Pin|IMU_INT_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_IT_RISING;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
-  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-  HAL_GPIO_Init(BUZZER_GPIO_Port, &GPIO_InitStruct);
+  HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
 
-  /*Configure GPIO pin : SD_CS_Pin */
-  GPIO_InitStruct.Pin = SD_CS_Pin;
+  /*Configure GPIO pin : uSD_CS_Pin */
+  GPIO_InitStruct.Pin = uSD_CS_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_PULLUP;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-  HAL_GPIO_Init(SD_CS_GPIO_Port, &GPIO_InitStruct);
+  HAL_GPIO_Init(uSD_CS_GPIO_Port, &GPIO_InitStruct);
+
+  /*Configure GPIO pins : TOF1_XSHUT_Pin TOF2_XSHUT_Pin */
+  GPIO_InitStruct.Pin = TOF1_XSHUT_Pin|TOF2_XSHUT_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+  GPIO_InitStruct.Pull = GPIO_PULLDOWN;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+  HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+
+  /*Configure GPIO pins : TOF1_INT_Pin TOF2_INT_Pin */
+  GPIO_InitStruct.Pin = TOF1_INT_Pin|TOF2_INT_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_IT_FALLING;
+  GPIO_InitStruct.Pull = GPIO_PULLUP;
+  HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+
+  /* EXTI interrupt init*/
+  HAL_NVIC_SetPriority(EXTI2_IRQn, 0, 0);
+  HAL_NVIC_EnableIRQ(EXTI2_IRQn);
+
+  HAL_NVIC_SetPriority(EXTI3_IRQn, 0, 0);
+  HAL_NVIC_EnableIRQ(EXTI3_IRQn);
+
+  HAL_NVIC_SetPriority(EXTI9_5_IRQn, 0, 0);
+  HAL_NVIC_EnableIRQ(EXTI9_5_IRQn);
 
 /* USER CODE BEGIN MX_GPIO_Init_2 */
 /* USER CODE END MX_GPIO_Init_2 */
@@ -606,8 +684,16 @@ void Error_Handler(void)
   /* USER CODE BEGIN Error_Handler_Debug */
   /* User can add his own implementation to report the HAL error return state */
   __disable_irq();
+	
+	extern UART_HandleTypeDef huart6;
+  char *error_msg = "\r\n--- KRYTYCZNY BLAD: Error_Handler! ---\r\n";
+  HAL_UART_Transmit(&huart6, (uint8_t*)error_msg, 42, 1000);
+
   while (1)
   {
+		HAL_GPIO_TogglePin(STAT_LED_GPIO_Port, STAT_LED_Pin);
+    // Pętla spowalniająca (ok. 2-3 sekundy zależnie od zegara)
+    for(volatile uint32_t i = 0; i < 8000000; i++) { }
   }
   /* USER CODE END Error_Handler_Debug */
 }

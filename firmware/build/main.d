@@ -36,8 +36,10 @@ build/main.o: Core/Src/main.c Core/Inc/main.h \
  Middlewares/Third_Party/FatFs/src/ff_gen_drv.h \
  Middlewares/Third_Party/FatFs/src/diskio.h \
  Middlewares/Third_Party/FatFs/src/ff.h FATFS/Target/user_diskio.h \
- Core/Inc/ssd1306.h Core/Inc/ssd1306_conf.h Core/Inc/ssd1306_fonts.h \
- Core/Inc/ssd1306.h Core/Inc/mpu6050.h Core/Inc/bmp280.h
+ Core/Inc/bmp280.h Core/Inc/mpu6050.h Core/Inc/qmc5883l.h Core/Inc/gps.h \
+ Core/Inc/vl6180x.h \
+ Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/inc/vl53l5cx_api.h \
+ Core/VL53L5CX_ULD_driver_2.0.1/Platform/platform.h
 Core/Inc/main.h:
 Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h:
 Core/Inc/stm32f4xx_hal_conf.h:
@@ -81,9 +83,10 @@ Middlewares/Third_Party/FatFs/src/ff_gen_drv.h:
 Middlewares/Third_Party/FatFs/src/diskio.h:
 Middlewares/Third_Party/FatFs/src/ff.h:
 FATFS/Target/user_diskio.h:
-Core/Inc/ssd1306.h:
-Core/Inc/ssd1306_conf.h:
-Core/Inc/ssd1306_fonts.h:
-Core/Inc/ssd1306.h:
-Core/Inc/mpu6050.h:
 Core/Inc/bmp280.h:
+Core/Inc/mpu6050.h:
+Core/Inc/qmc5883l.h:
+Core/Inc/gps.h:
+Core/Inc/vl6180x.h:
+Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/inc/vl53l5cx_api.h:
+Core/VL53L5CX_ULD_driver_2.0.1/Platform/platform.h:

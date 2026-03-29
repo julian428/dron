@@ -1,4 +1,4 @@
-ARM GAS  /tmp/nix-shell.Eer9wP/ccKVfiXc.s 			page 1
+ARM GAS  /tmp/nix-shell.XhVtm4/cc4LuXpY.s 			page 1
 
 
    1              		.cpu cortex-m4
@@ -20,675 +20,418 @@ ARM GAS  /tmp/nix-shell.Eer9wP/ccKVfiXc.s 			page 1
   17              	.Ltext0:
   18              		.cfi_sections	.debug_frame
   19              		.file 1 "Core/Src/mpu6050.c"
-  20              		.section	.text.MPU6050_Calibrate,"ax",%progbits
+  20              		.section	.text.mpu6050_init,"ax",%progbits
   21              		.align	1
-  22              		.global	MPU6050_Calibrate
+  22              		.global	mpu6050_init
   23              		.syntax unified
   24              		.thumb
   25              		.thumb_func
-  27              	MPU6050_Calibrate:
+  27              	mpu6050_init:
   28              	.LVL0:
   29              	.LFB220:
    1:Core/Src/mpu6050.c **** #include "mpu6050.h"
-   2:Core/Src/mpu6050.c **** 
-   3:Core/Src/mpu6050.c **** uint8_t MPU6050_Calibrate(I2C_HandleTypeDef *hi2c, MPU6050_t *data, uint16_t samples){
-  30              		.loc 1 3 86 view -0
+   2:Core/Src/mpu6050.c **** #include "main.h"
+   3:Core/Src/mpu6050.c **** 
+   4:Core/Src/mpu6050.c **** #define MPU6050_PWR_MGMT_1   0x6B
+   5:Core/Src/mpu6050.c **** #define MPU6050_ACCEL_XOUT_H 0x3B
+   6:Core/Src/mpu6050.c **** #define MPU6050_INT_ENABLE   0x38
+   7:Core/Src/mpu6050.c **** #define MPU6050_INT_STATUS   0x3A
+   8:Core/Src/mpu6050.c **** 
+   9:Core/Src/mpu6050.c **** bool mpu6050_init(mpu6050_t *dev) {
+  30              		.loc 1 9 35 view -0
   31              		.cfi_startproc
-  32              		@ args = 0, pretend = 0, frame = 24
+  32              		@ args = 0, pretend = 0, frame = 8
   33              		@ frame_needed = 0, uses_anonymous_args = 0
-  34              		.loc 1 3 86 is_stmt 0 view .LVU1
-  35 0000 2DE9F04F 		push	{r4, r5, r6, r7, r8, r9, r10, fp, lr}
+  34              		.loc 1 9 35 is_stmt 0 view .LVU1
+  35 0000 10B5     		push	{r4, lr}
   36              	.LCFI0:
-  37              		.cfi_def_cfa_offset 36
-  38              		.cfi_offset 4, -36
-  39              		.cfi_offset 5, -32
-  40              		.cfi_offset 6, -28
-  41              		.cfi_offset 7, -24
-  42              		.cfi_offset 8, -20
-  43              		.cfi_offset 9, -16
-  44              		.cfi_offset 10, -12
-  45              		.cfi_offset 11, -8
-  46              		.cfi_offset 14, -4
-  47 0004 8BB0     		sub	sp, sp, #44
-  48              	.LCFI1:
-  49              		.cfi_def_cfa_offset 80
-   4:Core/Src/mpu6050.c **** 	if(!hi2c || !data || samples < 1) return 1;
-  50              		.loc 1 4 2 is_stmt 1 view .LVU2
-  51              		.loc 1 4 4 is_stmt 0 view .LVU3
-  52 0006 0490     		str	r0, [sp, #16]
-  53 0008 0028     		cmp	r0, #0
-  54 000a 69D0     		beq	.L5
-ARM GAS  /tmp/nix-shell.Eer9wP/ccKVfiXc.s 			page 2
+  37              		.cfi_def_cfa_offset 8
+  38              		.cfi_offset 4, -8
+  39              		.cfi_offset 14, -4
+  40 0002 86B0     		sub	sp, sp, #24
+  41              	.LCFI1:
+  42              		.cfi_def_cfa_offset 32
+  43 0004 0446     		mov	r4, r0
+  10:Core/Src/mpu6050.c ****     uint8_t data = 0x00;
+  44              		.loc 1 10 5 is_stmt 1 view .LVU2
+  45              		.loc 1 10 13 is_stmt 0 view .LVU3
+  46 0006 0023     		movs	r3, #0
+  47 0008 8DF81730 		strb	r3, [sp, #23]
+  11:Core/Src/mpu6050.c ****     // Wake up
+ARM GAS  /tmp/nix-shell.XhVtm4/cc4LuXpY.s 			page 2
 
 
-  55 000c 9346     		mov	fp, r2
-  56              		.loc 1 4 11 discriminator 2 view .LVU4
-  57 000e 0029     		cmp	r1, #0
-  58 0010 68D0     		beq	.L6
-  59              		.loc 1 4 20 discriminator 4 view .LVU5
-  60 0012 002A     		cmp	r2, #0
-  61 0014 68D0     		beq	.L7
-  62              	.LBB2:
-   5:Core/Src/mpu6050.c **** 	
-   6:Core/Src/mpu6050.c **** 	int32_t temp_gx = 0, temp_gy = 0, temp_gz = 0;
-   7:Core/Src/mpu6050.c **** 	int32_t temp_ax = 0, temp_ay = 0, temp_az = 0;
-   8:Core/Src/mpu6050.c **** 	uint8_t buffer[14];
-   9:Core/Src/mpu6050.c **** 
-  10:Core/Src/mpu6050.c **** 	for(uint16_t i = 0; i < samples; i++){
-  63              		.loc 1 10 15 view .LVU6
-  64 0016 0024     		movs	r4, #0
-  65              	.LBE2:
-   7:Core/Src/mpu6050.c **** 	uint8_t buffer[14];
-  66              		.loc 1 7 36 view .LVU7
-  67 0018 2546     		mov	r5, r4
-   7:Core/Src/mpu6050.c **** 	uint8_t buffer[14];
-  68              		.loc 1 7 23 view .LVU8
-  69 001a A146     		mov	r9, r4
-   7:Core/Src/mpu6050.c **** 	uint8_t buffer[14];
-  70              		.loc 1 7 10 view .LVU9
-  71 001c A246     		mov	r10, r4
-   6:Core/Src/mpu6050.c **** 	int32_t temp_ax = 0, temp_ay = 0, temp_az = 0;
-  72              		.loc 1 6 36 view .LVU10
-  73 001e 2646     		mov	r6, r4
-   6:Core/Src/mpu6050.c **** 	int32_t temp_ax = 0, temp_ay = 0, temp_az = 0;
-  74              		.loc 1 6 23 view .LVU11
-  75 0020 2746     		mov	r7, r4
-   6:Core/Src/mpu6050.c **** 	int32_t temp_ax = 0, temp_ay = 0, temp_az = 0;
-  76              		.loc 1 6 10 view .LVU12
-  77 0022 A046     		mov	r8, r4
-  78 0024 0591     		str	r1, [sp, #20]
-  79 0026 40E0     		b	.L3
-  80              	.LVL1:
-  81              	.L4:
-  82              	.LBB3:
-  11:Core/Src/mpu6050.c **** 		HAL_I2C_Mem_Read(hi2c, (0x68 << 1), 0x3B, 1, buffer, 14, 100);
-  83              		.loc 1 11 3 is_stmt 1 view .LVU13
-  84 0028 6423     		movs	r3, #100
-  85 002a 0293     		str	r3, [sp, #8]
-  86 002c 0E23     		movs	r3, #14
-  87 002e 0193     		str	r3, [sp, #4]
-  88 0030 06AB     		add	r3, sp, #24
-  89 0032 0093     		str	r3, [sp]
-  90 0034 0123     		movs	r3, #1
-  91 0036 3B22     		movs	r2, #59
-  92 0038 D021     		movs	r1, #208
-  93 003a 0498     		ldr	r0, [sp, #16]
-  94 003c FFF7FEFF 		bl	HAL_I2C_Mem_Read
-  95              	.LVL2:
-  12:Core/Src/mpu6050.c **** 		temp_ax += (int16_t)(buffer[0] << 8 | buffer[1]);
-  96              		.loc 1 12 3 view .LVU14
-  97              		.loc 1 12 30 is_stmt 0 view .LVU15
-ARM GAS  /tmp/nix-shell.Eer9wP/ccKVfiXc.s 			page 3
+  12:Core/Src/mpu6050.c ****     if (HAL_I2C_Mem_Write(dev->i2c, (dev->addr << 1), MPU6050_PWR_MGMT_1, 1, &data, 1, 100) != HAL_
+  48              		.loc 1 12 5 is_stmt 1 view .LVU4
+  49              		.loc 1 12 41 is_stmt 0 view .LVU5
+  50 000c 8188     		ldrh	r1, [r0, #4]
+  51              		.loc 1 12 9 view .LVU6
+  52 000e 4900     		lsls	r1, r1, #1
+  53 0010 89B2     		uxth	r1, r1
+  54 0012 6423     		movs	r3, #100
+  55 0014 0293     		str	r3, [sp, #8]
+  56 0016 0123     		movs	r3, #1
+  57 0018 0193     		str	r3, [sp, #4]
+  58 001a 0DF11702 		add	r2, sp, #23
+  59 001e 0092     		str	r2, [sp]
+  60 0020 6B22     		movs	r2, #107
+  61 0022 0068     		ldr	r0, [r0]
+  62              	.LVL1:
+  63              		.loc 1 12 9 view .LVU7
+  64 0024 FFF7FEFF 		bl	HAL_I2C_Mem_Write
+  65              	.LVL2:
+  66              		.loc 1 12 8 discriminator 1 view .LVU8
+  67 0028 10B1     		cbz	r0, .L6
+  13:Core/Src/mpu6050.c ****         return false;
+  68              		.loc 1 13 16 view .LVU9
+  69 002a 0020     		movs	r0, #0
+  70              	.L2:
+  14:Core/Src/mpu6050.c ****     }
+  15:Core/Src/mpu6050.c ****     
+  16:Core/Src/mpu6050.c ****     // Enable Data Ready Interrupt
+  17:Core/Src/mpu6050.c ****     data = 0x01;
+  18:Core/Src/mpu6050.c ****     if (HAL_I2C_Mem_Write(dev->i2c, (dev->addr << 1), MPU6050_INT_ENABLE, 1, &data, 1, 100) != HAL_
+  19:Core/Src/mpu6050.c ****         return false;
+  20:Core/Src/mpu6050.c ****     }
+  21:Core/Src/mpu6050.c **** 
+  22:Core/Src/mpu6050.c ****     dev->data_ready = false;
+  23:Core/Src/mpu6050.c ****     return true;
+  24:Core/Src/mpu6050.c **** }
+  71              		.loc 1 24 1 view .LVU10
+  72 002c 06B0     		add	sp, sp, #24
+  73              	.LCFI2:
+  74              		.cfi_remember_state
+  75              		.cfi_def_cfa_offset 8
+  76              		@ sp needed
+  77 002e 10BD     		pop	{r4, pc}
+  78              	.LVL3:
+  79              	.L6:
+  80              	.LCFI3:
+  81              		.cfi_restore_state
+  17:Core/Src/mpu6050.c ****     if (HAL_I2C_Mem_Write(dev->i2c, (dev->addr << 1), MPU6050_INT_ENABLE, 1, &data, 1, 100) != HAL_
+  82              		.loc 1 17 5 is_stmt 1 view .LVU11
+  17:Core/Src/mpu6050.c ****     if (HAL_I2C_Mem_Write(dev->i2c, (dev->addr << 1), MPU6050_INT_ENABLE, 1, &data, 1, 100) != HAL_
+  83              		.loc 1 17 10 is_stmt 0 view .LVU12
+  84 0030 0123     		movs	r3, #1
+  85 0032 8DF81730 		strb	r3, [sp, #23]
+  18:Core/Src/mpu6050.c ****         return false;
+  86              		.loc 1 18 5 is_stmt 1 view .LVU13
+  18:Core/Src/mpu6050.c ****         return false;
+  87              		.loc 1 18 41 is_stmt 0 view .LVU14
+ARM GAS  /tmp/nix-shell.XhVtm4/cc4LuXpY.s 			page 3
 
 
-  98 0040 9DF81820 		ldrb	r2, [sp, #24]	@ zero_extendqisi2
-  99              		.loc 1 12 47 view .LVU16
- 100 0044 9DF81930 		ldrb	r3, [sp, #25]	@ zero_extendqisi2
- 101              		.loc 1 12 14 view .LVU17
- 102 0048 43EA0223 		orr	r3, r3, r2, lsl #8
- 103              		.loc 1 12 11 view .LVU18
- 104 004c 0AFA83FA 		sxtah	r10, r10, r3
- 105              	.LVL3:
-  13:Core/Src/mpu6050.c **** 		temp_ay += (int16_t)(buffer[2] << 8 | buffer[3]);
- 106              		.loc 1 13 3 is_stmt 1 view .LVU19
- 107              		.loc 1 13 30 is_stmt 0 view .LVU20
- 108 0050 9DF81A20 		ldrb	r2, [sp, #26]	@ zero_extendqisi2
- 109              		.loc 1 13 47 view .LVU21
- 110 0054 9DF81B30 		ldrb	r3, [sp, #27]	@ zero_extendqisi2
- 111              		.loc 1 13 14 view .LVU22
- 112 0058 43EA0223 		orr	r3, r3, r2, lsl #8
- 113              		.loc 1 13 11 view .LVU23
- 114 005c 09FA83F9 		sxtah	r9, r9, r3
- 115              	.LVL4:
-  14:Core/Src/mpu6050.c **** 		temp_az += (int16_t)(buffer[4] << 8 | buffer[5]);
- 116              		.loc 1 14 3 is_stmt 1 view .LVU24
- 117              		.loc 1 14 30 is_stmt 0 view .LVU25
- 118 0060 9DF81C20 		ldrb	r2, [sp, #28]	@ zero_extendqisi2
- 119              		.loc 1 14 47 view .LVU26
- 120 0064 9DF81D30 		ldrb	r3, [sp, #29]	@ zero_extendqisi2
- 121              		.loc 1 14 14 view .LVU27
- 122 0068 43EA0223 		orr	r3, r3, r2, lsl #8
- 123              		.loc 1 14 11 view .LVU28
- 124 006c 05FA83F5 		sxtah	r5, r5, r3
+  88 0036 A188     		ldrh	r1, [r4, #4]
+  18:Core/Src/mpu6050.c ****         return false;
+  89              		.loc 1 18 9 view .LVU15
+  90 0038 9940     		lsls	r1, r1, r3
+  91 003a 89B2     		uxth	r1, r1
+  92 003c 6422     		movs	r2, #100
+  93 003e 0292     		str	r2, [sp, #8]
+  94 0040 0193     		str	r3, [sp, #4]
+  95 0042 0DF11702 		add	r2, sp, #23
+  96 0046 0092     		str	r2, [sp]
+  97 0048 3822     		movs	r2, #56
+  98 004a 2068     		ldr	r0, [r4]
+  99 004c FFF7FEFF 		bl	HAL_I2C_Mem_Write
+ 100              	.LVL4:
+  18:Core/Src/mpu6050.c ****         return false;
+ 101              		.loc 1 18 8 discriminator 1 view .LVU16
+ 102 0050 10B9     		cbnz	r0, .L4
+  22:Core/Src/mpu6050.c ****     return true;
+ 103              		.loc 1 22 5 is_stmt 1 view .LVU17
+  22:Core/Src/mpu6050.c ****     return true;
+ 104              		.loc 1 22 21 is_stmt 0 view .LVU18
+ 105 0052 A071     		strb	r0, [r4, #6]
+  23:Core/Src/mpu6050.c **** }
+ 106              		.loc 1 23 5 is_stmt 1 view .LVU19
+  23:Core/Src/mpu6050.c **** }
+ 107              		.loc 1 23 12 is_stmt 0 view .LVU20
+ 108 0054 0120     		movs	r0, #1
+ 109 0056 E9E7     		b	.L2
+ 110              	.L4:
+  19:Core/Src/mpu6050.c ****     }
+ 111              		.loc 1 19 16 view .LVU21
+ 112 0058 0020     		movs	r0, #0
+ 113 005a E7E7     		b	.L2
+ 114              		.cfi_endproc
+ 115              	.LFE220:
+ 117              		.section	.text.mpu6050_read_data,"ax",%progbits
+ 118              		.align	1
+ 119              		.global	mpu6050_read_data
+ 120              		.syntax unified
+ 121              		.thumb
+ 122              		.thumb_func
+ 124              	mpu6050_read_data:
  125              	.LVL5:
-  15:Core/Src/mpu6050.c **** 		temp_gx += (int16_t)(buffer[8] << 8 | buffer[9]);
- 126              		.loc 1 15 3 is_stmt 1 view .LVU29
- 127              		.loc 1 15 30 is_stmt 0 view .LVU30
- 128 0070 9DF82020 		ldrb	r2, [sp, #32]	@ zero_extendqisi2
- 129              		.loc 1 15 47 view .LVU31
- 130 0074 9DF82130 		ldrb	r3, [sp, #33]	@ zero_extendqisi2
- 131              		.loc 1 15 14 view .LVU32
- 132 0078 43EA0223 		orr	r3, r3, r2, lsl #8
- 133              		.loc 1 15 11 view .LVU33
- 134 007c 08FA83F8 		sxtah	r8, r8, r3
- 135              	.LVL6:
-  16:Core/Src/mpu6050.c **** 		temp_gy += (int16_t)(buffer[10] << 8 | buffer[11]);
- 136              		.loc 1 16 3 is_stmt 1 view .LVU34
- 137              		.loc 1 16 30 is_stmt 0 view .LVU35
- 138 0080 9DF82220 		ldrb	r2, [sp, #34]	@ zero_extendqisi2
- 139              		.loc 1 16 48 view .LVU36
- 140 0084 9DF82330 		ldrb	r3, [sp, #35]	@ zero_extendqisi2
- 141              		.loc 1 16 14 view .LVU37
- 142 0088 43EA0223 		orr	r3, r3, r2, lsl #8
- 143              		.loc 1 16 11 view .LVU38
- 144 008c 07FA83F7 		sxtah	r7, r7, r3
- 145              	.LVL7:
-  17:Core/Src/mpu6050.c **** 		temp_gz += (int16_t)(buffer[12] << 8 | buffer[13]);
- 146              		.loc 1 17 3 is_stmt 1 view .LVU39
- 147              		.loc 1 17 30 is_stmt 0 view .LVU40
- 148 0090 9DF82420 		ldrb	r2, [sp, #36]	@ zero_extendqisi2
- 149              		.loc 1 17 48 view .LVU41
-ARM GAS  /tmp/nix-shell.Eer9wP/ccKVfiXc.s 			page 4
+ 126              	.LFB221:
+  25:Core/Src/mpu6050.c **** 
+  26:Core/Src/mpu6050.c **** bool mpu6050_read_data(mpu6050_t *dev, mpu6050_data_t *data) {
+ 127              		.loc 1 26 62 is_stmt 1 view -0
+ 128              		.cfi_startproc
+ 129              		@ args = 0, pretend = 0, frame = 16
+ 130              		@ frame_needed = 0, uses_anonymous_args = 0
+ 131              		.loc 1 26 62 is_stmt 0 view .LVU23
+ 132 0000 30B5     		push	{r4, r5, lr}
+ 133              	.LCFI4:
+ 134              		.cfi_def_cfa_offset 12
+ 135              		.cfi_offset 4, -12
+ 136              		.cfi_offset 5, -8
+ 137              		.cfi_offset 14, -4
+ARM GAS  /tmp/nix-shell.XhVtm4/cc4LuXpY.s 			page 4
 
 
- 150 0094 9DF82530 		ldrb	r3, [sp, #37]	@ zero_extendqisi2
- 151              		.loc 1 17 14 view .LVU42
- 152 0098 43EA0223 		orr	r3, r3, r2, lsl #8
- 153              		.loc 1 17 11 view .LVU43
- 154 009c 06FA83F6 		sxtah	r6, r6, r3
- 155              	.LVL8:
-  18:Core/Src/mpu6050.c **** 		HAL_Delay(2);
- 156              		.loc 1 18 3 is_stmt 1 view .LVU44
- 157 00a0 0220     		movs	r0, #2
- 158 00a2 FFF7FEFF 		bl	HAL_Delay
- 159              	.LVL9:
-  10:Core/Src/mpu6050.c **** 		HAL_I2C_Mem_Read(hi2c, (0x68 << 1), 0x3B, 1, buffer, 14, 100);
- 160              		.loc 1 10 36 discriminator 3 view .LVU45
- 161 00a6 0134     		adds	r4, r4, #1
- 162              	.LVL10:
-  10:Core/Src/mpu6050.c **** 		HAL_I2C_Mem_Read(hi2c, (0x68 << 1), 0x3B, 1, buffer, 14, 100);
- 163              		.loc 1 10 36 is_stmt 0 discriminator 3 view .LVU46
- 164 00a8 A4B2     		uxth	r4, r4
- 165              	.LVL11:
- 166              	.L3:
-  10:Core/Src/mpu6050.c **** 		HAL_I2C_Mem_Read(hi2c, (0x68 << 1), 0x3B, 1, buffer, 14, 100);
- 167              		.loc 1 10 24 is_stmt 1 discriminator 1 view .LVU47
- 168 00aa 5C45     		cmp	r4, fp
- 169 00ac BCD3     		bcc	.L4
- 170              	.LBE3:
-  19:Core/Src/mpu6050.c **** 	}
-  20:Core/Src/mpu6050.c **** 
-  21:Core/Src/mpu6050.c **** 	data->ax_offset = temp_ax / samples;
- 171              		.loc 1 21 28 is_stmt 0 view .LVU48
- 172 00ae 0599     		ldr	r1, [sp, #20]
- 173              		.loc 1 21 2 is_stmt 1 view .LVU49
- 174              		.loc 1 21 28 is_stmt 0 view .LVU50
- 175 00b0 9AFBFBF3 		sdiv	r3, r10, fp
- 176              		.loc 1 21 18 view .LVU51
- 177 00b4 CB60     		str	r3, [r1, #12]
-  22:Core/Src/mpu6050.c **** 	data->ay_offset = temp_ay / samples;
- 178              		.loc 1 22 2 is_stmt 1 view .LVU52
- 179              		.loc 1 22 28 is_stmt 0 view .LVU53
- 180 00b6 99FBFBF3 		sdiv	r3, r9, fp
- 181              		.loc 1 22 18 view .LVU54
- 182 00ba 0B61     		str	r3, [r1, #16]
-  23:Core/Src/mpu6050.c **** 	data->az_offset = (temp_az / samples) - 16384; // zakładamy 1g na osi z.
- 183              		.loc 1 23 2 is_stmt 1 view .LVU55
- 184              		.loc 1 23 29 is_stmt 0 view .LVU56
- 185 00bc 95FBFBF5 		sdiv	r5, r5, fp
- 186              	.LVL12:
- 187              		.loc 1 23 40 view .LVU57
- 188 00c0 A5F58045 		sub	r5, r5, #16384
- 189              		.loc 1 23 18 view .LVU58
- 190 00c4 4D61     		str	r5, [r1, #20]
-  24:Core/Src/mpu6050.c **** 	data->gx_offset = temp_gx / samples;
- 191              		.loc 1 24 2 is_stmt 1 view .LVU59
- 192              		.loc 1 24 28 is_stmt 0 view .LVU60
- 193 00c6 98FBFBF3 		sdiv	r3, r8, fp
- 194              		.loc 1 24 18 view .LVU61
- 195 00ca 8B61     		str	r3, [r1, #24]
-  25:Core/Src/mpu6050.c **** 	data->gy_offset = temp_gy / samples;
-ARM GAS  /tmp/nix-shell.Eer9wP/ccKVfiXc.s 			page 5
+ 138 0002 89B0     		sub	sp, sp, #36
+ 139              	.LCFI5:
+ 140              		.cfi_def_cfa_offset 48
+ 141 0004 0546     		mov	r5, r0
+ 142 0006 0C46     		mov	r4, r1
+  27:Core/Src/mpu6050.c ****     uint8_t mpu_buf[14];
+ 143              		.loc 1 27 5 is_stmt 1 view .LVU24
+  28:Core/Src/mpu6050.c ****     if (HAL_I2C_Mem_Read(dev->i2c, (dev->addr << 1), MPU6050_ACCEL_XOUT_H, 1, mpu_buf, 14, 100) != 
+ 144              		.loc 1 28 5 view .LVU25
+ 145              		.loc 1 28 40 is_stmt 0 view .LVU26
+ 146 0008 8188     		ldrh	r1, [r0, #4]
+ 147              	.LVL6:
+ 148              		.loc 1 28 9 view .LVU27
+ 149 000a 4900     		lsls	r1, r1, #1
+ 150 000c 89B2     		uxth	r1, r1
+ 151 000e 6423     		movs	r3, #100
+ 152 0010 0293     		str	r3, [sp, #8]
+ 153 0012 0E23     		movs	r3, #14
+ 154 0014 0193     		str	r3, [sp, #4]
+ 155 0016 04AB     		add	r3, sp, #16
+ 156 0018 0093     		str	r3, [sp]
+ 157 001a 0123     		movs	r3, #1
+ 158 001c 3B22     		movs	r2, #59
+ 159 001e 0068     		ldr	r0, [r0]
+ 160              	.LVL7:
+ 161              		.loc 1 28 9 view .LVU28
+ 162 0020 FFF7FEFF 		bl	HAL_I2C_Mem_Read
+ 163              	.LVL8:
+ 164              		.loc 1 28 8 discriminator 1 view .LVU29
+ 165 0024 0028     		cmp	r0, #0
+ 166 0026 49D1     		bne	.L9
+  29:Core/Src/mpu6050.c ****         return false;
+  30:Core/Src/mpu6050.c ****     }
+  31:Core/Src/mpu6050.c **** 
+  32:Core/Src/mpu6050.c ****     data->accel_x = (int16_t)((mpu_buf[0] << 8) | mpu_buf[1]);
+ 167              		.loc 1 32 5 is_stmt 1 view .LVU30
+ 168              		.loc 1 32 39 is_stmt 0 view .LVU31
+ 169 0028 9DF81020 		ldrb	r2, [sp, #16]	@ zero_extendqisi2
+ 170              		.loc 1 32 58 view .LVU32
+ 171 002c 9DF81130 		ldrb	r3, [sp, #17]	@ zero_extendqisi2
+ 172              		.loc 1 32 21 view .LVU33
+ 173 0030 43EA0223 		orr	r3, r3, r2, lsl #8
+ 174              		.loc 1 32 19 view .LVU34
+ 175 0034 2380     		strh	r3, [r4]	@ movhi
+  33:Core/Src/mpu6050.c ****     data->accel_y = (int16_t)((mpu_buf[2] << 8) | mpu_buf[3]);
+ 176              		.loc 1 33 5 is_stmt 1 view .LVU35
+ 177              		.loc 1 33 39 is_stmt 0 view .LVU36
+ 178 0036 9DF81220 		ldrb	r2, [sp, #18]	@ zero_extendqisi2
+ 179              		.loc 1 33 58 view .LVU37
+ 180 003a 9DF81330 		ldrb	r3, [sp, #19]	@ zero_extendqisi2
+ 181              		.loc 1 33 21 view .LVU38
+ 182 003e 43EA0223 		orr	r3, r3, r2, lsl #8
+ 183              		.loc 1 33 19 view .LVU39
+ 184 0042 6380     		strh	r3, [r4, #2]	@ movhi
+  34:Core/Src/mpu6050.c ****     data->accel_z = (int16_t)((mpu_buf[4] << 8) | mpu_buf[5]);
+ 185              		.loc 1 34 5 is_stmt 1 view .LVU40
+ 186              		.loc 1 34 39 is_stmt 0 view .LVU41
+ARM GAS  /tmp/nix-shell.XhVtm4/cc4LuXpY.s 			page 5
 
 
- 196              		.loc 1 25 2 is_stmt 1 view .LVU62
- 197              		.loc 1 25 28 is_stmt 0 view .LVU63
- 198 00cc 97FBFBF7 		sdiv	r7, r7, fp
- 199              	.LVL13:
- 200              		.loc 1 25 18 view .LVU64
- 201 00d0 CF61     		str	r7, [r1, #28]
-  26:Core/Src/mpu6050.c **** 	data->gz_offset = temp_gz / samples;
- 202              		.loc 1 26 2 is_stmt 1 view .LVU65
- 203              		.loc 1 26 28 is_stmt 0 view .LVU66
- 204 00d2 96FBFBF6 		sdiv	r6, r6, fp
- 205              	.LVL14:
- 206              		.loc 1 26 18 view .LVU67
- 207 00d6 0E62     		str	r6, [r1, #32]
-  27:Core/Src/mpu6050.c **** 
-  28:Core/Src/mpu6050.c **** 	return 0;
- 208              		.loc 1 28 2 is_stmt 1 view .LVU68
- 209              		.loc 1 28 9 is_stmt 0 view .LVU69
- 210 00d8 0020     		movs	r0, #0
- 211              	.LVL15:
- 212              	.L2:
-  29:Core/Src/mpu6050.c **** }
- 213              		.loc 1 29 1 view .LVU70
- 214 00da 0BB0     		add	sp, sp, #44
- 215              	.LCFI2:
- 216              		.cfi_remember_state
- 217              		.cfi_def_cfa_offset 36
- 218              		@ sp needed
- 219 00dc BDE8F08F 		pop	{r4, r5, r6, r7, r8, r9, r10, fp, pc}
- 220              	.LVL16:
- 221              	.L5:
- 222              	.LCFI3:
- 223              		.cfi_restore_state
-   4:Core/Src/mpu6050.c **** 	
- 224              		.loc 1 4 43 discriminator 5 view .LVU71
- 225 00e0 0120     		movs	r0, #1
- 226              	.LVL17:
-   4:Core/Src/mpu6050.c **** 	
- 227              		.loc 1 4 43 discriminator 5 view .LVU72
- 228 00e2 FAE7     		b	.L2
- 229              	.LVL18:
- 230              	.L6:
-   4:Core/Src/mpu6050.c **** 	
- 231              		.loc 1 4 43 discriminator 5 view .LVU73
- 232 00e4 0120     		movs	r0, #1
- 233              	.LVL19:
-   4:Core/Src/mpu6050.c **** 	
- 234              		.loc 1 4 43 discriminator 5 view .LVU74
- 235 00e6 F8E7     		b	.L2
- 236              	.LVL20:
- 237              	.L7:
-   4:Core/Src/mpu6050.c **** 	
- 238              		.loc 1 4 43 discriminator 5 view .LVU75
- 239 00e8 0120     		movs	r0, #1
- 240              	.LVL21:
-   4:Core/Src/mpu6050.c **** 	
- 241              		.loc 1 4 43 discriminator 5 view .LVU76
- 242 00ea F6E7     		b	.L2
-ARM GAS  /tmp/nix-shell.Eer9wP/ccKVfiXc.s 			page 6
-
-
- 243              		.cfi_endproc
- 244              	.LFE220:
- 246              		.section	.text.MPU6050_Init,"ax",%progbits
- 247              		.align	1
- 248              		.global	MPU6050_Init
- 249              		.syntax unified
- 250              		.thumb
- 251              		.thumb_func
- 253              	MPU6050_Init:
- 254              	.LVL22:
- 255              	.LFB221:
-  30:Core/Src/mpu6050.c **** 
-  31:Core/Src/mpu6050.c **** uint8_t MPU6050_Init(I2C_HandleTypeDef *hi2c){
- 256              		.loc 1 31 46 is_stmt 1 view -0
- 257              		.cfi_startproc
- 258              		@ args = 0, pretend = 0, frame = 8
- 259              		@ frame_needed = 0, uses_anonymous_args = 0
- 260              		.loc 1 31 46 is_stmt 0 view .LVU78
- 261 0000 30B5     		push	{r4, r5, lr}
- 262              	.LCFI4:
- 263              		.cfi_def_cfa_offset 12
- 264              		.cfi_offset 4, -12
- 265              		.cfi_offset 5, -8
- 266              		.cfi_offset 14, -4
- 267 0002 87B0     		sub	sp, sp, #28
- 268              	.LCFI5:
- 269              		.cfi_def_cfa_offset 40
-  32:Core/Src/mpu6050.c **** 	if(!hi2c) return 1;
- 270              		.loc 1 32 2 is_stmt 1 view .LVU79
- 271              		.loc 1 32 4 is_stmt 0 view .LVU80
- 272 0004 C0B1     		cbz	r0, .L11
- 273 0006 0446     		mov	r4, r0
-  33:Core/Src/mpu6050.c **** 
-  34:Core/Src/mpu6050.c **** 	if (HAL_I2C_IsDeviceReady(hi2c, (0x68 << 1), 3, 10) != HAL_OK) return 2;
- 274              		.loc 1 34 2 is_stmt 1 view .LVU81
- 275              		.loc 1 34 6 is_stmt 0 view .LVU82
- 276 0008 0A23     		movs	r3, #10
- 277 000a 0322     		movs	r2, #3
- 278 000c D021     		movs	r1, #208
- 279 000e FFF7FEFF 		bl	HAL_I2C_IsDeviceReady
- 280              	.LVL23:
- 281              		.loc 1 34 5 discriminator 1 view .LVU83
- 282 0012 0546     		mov	r5, r0
- 283 0014 98B9     		cbnz	r0, .L12
-  35:Core/Src/mpu6050.c **** 
-  36:Core/Src/mpu6050.c **** 	uint8_t mpu_wake = 0x00;
- 284              		.loc 1 36 2 is_stmt 1 view .LVU84
- 285              		.loc 1 36 10 is_stmt 0 view .LVU85
- 286 0016 8DF81700 		strb	r0, [sp, #23]
-  37:Core/Src/mpu6050.c **** 	HAL_I2C_Mem_Write(hi2c, (0x68 << 1), 0x6B, 1, &mpu_wake, 1, 100);
- 287              		.loc 1 37 2 is_stmt 1 view .LVU86
- 288 001a 6423     		movs	r3, #100
- 289 001c 0293     		str	r3, [sp, #8]
- 290 001e 0123     		movs	r3, #1
- 291 0020 0193     		str	r3, [sp, #4]
- 292 0022 0DF11702 		add	r2, sp, #23
- 293 0026 0092     		str	r2, [sp]
-ARM GAS  /tmp/nix-shell.Eer9wP/ccKVfiXc.s 			page 7
-
-
- 294 0028 6B22     		movs	r2, #107
- 295 002a D021     		movs	r1, #208
- 296 002c 2046     		mov	r0, r4
- 297 002e FFF7FEFF 		bl	HAL_I2C_Mem_Write
- 298              	.LVL24:
+ 187 0044 9DF81420 		ldrb	r2, [sp, #20]	@ zero_extendqisi2
+ 188              		.loc 1 34 58 view .LVU42
+ 189 0048 9DF81530 		ldrb	r3, [sp, #21]	@ zero_extendqisi2
+ 190              		.loc 1 34 21 view .LVU43
+ 191 004c 43EA0223 		orr	r3, r3, r2, lsl #8
+ 192              		.loc 1 34 19 view .LVU44
+ 193 0050 A380     		strh	r3, [r4, #4]	@ movhi
+  35:Core/Src/mpu6050.c ****     
+  36:Core/Src/mpu6050.c ****     int16_t raw_temp = (int16_t)((mpu_buf[6] << 8) | mpu_buf[7]);
+ 194              		.loc 1 36 5 is_stmt 1 view .LVU45
+ 195              		.loc 1 36 42 is_stmt 0 view .LVU46
+ 196 0052 9DF81600 		ldrb	r0, [sp, #22]	@ zero_extendqisi2
+ 197              		.loc 1 36 24 view .LVU47
+ 198 0056 0002     		lsls	r0, r0, #8
+ 199 0058 00B2     		sxth	r0, r0
+ 200              		.loc 1 36 61 view .LVU48
+ 201 005a 9DF81730 		ldrb	r3, [sp, #23]	@ zero_extendqisi2
+ 202              		.loc 1 36 13 view .LVU49
+ 203 005e 1843     		orrs	r0, r0, r3
+ 204              	.LVL9:
+  37:Core/Src/mpu6050.c ****     data->temperature = (float)raw_temp / 340.0 + 36.53;
+ 205              		.loc 1 37 5 is_stmt 1 view .LVU50
+ 206              		.loc 1 37 25 is_stmt 0 view .LVU51
+ 207 0060 07EE900A 		vmov	s15, r0	@ int
+ 208 0064 F8EEE77A 		vcvt.f32.s32	s15, s15
+ 209 0068 17EE900A 		vmov	r0, s15
+ 210              	.LVL10:
+ 211              		.loc 1 37 25 view .LVU52
+ 212 006c FFF7FEFF 		bl	__aeabi_f2d
+ 213              	.LVL11:
+ 214              		.loc 1 37 41 view .LVU53
+ 215 0070 0022     		movs	r2, #0
+ 216 0072 154B     		ldr	r3, .L11+8
+ 217 0074 FFF7FEFF 		bl	__aeabi_ddiv
+ 218              	.LVL12:
+ 219              		.loc 1 37 49 view .LVU54
+ 220 0078 11A3     		adr	r3, .L11
+ 221 007a D3E90023 		ldrd	r2, [r3]
+ 222 007e FFF7FEFF 		bl	__aeabi_dadd
+ 223              	.LVL13:
+ 224 0082 FFF7FEFF 		bl	__aeabi_d2f
+ 225              	.LVL14:
+ 226              		.loc 1 37 23 view .LVU55
+ 227 0086 E060     		str	r0, [r4, #12]	@ float
   38:Core/Src/mpu6050.c **** 
-  39:Core/Src/mpu6050.c **** 	return 0;
- 299              		.loc 1 39 2 view .LVU87
- 300              	.L10:
-  40:Core/Src/mpu6050.c **** }
- 301              		.loc 1 40 1 is_stmt 0 view .LVU88
- 302 0032 2846     		mov	r0, r5
- 303 0034 07B0     		add	sp, sp, #28
- 304              	.LCFI6:
- 305              		.cfi_remember_state
- 306              		.cfi_def_cfa_offset 12
- 307              		@ sp needed
- 308 0036 30BD     		pop	{r4, r5, pc}
- 309              	.LVL25:
- 310              	.L11:
- 311              	.LCFI7:
- 312              		.cfi_restore_state
-  32:Core/Src/mpu6050.c **** 
- 313              		.loc 1 32 19 discriminator 1 view .LVU89
- 314 0038 0123     		movs	r3, #1
- 315 003a 1D46     		mov	r5, r3
- 316 003c F9E7     		b	.L10
- 317              	.LVL26:
- 318              	.L12:
-  34:Core/Src/mpu6050.c **** 
- 319              		.loc 1 34 72 discriminator 2 view .LVU90
- 320 003e 0223     		movs	r3, #2
- 321 0040 1D46     		mov	r5, r3
- 322 0042 F6E7     		b	.L10
- 323              		.cfi_endproc
- 324              	.LFE221:
- 326              		.section	.text.MPU6050_Update,"ax",%progbits
- 327              		.align	1
- 328              		.global	MPU6050_Update
- 329              		.syntax unified
- 330              		.thumb
- 331              		.thumb_func
- 333              	MPU6050_Update:
- 334              	.LVL27:
- 335              	.LFB222:
-  41:Core/Src/mpu6050.c **** 
-  42:Core/Src/mpu6050.c **** uint8_t MPU6050_Update(I2C_HandleTypeDef *hi2c, MPU6050_t *data){
- 336              		.loc 1 42 65 is_stmt 1 view -0
- 337              		.cfi_startproc
- 338              		@ args = 0, pretend = 0, frame = 16
- 339              		@ frame_needed = 0, uses_anonymous_args = 0
-  43:Core/Src/mpu6050.c **** 	if(!hi2c || !data) return 1;
- 340              		.loc 1 43 2 view .LVU92
- 341              		.loc 1 43 4 is_stmt 0 view .LVU93
- 342 0000 0028     		cmp	r0, #0
- 343 0002 00F08B80 		beq	.L16
-  42:Core/Src/mpu6050.c **** 	if(!hi2c || !data) return 1;
-ARM GAS  /tmp/nix-shell.Eer9wP/ccKVfiXc.s 			page 8
+  39:Core/Src/mpu6050.c ****     data->gyro_x = (int16_t)((mpu_buf[8] << 8) | mpu_buf[9]);
+ 228              		.loc 1 39 5 is_stmt 1 view .LVU56
+ 229              		.loc 1 39 38 is_stmt 0 view .LVU57
+ 230 0088 9DF81820 		ldrb	r2, [sp, #24]	@ zero_extendqisi2
+ 231              		.loc 1 39 57 view .LVU58
+ 232 008c 9DF81930 		ldrb	r3, [sp, #25]	@ zero_extendqisi2
+ 233              		.loc 1 39 20 view .LVU59
+ 234 0090 43EA0223 		orr	r3, r3, r2, lsl #8
+ 235              		.loc 1 39 18 view .LVU60
+ 236 0094 E380     		strh	r3, [r4, #6]	@ movhi
+  40:Core/Src/mpu6050.c ****     data->gyro_y = (int16_t)((mpu_buf[10] << 8) | mpu_buf[11]);
+ 237              		.loc 1 40 5 is_stmt 1 view .LVU61
+ARM GAS  /tmp/nix-shell.XhVtm4/cc4LuXpY.s 			page 6
 
 
- 344              		.loc 1 42 65 view .LVU94
- 345 0006 30B5     		push	{r4, r5, lr}
- 346              	.LCFI8:
- 347              		.cfi_def_cfa_offset 12
- 348              		.cfi_offset 4, -12
- 349              		.cfi_offset 5, -8
- 350              		.cfi_offset 14, -4
- 351 0008 89B0     		sub	sp, sp, #36
- 352              	.LCFI9:
- 353              		.cfi_def_cfa_offset 48
- 354 000a 0C46     		mov	r4, r1
- 355              		.loc 1 43 11 discriminator 2 view .LVU95
- 356 000c 0029     		cmp	r1, #0
- 357 000e 00F08780 		beq	.L17
-  44:Core/Src/mpu6050.c **** 	
-  45:Core/Src/mpu6050.c **** 	uint8_t imu_data[14];
- 358              		.loc 1 45 2 is_stmt 1 view .LVU96
-  46:Core/Src/mpu6050.c ****   HAL_I2C_Mem_Read(hi2c, (0x68 << 1), 0x3B, 1, imu_data, 14, 100);
- 359              		.loc 1 46 3 view .LVU97
- 360 0012 6423     		movs	r3, #100
- 361 0014 0293     		str	r3, [sp, #8]
- 362 0016 0E23     		movs	r3, #14
- 363 0018 0193     		str	r3, [sp, #4]
- 364 001a 04AB     		add	r3, sp, #16
- 365 001c 0093     		str	r3, [sp]
- 366 001e 0123     		movs	r3, #1
- 367 0020 3B22     		movs	r2, #59
- 368 0022 D021     		movs	r1, #208
- 369              	.LVL28:
- 370              		.loc 1 46 3 is_stmt 0 view .LVU98
- 371 0024 FFF7FEFF 		bl	HAL_I2C_Mem_Read
- 372              	.LVL29:
-  47:Core/Src/mpu6050.c **** 
-  48:Core/Src/mpu6050.c ****   data->ax_raw = (imu_data[0] << 8) | imu_data[1];
- 373              		.loc 1 48 3 is_stmt 1 view .LVU99
- 374              		.loc 1 48 27 is_stmt 0 view .LVU100
- 375 0028 9DF81030 		ldrb	r3, [sp, #16]	@ zero_extendqisi2
- 376              		.loc 1 48 47 view .LVU101
- 377 002c 9DF81110 		ldrb	r1, [sp, #17]	@ zero_extendqisi2
- 378              		.loc 1 48 37 view .LVU102
- 379 0030 41EA0321 		orr	r1, r1, r3, lsl #8
- 380 0034 09B2     		sxth	r1, r1
- 381              		.loc 1 48 16 view .LVU103
- 382 0036 2180     		strh	r1, [r4]	@ movhi
-  49:Core/Src/mpu6050.c ****   data->ay_raw = (imu_data[2] << 8) | imu_data[3];
- 383              		.loc 1 49 3 is_stmt 1 view .LVU104
- 384              		.loc 1 49 27 is_stmt 0 view .LVU105
- 385 0038 9DF81230 		ldrb	r3, [sp, #18]	@ zero_extendqisi2
- 386              		.loc 1 49 47 view .LVU106
- 387 003c 9DF81320 		ldrb	r2, [sp, #19]	@ zero_extendqisi2
- 388              		.loc 1 49 37 view .LVU107
- 389 0040 42EA0322 		orr	r2, r2, r3, lsl #8
- 390 0044 12B2     		sxth	r2, r2
- 391              		.loc 1 49 16 view .LVU108
- 392 0046 6280     		strh	r2, [r4, #2]	@ movhi
-  50:Core/Src/mpu6050.c **** 	data->az_raw = (imu_data[4] << 8) | imu_data[5];
- 393              		.loc 1 50 2 is_stmt 1 view .LVU109
-ARM GAS  /tmp/nix-shell.Eer9wP/ccKVfiXc.s 			page 9
+ 238              		.loc 1 40 38 is_stmt 0 view .LVU62
+ 239 0096 9DF81A20 		ldrb	r2, [sp, #26]	@ zero_extendqisi2
+ 240              		.loc 1 40 58 view .LVU63
+ 241 009a 9DF81B30 		ldrb	r3, [sp, #27]	@ zero_extendqisi2
+ 242              		.loc 1 40 20 view .LVU64
+ 243 009e 43EA0223 		orr	r3, r3, r2, lsl #8
+ 244              		.loc 1 40 18 view .LVU65
+ 245 00a2 2381     		strh	r3, [r4, #8]	@ movhi
+  41:Core/Src/mpu6050.c ****     data->gyro_z = (int16_t)((mpu_buf[12] << 8) | mpu_buf[13]);
+ 246              		.loc 1 41 5 is_stmt 1 view .LVU66
+ 247              		.loc 1 41 38 is_stmt 0 view .LVU67
+ 248 00a4 9DF81C20 		ldrb	r2, [sp, #28]	@ zero_extendqisi2
+ 249              		.loc 1 41 58 view .LVU68
+ 250 00a8 9DF81D30 		ldrb	r3, [sp, #29]	@ zero_extendqisi2
+ 251              		.loc 1 41 20 view .LVU69
+ 252 00ac 43EA0223 		orr	r3, r3, r2, lsl #8
+ 253              		.loc 1 41 18 view .LVU70
+ 254 00b0 6381     		strh	r3, [r4, #10]	@ movhi
+  42:Core/Src/mpu6050.c **** 
+  43:Core/Src/mpu6050.c ****     dev->data_ready = false; // Reset flag after reading
+ 255              		.loc 1 43 5 is_stmt 1 view .LVU71
+ 256              		.loc 1 43 21 is_stmt 0 view .LVU72
+ 257 00b2 0023     		movs	r3, #0
+ 258 00b4 AB71     		strb	r3, [r5, #6]
+  44:Core/Src/mpu6050.c ****     return true;
+ 259              		.loc 1 44 5 is_stmt 1 view .LVU73
+ 260              		.loc 1 44 12 is_stmt 0 view .LVU74
+ 261 00b6 0120     		movs	r0, #1
+ 262              	.LVL15:
+ 263              	.L8:
+  45:Core/Src/mpu6050.c **** }
+ 264              		.loc 1 45 1 view .LVU75
+ 265 00b8 09B0     		add	sp, sp, #36
+ 266              	.LCFI6:
+ 267              		.cfi_remember_state
+ 268              		.cfi_def_cfa_offset 12
+ 269              		@ sp needed
+ 270 00ba 30BD     		pop	{r4, r5, pc}
+ 271              	.LVL16:
+ 272              	.L9:
+ 273              	.LCFI7:
+ 274              		.cfi_restore_state
+  29:Core/Src/mpu6050.c ****     }
+ 275              		.loc 1 29 16 view .LVU76
+ 276 00bc 0020     		movs	r0, #0
+ 277 00be FBE7     		b	.L8
+ 278              	.L12:
+ 279              		.align	3
+ 280              	.L11:
+ 281 00c0 A4703D0A 		.word	171798692
+ 282 00c4 D7434240 		.word	1078084567
+ 283 00c8 00407540 		.word	1081425920
+ 284              		.cfi_endproc
+ 285              	.LFE221:
+ 287              		.section	.text.HAL_GPIO_EXTI_Callback,"ax",%progbits
+ 288              		.align	1
+ 289              		.global	HAL_GPIO_EXTI_Callback
+ARM GAS  /tmp/nix-shell.XhVtm4/cc4LuXpY.s 			page 7
 
 
- 394              		.loc 1 50 26 is_stmt 0 view .LVU110
- 395 0048 9DF81400 		ldrb	r0, [sp, #20]	@ zero_extendqisi2
- 396              		.loc 1 50 46 view .LVU111
- 397 004c 9DF81530 		ldrb	r3, [sp, #21]	@ zero_extendqisi2
- 398              		.loc 1 50 36 view .LVU112
- 399 0050 43EA0023 		orr	r3, r3, r0, lsl #8
- 400 0054 1BB2     		sxth	r3, r3
- 401              		.loc 1 50 15 view .LVU113
- 402 0056 A380     		strh	r3, [r4, #4]	@ movhi
-  51:Core/Src/mpu6050.c **** 
-  52:Core/Src/mpu6050.c **** 	// Konwersja na stopnie na sekundę (dla skali +/- 250 deg/s dzielimy przez 131.0)
-  53:Core/Src/mpu6050.c **** 	data->gx_raw = (int16_t)(imu_data[8] << 8 | imu_data[9]);
- 403              		.loc 1 53 2 is_stmt 1 view .LVU114
- 404              		.loc 1 53 35 is_stmt 0 view .LVU115
- 405 0058 9DF81800 		ldrb	r0, [sp, #24]	@ zero_extendqisi2
- 406              		.loc 1 53 54 view .LVU116
- 407 005c 9DF819E0 		ldrb	lr, [sp, #25]	@ zero_extendqisi2
- 408              		.loc 1 53 17 view .LVU117
- 409 0060 4EEA002E 		orr	lr, lr, r0, lsl #8
- 410 0064 0FFA8EFE 		sxth	lr, lr
- 411              		.loc 1 53 15 view .LVU118
- 412 0068 A4F806E0 		strh	lr, [r4, #6]	@ movhi
-  54:Core/Src/mpu6050.c **** 	data->gy_raw = (int16_t)(imu_data[10] << 8 | imu_data[11]);
- 413              		.loc 1 54 2 is_stmt 1 view .LVU119
- 414              		.loc 1 54 35 is_stmt 0 view .LVU120
- 415 006c 9DF81A00 		ldrb	r0, [sp, #26]	@ zero_extendqisi2
- 416              		.loc 1 54 55 view .LVU121
- 417 0070 9DF81BC0 		ldrb	ip, [sp, #27]	@ zero_extendqisi2
- 418              		.loc 1 54 17 view .LVU122
- 419 0074 4CEA002C 		orr	ip, ip, r0, lsl #8
- 420 0078 0FFA8CFC 		sxth	ip, ip
- 421              		.loc 1 54 15 view .LVU123
- 422 007c A4F808C0 		strh	ip, [r4, #8]	@ movhi
-  55:Core/Src/mpu6050.c **** 	data->gz_raw = (int16_t)(imu_data[12] << 8 | imu_data[13]);
- 423              		.loc 1 55 2 is_stmt 1 view .LVU124
- 424              		.loc 1 55 35 is_stmt 0 view .LVU125
- 425 0080 9DF81C00 		ldrb	r0, [sp, #28]	@ zero_extendqisi2
- 426 0084 0546     		mov	r5, r0
- 427              		.loc 1 55 55 view .LVU126
- 428 0086 9DF81D00 		ldrb	r0, [sp, #29]	@ zero_extendqisi2
- 429              		.loc 1 55 17 view .LVU127
- 430 008a 40EA0520 		orr	r0, r0, r5, lsl #8
- 431 008e 00B2     		sxth	r0, r0
- 432              		.loc 1 55 15 view .LVU128
- 433 0090 6081     		strh	r0, [r4, #10]	@ movhi
-  56:Core/Src/mpu6050.c **** 
-  57:Core/Src/mpu6050.c **** 	const float a_sense = 16384.0f;
- 434              		.loc 1 57 2 is_stmt 1 view .LVU129
- 435              	.LVL30:
-  58:Core/Src/mpu6050.c **** 	data->ax = (data->ax_raw - data->ax_offset) / a_sense;
- 436              		.loc 1 58 2 view .LVU130
- 437              		.loc 1 58 27 is_stmt 0 view .LVU131
- 438 0092 E568     		ldr	r5, [r4, #12]
- 439 0094 491B     		subs	r1, r1, r5
- 440 0096 07EE901A 		vmov	s15, r1	@ int
- 441              		.loc 1 58 46 view .LVU132
- 442 009a F8EEE77A 		vcvt.f32.s32	s15, s15
-ARM GAS  /tmp/nix-shell.Eer9wP/ccKVfiXc.s 			page 10
-
-
- 443 009e 9FED217A 		vldr.32	s14, .L22
- 444 00a2 67EE877A 		vmul.f32	s15, s15, s14
- 445              		.loc 1 58 11 view .LVU133
- 446 00a6 C4ED0C7A 		vstr.32	s15, [r4, #48]
-  59:Core/Src/mpu6050.c **** 	data->ay = (data->ay_raw - data->ay_offset) / a_sense;
- 447              		.loc 1 59 2 is_stmt 1 view .LVU134
- 448              		.loc 1 59 33 is_stmt 0 view .LVU135
- 449 00aa 2169     		ldr	r1, [r4, #16]
- 450              		.loc 1 59 27 view .LVU136
- 451 00ac 521A     		subs	r2, r2, r1
- 452 00ae 07EE902A 		vmov	s15, r2	@ int
- 453              		.loc 1 59 46 view .LVU137
- 454 00b2 F8EEE77A 		vcvt.f32.s32	s15, s15
- 455 00b6 67EE877A 		vmul.f32	s15, s15, s14
- 456              		.loc 1 59 11 view .LVU138
- 457 00ba C4ED0D7A 		vstr.32	s15, [r4, #52]
-  60:Core/Src/mpu6050.c **** 	data->az = (data->az_raw - data->az_offset) / a_sense;
- 458              		.loc 1 60 2 is_stmt 1 view .LVU139
- 459              		.loc 1 60 33 is_stmt 0 view .LVU140
- 460 00be 6269     		ldr	r2, [r4, #20]
- 461              		.loc 1 60 27 view .LVU141
- 462 00c0 9B1A     		subs	r3, r3, r2
- 463 00c2 07EE903A 		vmov	s15, r3	@ int
- 464              		.loc 1 60 46 view .LVU142
- 465 00c6 F8EEE77A 		vcvt.f32.s32	s15, s15
- 466 00ca 67EE877A 		vmul.f32	s15, s15, s14
- 467              		.loc 1 60 11 view .LVU143
- 468 00ce C4ED0E7A 		vstr.32	s15, [r4, #56]
-  61:Core/Src/mpu6050.c **** 
-  62:Core/Src/mpu6050.c **** 	const float g_sense = 131.0f;
- 469              		.loc 1 62 2 is_stmt 1 view .LVU144
- 470              	.LVL31:
-  63:Core/Src/mpu6050.c **** 	data->gx = (data->gx_raw - data->gx_offset) / g_sense;
- 471              		.loc 1 63 2 view .LVU145
- 472              		.loc 1 63 33 is_stmt 0 view .LVU146
- 473 00d2 A369     		ldr	r3, [r4, #24]
- 474              		.loc 1 63 27 view .LVU147
- 475 00d4 AEEB0303 		sub	r3, lr, r3
- 476 00d8 07EE903A 		vmov	s15, r3	@ int
- 477              		.loc 1 63 46 view .LVU148
- 478 00dc F8EEE77A 		vcvt.f32.s32	s15, s15
- 479 00e0 9FED117A 		vldr.32	s14, .L22+4
- 480 00e4 C7EE876A 		vdiv.f32	s13, s15, s14
- 481              		.loc 1 63 11 view .LVU149
- 482 00e8 C4ED0F6A 		vstr.32	s13, [r4, #60]
-  64:Core/Src/mpu6050.c **** 	data->gy = (data->gy_raw - data->gy_offset) / g_sense;
- 483              		.loc 1 64 2 is_stmt 1 view .LVU150
- 484              		.loc 1 64 33 is_stmt 0 view .LVU151
- 485 00ec E369     		ldr	r3, [r4, #28]
- 486              		.loc 1 64 27 view .LVU152
- 487 00ee ACEB0303 		sub	r3, ip, r3
- 488 00f2 07EE903A 		vmov	s15, r3	@ int
- 489              		.loc 1 64 46 view .LVU153
- 490 00f6 F8EEE77A 		vcvt.f32.s32	s15, s15
- 491 00fa C7EE876A 		vdiv.f32	s13, s15, s14
- 492              		.loc 1 64 11 view .LVU154
- 493 00fe C4ED106A 		vstr.32	s13, [r4, #64]
-ARM GAS  /tmp/nix-shell.Eer9wP/ccKVfiXc.s 			page 11
-
-
-  65:Core/Src/mpu6050.c **** 	data->gz = (data->gz_raw - data->gz_offset) / g_sense;
- 494              		.loc 1 65 2 is_stmt 1 view .LVU155
- 495              		.loc 1 65 33 is_stmt 0 view .LVU156
- 496 0102 236A     		ldr	r3, [r4, #32]
- 497              		.loc 1 65 27 view .LVU157
- 498 0104 C01A     		subs	r0, r0, r3
- 499              		.loc 1 65 46 view .LVU158
- 500 0106 07EE900A 		vmov	s15, r0	@ int
- 501 010a F8EEE77A 		vcvt.f32.s32	s15, s15
- 502 010e C7EE876A 		vdiv.f32	s13, s15, s14
- 503              		.loc 1 65 11 view .LVU159
- 504 0112 C4ED116A 		vstr.32	s13, [r4, #68]
-  66:Core/Src/mpu6050.c **** 
-  67:Core/Src/mpu6050.c **** 	return 0;
- 505              		.loc 1 67 2 is_stmt 1 view .LVU160
- 506              		.loc 1 67 9 is_stmt 0 view .LVU161
- 507 0116 0020     		movs	r0, #0
- 508              	.LVL32:
- 509              	.L15:
-  68:Core/Src/mpu6050.c **** }
- 510              		.loc 1 68 1 view .LVU162
- 511 0118 09B0     		add	sp, sp, #36
- 512              	.LCFI10:
- 513              		.cfi_def_cfa_offset 12
- 514              		@ sp needed
- 515 011a 30BD     		pop	{r4, r5, pc}
- 516              	.LVL33:
- 517              	.L16:
- 518              	.LCFI11:
- 519              		.cfi_def_cfa_offset 0
- 520              		.cfi_restore 4
- 521              		.cfi_restore 5
- 522              		.cfi_restore 14
-  43:Core/Src/mpu6050.c **** 	
- 523              		.loc 1 43 28 discriminator 3 view .LVU163
- 524 011c 0120     		movs	r0, #1
- 525              	.LVL34:
- 526              		.loc 1 68 1 view .LVU164
- 527 011e 7047     		bx	lr
- 528              	.LVL35:
- 529              	.L17:
- 530              	.LCFI12:
- 531              		.cfi_def_cfa_offset 48
- 532              		.cfi_offset 4, -12
- 533              		.cfi_offset 5, -8
- 534              		.cfi_offset 14, -4
-  43:Core/Src/mpu6050.c **** 	
- 535              		.loc 1 43 28 discriminator 3 view .LVU165
- 536 0120 0120     		movs	r0, #1
- 537              	.LVL36:
-  43:Core/Src/mpu6050.c **** 	
- 538              		.loc 1 43 28 discriminator 3 view .LVU166
- 539 0122 F9E7     		b	.L15
- 540              	.L23:
- 541              		.align	2
- 542              	.L22:
- 543 0124 00008038 		.word	947912704
-ARM GAS  /tmp/nix-shell.Eer9wP/ccKVfiXc.s 			page 12
-
-
- 544 0128 00000343 		.word	1124270080
- 545              		.cfi_endproc
- 546              	.LFE222:
- 548              		.text
- 549              	.Letext0:
- 550              		.file 2 "/nix/store/3y7lyg1ykgxhlb9sa5iy0gb8hnshb302-gcc-arm-embedded-15.2.rel1/arm-none-eabi/incl
- 551              		.file 3 "/nix/store/3y7lyg1ykgxhlb9sa5iy0gb8hnshb302-gcc-arm-embedded-15.2.rel1/arm-none-eabi/incl
- 552              		.file 4 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f411xe.h"
- 553              		.file 5 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_def.h"
- 554              		.file 6 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_dma.h"
- 555              		.file 7 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_i2c.h"
- 556              		.file 8 "Core/Inc/mpu6050.h"
- 557              		.file 9 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h"
-ARM GAS  /tmp/nix-shell.Eer9wP/ccKVfiXc.s 			page 13
+ 290              		.syntax unified
+ 291              		.thumb
+ 292              		.thumb_func
+ 294              	HAL_GPIO_EXTI_Callback:
+ 295              	.LVL17:
+ 296              	.LFB222:
+  46:Core/Src/mpu6050.c **** 
+  47:Core/Src/mpu6050.c **** // External variables from main.c
+  48:Core/Src/mpu6050.c **** extern mpu6050_t mpu6050;
+  49:Core/Src/mpu6050.c **** 
+  50:Core/Src/mpu6050.c **** void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin) {
+ 297              		.loc 1 50 48 is_stmt 1 view -0
+ 298              		.cfi_startproc
+ 299              		@ args = 0, pretend = 0, frame = 0
+ 300              		@ frame_needed = 0, uses_anonymous_args = 0
+ 301              		@ link register save eliminated.
+  51:Core/Src/mpu6050.c ****     if (GPIO_Pin == IMU_INT_Pin) {
+ 302              		.loc 1 51 5 view .LVU78
+ 303              		.loc 1 51 8 is_stmt 0 view .LVU79
+ 304 0000 0828     		cmp	r0, #8
+ 305 0002 00D0     		beq	.L15
+ 306              	.L13:
+  52:Core/Src/mpu6050.c ****         mpu6050.data_ready = true;
+  53:Core/Src/mpu6050.c ****     }
+  54:Core/Src/mpu6050.c **** }
+ 307              		.loc 1 54 1 view .LVU80
+ 308 0004 7047     		bx	lr
+ 309              	.L15:
+  52:Core/Src/mpu6050.c ****         mpu6050.data_ready = true;
+ 310              		.loc 1 52 9 is_stmt 1 view .LVU81
+  52:Core/Src/mpu6050.c ****         mpu6050.data_ready = true;
+ 311              		.loc 1 52 28 is_stmt 0 view .LVU82
+ 312 0006 024B     		ldr	r3, .L16
+ 313 0008 0122     		movs	r2, #1
+ 314 000a 9A71     		strb	r2, [r3, #6]
+ 315              		.loc 1 54 1 view .LVU83
+ 316 000c FAE7     		b	.L13
+ 317              	.L17:
+ 318 000e 00BF     		.align	2
+ 319              	.L16:
+ 320 0010 00000000 		.word	mpu6050
+ 321              		.cfi_endproc
+ 322              	.LFE222:
+ 324              		.text
+ 325              	.Letext0:
+ 326              		.file 2 "/nix/store/3y7lyg1ykgxhlb9sa5iy0gb8hnshb302-gcc-arm-embedded-15.2.rel1/arm-none-eabi/incl
+ 327              		.file 3 "/nix/store/3y7lyg1ykgxhlb9sa5iy0gb8hnshb302-gcc-arm-embedded-15.2.rel1/arm-none-eabi/incl
+ 328              		.file 4 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f411xe.h"
+ 329              		.file 5 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_def.h"
+ 330              		.file 6 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_dma.h"
+ 331              		.file 7 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_i2c.h"
+ 332              		.file 8 "Core/Inc/mpu6050.h"
+ARM GAS  /tmp/nix-shell.XhVtm4/cc4LuXpY.s 			page 8
 
 
 DEFINED SYMBOLS
                             *ABS*:00000000 mpu6050.c
-/tmp/nix-shell.Eer9wP/ccKVfiXc.s:21     .text.MPU6050_Calibrate:00000000 $t
-/tmp/nix-shell.Eer9wP/ccKVfiXc.s:27     .text.MPU6050_Calibrate:00000000 MPU6050_Calibrate
-/tmp/nix-shell.Eer9wP/ccKVfiXc.s:247    .text.MPU6050_Init:00000000 $t
-/tmp/nix-shell.Eer9wP/ccKVfiXc.s:253    .text.MPU6050_Init:00000000 MPU6050_Init
-/tmp/nix-shell.Eer9wP/ccKVfiXc.s:327    .text.MPU6050_Update:00000000 $t
-/tmp/nix-shell.Eer9wP/ccKVfiXc.s:333    .text.MPU6050_Update:00000000 MPU6050_Update
-/tmp/nix-shell.Eer9wP/ccKVfiXc.s:543    .text.MPU6050_Update:00000124 $d
+/tmp/nix-shell.XhVtm4/cc4LuXpY.s:21     .text.mpu6050_init:00000000 $t
+/tmp/nix-shell.XhVtm4/cc4LuXpY.s:27     .text.mpu6050_init:00000000 mpu6050_init
+/tmp/nix-shell.XhVtm4/cc4LuXpY.s:118    .text.mpu6050_read_data:00000000 $t
+/tmp/nix-shell.XhVtm4/cc4LuXpY.s:124    .text.mpu6050_read_data:00000000 mpu6050_read_data
+/tmp/nix-shell.XhVtm4/cc4LuXpY.s:281    .text.mpu6050_read_data:000000c0 $d
+/tmp/nix-shell.XhVtm4/cc4LuXpY.s:288    .text.HAL_GPIO_EXTI_Callback:00000000 $t
+/tmp/nix-shell.XhVtm4/cc4LuXpY.s:294    .text.HAL_GPIO_EXTI_Callback:00000000 HAL_GPIO_EXTI_Callback
+/tmp/nix-shell.XhVtm4/cc4LuXpY.s:320    .text.HAL_GPIO_EXTI_Callback:00000010 $d
 
 UNDEFINED SYMBOLS
-HAL_I2C_Mem_Read
-HAL_Delay
-HAL_I2C_IsDeviceReady
 HAL_I2C_Mem_Write
+HAL_I2C_Mem_Read
+__aeabi_f2d
+__aeabi_ddiv
+__aeabi_dadd
+__aeabi_d2f
+mpu6050

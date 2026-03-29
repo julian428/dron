@@ -59,28 +59,23 @@ void Error_Handler(void);
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
-#define TOF1_XSHUT_Pin GPIO_PIN_13
-#define TOF1_XSHUT_GPIO_Port GPIOC
-#define TOF2_XSHUT_Pin GPIO_PIN_14
-#define TOF2_XSHUT_GPIO_Port GPIOC
 #define STAT_LED_Pin GPIO_PIN_15
 #define STAT_LED_GPIO_Port GPIOC
-#define IMU_CS_Pin GPIO_PIN_4
-#define IMU_CS_GPIO_Port GPIOA
 #define VBAT_SENSE_Pin GPIO_PIN_0
 #define VBAT_SENSE_GPIO_Port GPIOB
 #define ESC_SENSE_Pin GPIO_PIN_1
 #define ESC_SENSE_GPIO_Port GPIOB
-#define BUZZER_Pin GPIO_PIN_2
-#define BUZZER_GPIO_Port GPIOB
+#define uSD_CD_Pin GPIO_PIN_2
+#define uSD_CD_GPIO_Port GPIOB
+#define uSD_CD_EXTI_IRQn EXTI2_IRQn
 #define uSD_SCK_Pin GPIO_PIN_10
 #define uSD_SCK_GPIO_Port GPIOB
-#define SD_CS_Pin GPIO_PIN_12
-#define SD_CS_GPIO_Port GPIOB
-#define uSD_MMISO_Pin GPIO_PIN_14
-#define uSD_MMISO_GPIO_Port GPIOB
+#define uSD_MISO_Pin GPIO_PIN_14
+#define uSD_MISO_GPIO_Port GPIOB
 #define uSD_MOSI_Pin GPIO_PIN_15
 #define uSD_MOSI_GPIO_Port GPIOB
+#define uSD_CS_Pin GPIO_PIN_8
+#define uSD_CS_GPIO_Port GPIOA
 #define GPS_TX_Pin GPIO_PIN_9
 #define GPS_TX_GPIO_Port GPIOA
 #define GPS_RX_Pin GPIO_PIN_10
@@ -89,6 +84,19 @@ void Error_Handler(void);
 #define RF_TX_GPIO_Port GPIOA
 #define RF_RX_Pin GPIO_PIN_12
 #define RF_RX_GPIO_Port GPIOA
+#define IMU_INT_Pin GPIO_PIN_3
+#define IMU_INT_GPIO_Port GPIOB
+#define IMU_INT_EXTI_IRQn EXTI3_IRQn
+#define TOF1_XSHUT_Pin GPIO_PIN_4
+#define TOF1_XSHUT_GPIO_Port GPIOB
+#define TOF2_XSHUT_Pin GPIO_PIN_5
+#define TOF2_XSHUT_GPIO_Port GPIOB
+#define TOF1_INT_Pin GPIO_PIN_8
+#define TOF1_INT_GPIO_Port GPIOB
+#define TOF1_INT_EXTI_IRQn EXTI9_5_IRQn
+#define TOF2_INT_Pin GPIO_PIN_9
+#define TOF2_INT_GPIO_Port GPIOB
+#define TOF2_INT_EXTI_IRQn EXTI9_5_IRQn
 
 /* USER CODE BEGIN Private defines */
 

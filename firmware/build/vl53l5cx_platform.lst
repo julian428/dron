@@ -1,0 +1,434 @@
+ARM GAS  /tmp/nix-shell.XhVtm4/ccu13Q3E.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"vl53l5cx_platform.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.file 1 "Core/Src/vl53l5cx_platform.c"
+  20              		.section	.text.VL53L5CX_RdMulti,"ax",%progbits
+  21              		.align	1
+  22              		.global	VL53L5CX_RdMulti
+  23              		.syntax unified
+  24              		.thumb
+  25              		.thumb_func
+  27              	VL53L5CX_RdMulti:
+  28              	.LVL0:
+  29              	.LFB222:
+   1:Core/Src/vl53l5cx_platform.c **** #include "platform.h"
+   2:Core/Src/vl53l5cx_platform.c **** #include <string.h>
+   3:Core/Src/vl53l5cx_platform.c **** 
+   4:Core/Src/vl53l5cx_platform.c **** /**
+   5:Core/Src/vl53l5cx_platform.c ****  * These functions link the ST ULD to your STM32 HAL.
+   6:Core/Src/vl53l5cx_platform.c ****  */
+   7:Core/Src/vl53l5cx_platform.c **** 
+   8:Core/Src/vl53l5cx_platform.c **** uint8_t VL53L5CX_RdByte(VL53L5CX_Platform *p_platform, uint16_t RegisterAddress, uint8_t *p_value) 
+   9:Core/Src/vl53l5cx_platform.c ****     return VL53L5CX_RdMulti(p_platform, RegisterAddress, p_value, 1);
+  10:Core/Src/vl53l5cx_platform.c **** }
+  11:Core/Src/vl53l5cx_platform.c **** 
+  12:Core/Src/vl53l5cx_platform.c **** uint8_t VL53L5CX_WrByte(VL53L5CX_Platform *p_platform, uint16_t RegisterAddress, uint8_t value) {
+  13:Core/Src/vl53l5cx_platform.c ****     return VL53L5CX_WrMulti(p_platform, RegisterAddress, &value, 1);
+  14:Core/Src/vl53l5cx_platform.c **** }
+  15:Core/Src/vl53l5cx_platform.c **** 
+  16:Core/Src/vl53l5cx_platform.c **** uint8_t VL53L5CX_RdMulti(VL53L5CX_Platform *p_platform, uint16_t RegisterAddress, uint8_t *p_values
+  30              		.loc 1 16 117 view -0
+  31              		.cfi_startproc
+  32              		@ args = 0, pretend = 0, frame = 0
+  33              		@ frame_needed = 0, uses_anonymous_args = 0
+  34              		.loc 1 16 117 is_stmt 0 view .LVU1
+  35 0000 00B5     		push	{lr}
+  36              	.LCFI0:
+  37              		.cfi_def_cfa_offset 4
+  38              		.cfi_offset 14, -4
+  39 0002 85B0     		sub	sp, sp, #20
+  40              	.LCFI1:
+  41              		.cfi_def_cfa_offset 24
+  17:Core/Src/vl53l5cx_platform.c ****     if (HAL_I2C_Mem_Read(p_platform->handle, p_platform->address, RegisterAddress, I2C_MEMADD_SIZE_
+ARM GAS  /tmp/nix-shell.XhVtm4/ccu13Q3E.s 			page 2
+
+
+  42              		.loc 1 17 5 is_stmt 1 view .LVU2
+  43              		.loc 1 17 9 is_stmt 0 view .LVU3
+  44 0004 4FF47A7C 		mov	ip, #1000
+  45 0008 CDF808C0 		str	ip, [sp, #8]
+  46 000c 9BB2     		uxth	r3, r3
+  47              	.LVL1:
+  48              		.loc 1 17 9 view .LVU4
+  49 000e 0193     		str	r3, [sp, #4]
+  50 0010 0092     		str	r2, [sp]
+  51 0012 1023     		movs	r3, #16
+  52 0014 0A46     		mov	r2, r1
+  53              	.LVL2:
+  54              		.loc 1 17 9 view .LVU5
+  55 0016 0188     		ldrh	r1, [r0]
+  56              	.LVL3:
+  57              		.loc 1 17 9 view .LVU6
+  58 0018 4068     		ldr	r0, [r0, #4]
+  59              	.LVL4:
+  60              		.loc 1 17 9 view .LVU7
+  61 001a FFF7FEFF 		bl	HAL_I2C_Mem_Read
+  62              	.LVL5:
+  63              		.loc 1 17 8 discriminator 1 view .LVU8
+  64 001e 08B9     		cbnz	r0, .L5
+  65              	.L2:
+  18:Core/Src/vl53l5cx_platform.c ****         return 1;
+  19:Core/Src/vl53l5cx_platform.c ****     }
+  20:Core/Src/vl53l5cx_platform.c ****     return 0;
+  21:Core/Src/vl53l5cx_platform.c **** }
+  66              		.loc 1 21 1 view .LVU9
+  67 0020 05B0     		add	sp, sp, #20
+  68              	.LCFI2:
+  69              		.cfi_remember_state
+  70              		.cfi_def_cfa_offset 4
+  71              		@ sp needed
+  72 0022 00BD     		pop	{pc}
+  73              	.L5:
+  74              	.LCFI3:
+  75              		.cfi_restore_state
+  18:Core/Src/vl53l5cx_platform.c ****         return 1;
+  76              		.loc 1 18 16 view .LVU10
+  77 0024 0120     		movs	r0, #1
+  78 0026 FBE7     		b	.L2
+  79              		.cfi_endproc
+  80              	.LFE222:
+  82              		.section	.text.VL53L5CX_RdByte,"ax",%progbits
+  83              		.align	1
+  84              		.global	VL53L5CX_RdByte
+  85              		.syntax unified
+  86              		.thumb
+  87              		.thumb_func
+  89              	VL53L5CX_RdByte:
+  90              	.LVL6:
+  91              	.LFB220:
+   8:Core/Src/vl53l5cx_platform.c ****     return VL53L5CX_RdMulti(p_platform, RegisterAddress, p_value, 1);
+  92              		.loc 1 8 100 is_stmt 1 view -0
+  93              		.cfi_startproc
+  94              		@ args = 0, pretend = 0, frame = 0
+ARM GAS  /tmp/nix-shell.XhVtm4/ccu13Q3E.s 			page 3
+
+
+  95              		@ frame_needed = 0, uses_anonymous_args = 0
+   8:Core/Src/vl53l5cx_platform.c ****     return VL53L5CX_RdMulti(p_platform, RegisterAddress, p_value, 1);
+  96              		.loc 1 8 100 is_stmt 0 view .LVU12
+  97 0000 08B5     		push	{r3, lr}
+  98              	.LCFI4:
+  99              		.cfi_def_cfa_offset 8
+ 100              		.cfi_offset 3, -8
+ 101              		.cfi_offset 14, -4
+   9:Core/Src/vl53l5cx_platform.c **** }
+ 102              		.loc 1 9 5 is_stmt 1 view .LVU13
+   9:Core/Src/vl53l5cx_platform.c **** }
+ 103              		.loc 1 9 12 is_stmt 0 view .LVU14
+ 104 0002 0123     		movs	r3, #1
+ 105 0004 FFF7FEFF 		bl	VL53L5CX_RdMulti
+ 106              	.LVL7:
+  10:Core/Src/vl53l5cx_platform.c **** 
+ 107              		.loc 1 10 1 view .LVU15
+ 108 0008 08BD     		pop	{r3, pc}
+ 109              		.cfi_endproc
+ 110              	.LFE220:
+ 112              		.section	.text.VL53L5CX_WrMulti,"ax",%progbits
+ 113              		.align	1
+ 114              		.global	VL53L5CX_WrMulti
+ 115              		.syntax unified
+ 116              		.thumb
+ 117              		.thumb_func
+ 119              	VL53L5CX_WrMulti:
+ 120              	.LVL8:
+ 121              	.LFB223:
+  22:Core/Src/vl53l5cx_platform.c **** 
+  23:Core/Src/vl53l5cx_platform.c **** uint8_t VL53L5CX_WrMulti(VL53L5CX_Platform *p_platform, uint16_t RegisterAddress, uint8_t *p_values
+ 122              		.loc 1 23 117 is_stmt 1 view -0
+ 123              		.cfi_startproc
+ 124              		@ args = 0, pretend = 0, frame = 0
+ 125              		@ frame_needed = 0, uses_anonymous_args = 0
+ 126              		.loc 1 23 117 is_stmt 0 view .LVU17
+ 127 0000 00B5     		push	{lr}
+ 128              	.LCFI5:
+ 129              		.cfi_def_cfa_offset 4
+ 130              		.cfi_offset 14, -4
+ 131 0002 85B0     		sub	sp, sp, #20
+ 132              	.LCFI6:
+ 133              		.cfi_def_cfa_offset 24
+  24:Core/Src/vl53l5cx_platform.c ****     if (HAL_I2C_Mem_Write(p_platform->handle, p_platform->address, RegisterAddress, I2C_MEMADD_SIZE
+ 134              		.loc 1 24 5 is_stmt 1 view .LVU18
+ 135              		.loc 1 24 9 is_stmt 0 view .LVU19
+ 136 0004 4FF47A7C 		mov	ip, #1000
+ 137 0008 CDF808C0 		str	ip, [sp, #8]
+ 138 000c 9BB2     		uxth	r3, r3
+ 139              	.LVL9:
+ 140              		.loc 1 24 9 view .LVU20
+ 141 000e 0193     		str	r3, [sp, #4]
+ 142 0010 0092     		str	r2, [sp]
+ 143 0012 1023     		movs	r3, #16
+ 144 0014 0A46     		mov	r2, r1
+ 145              	.LVL10:
+ 146              		.loc 1 24 9 view .LVU21
+ARM GAS  /tmp/nix-shell.XhVtm4/ccu13Q3E.s 			page 4
+
+
+ 147 0016 0188     		ldrh	r1, [r0]
+ 148              	.LVL11:
+ 149              		.loc 1 24 9 view .LVU22
+ 150 0018 4068     		ldr	r0, [r0, #4]
+ 151              	.LVL12:
+ 152              		.loc 1 24 9 view .LVU23
+ 153 001a FFF7FEFF 		bl	HAL_I2C_Mem_Write
+ 154              	.LVL13:
+ 155              		.loc 1 24 8 discriminator 1 view .LVU24
+ 156 001e 08B9     		cbnz	r0, .L12
+ 157              	.L9:
+  25:Core/Src/vl53l5cx_platform.c ****         return 1;
+  26:Core/Src/vl53l5cx_platform.c ****     }
+  27:Core/Src/vl53l5cx_platform.c ****     return 0;
+  28:Core/Src/vl53l5cx_platform.c **** }
+ 158              		.loc 1 28 1 view .LVU25
+ 159 0020 05B0     		add	sp, sp, #20
+ 160              	.LCFI7:
+ 161              		.cfi_remember_state
+ 162              		.cfi_def_cfa_offset 4
+ 163              		@ sp needed
+ 164 0022 00BD     		pop	{pc}
+ 165              	.L12:
+ 166              	.LCFI8:
+ 167              		.cfi_restore_state
+  25:Core/Src/vl53l5cx_platform.c ****         return 1;
+ 168              		.loc 1 25 16 view .LVU26
+ 169 0024 0120     		movs	r0, #1
+ 170 0026 FBE7     		b	.L9
+ 171              		.cfi_endproc
+ 172              	.LFE223:
+ 174              		.section	.text.VL53L5CX_WrByte,"ax",%progbits
+ 175              		.align	1
+ 176              		.global	VL53L5CX_WrByte
+ 177              		.syntax unified
+ 178              		.thumb
+ 179              		.thumb_func
+ 181              	VL53L5CX_WrByte:
+ 182              	.LVL14:
+ 183              	.LFB221:
+  12:Core/Src/vl53l5cx_platform.c ****     return VL53L5CX_WrMulti(p_platform, RegisterAddress, &value, 1);
+ 184              		.loc 1 12 97 is_stmt 1 view -0
+ 185              		.cfi_startproc
+ 186              		@ args = 0, pretend = 0, frame = 8
+ 187              		@ frame_needed = 0, uses_anonymous_args = 0
+  12:Core/Src/vl53l5cx_platform.c ****     return VL53L5CX_WrMulti(p_platform, RegisterAddress, &value, 1);
+ 188              		.loc 1 12 97 is_stmt 0 view .LVU28
+ 189 0000 00B5     		push	{lr}
+ 190              	.LCFI9:
+ 191              		.cfi_def_cfa_offset 4
+ 192              		.cfi_offset 14, -4
+ 193 0002 83B0     		sub	sp, sp, #12
+ 194              	.LCFI10:
+ 195              		.cfi_def_cfa_offset 16
+ 196 0004 8DF80720 		strb	r2, [sp, #7]
+  13:Core/Src/vl53l5cx_platform.c **** }
+ 197              		.loc 1 13 5 is_stmt 1 view .LVU29
+ARM GAS  /tmp/nix-shell.XhVtm4/ccu13Q3E.s 			page 5
+
+
+  13:Core/Src/vl53l5cx_platform.c **** }
+ 198              		.loc 1 13 12 is_stmt 0 view .LVU30
+ 199 0008 0123     		movs	r3, #1
+ 200 000a 0DF10702 		add	r2, sp, #7
+ 201              	.LVL15:
+  13:Core/Src/vl53l5cx_platform.c **** }
+ 202              		.loc 1 13 12 view .LVU31
+ 203 000e FFF7FEFF 		bl	VL53L5CX_WrMulti
+ 204              	.LVL16:
+  14:Core/Src/vl53l5cx_platform.c **** 
+ 205              		.loc 1 14 1 view .LVU32
+ 206 0012 03B0     		add	sp, sp, #12
+ 207              	.LCFI11:
+ 208              		.cfi_def_cfa_offset 4
+ 209              		@ sp needed
+ 210 0014 00BD     		pop	{pc}
+ 211              		.cfi_endproc
+ 212              	.LFE221:
+ 214              		.section	.text.VL53L5CX_WaitMs,"ax",%progbits
+ 215              		.align	1
+ 216              		.global	VL53L5CX_WaitMs
+ 217              		.syntax unified
+ 218              		.thumb
+ 219              		.thumb_func
+ 221              	VL53L5CX_WaitMs:
+ 222              	.LVL17:
+ 223              	.LFB224:
+  29:Core/Src/vl53l5cx_platform.c **** 
+  30:Core/Src/vl53l5cx_platform.c **** uint8_t VL53L5CX_WaitMs(VL53L5CX_Platform *p_platform, uint32_t TimeMs) {
+ 224              		.loc 1 30 73 is_stmt 1 view -0
+ 225              		.cfi_startproc
+ 226              		@ args = 0, pretend = 0, frame = 0
+ 227              		@ frame_needed = 0, uses_anonymous_args = 0
+ 228              		.loc 1 30 73 is_stmt 0 view .LVU34
+ 229 0000 08B5     		push	{r3, lr}
+ 230              	.LCFI12:
+ 231              		.cfi_def_cfa_offset 8
+ 232              		.cfi_offset 3, -8
+ 233              		.cfi_offset 14, -4
+  31:Core/Src/vl53l5cx_platform.c ****     HAL_Delay(TimeMs);
+ 234              		.loc 1 31 5 is_stmt 1 view .LVU35
+ 235 0002 0846     		mov	r0, r1
+ 236              	.LVL18:
+ 237              		.loc 1 31 5 is_stmt 0 view .LVU36
+ 238 0004 FFF7FEFF 		bl	HAL_Delay
+ 239              	.LVL19:
+  32:Core/Src/vl53l5cx_platform.c ****     return 0;
+ 240              		.loc 1 32 5 is_stmt 1 view .LVU37
+  33:Core/Src/vl53l5cx_platform.c **** }
+ 241              		.loc 1 33 1 is_stmt 0 view .LVU38
+ 242 0008 0020     		movs	r0, #0
+ 243 000a 08BD     		pop	{r3, pc}
+ 244              		.cfi_endproc
+ 245              	.LFE224:
+ 247              		.section	.text.VL53L5CX_SwapBuffer,"ax",%progbits
+ 248              		.align	1
+ 249              		.global	VL53L5CX_SwapBuffer
+ARM GAS  /tmp/nix-shell.XhVtm4/ccu13Q3E.s 			page 6
+
+
+ 250              		.syntax unified
+ 251              		.thumb
+ 252              		.thumb_func
+ 254              	VL53L5CX_SwapBuffer:
+ 255              	.LVL20:
+ 256              	.LFB225:
+  34:Core/Src/vl53l5cx_platform.c **** 
+  35:Core/Src/vl53l5cx_platform.c **** void VL53L5CX_SwapBuffer(uint8_t *buffer, uint16_t size) {
+ 257              		.loc 1 35 58 is_stmt 1 view -0
+ 258              		.cfi_startproc
+ 259              		@ args = 0, pretend = 0, frame = 0
+ 260              		@ frame_needed = 0, uses_anonymous_args = 0
+ 261              		.loc 1 35 58 is_stmt 0 view .LVU40
+ 262 0000 00B5     		push	{lr}
+ 263              	.LCFI13:
+ 264              		.cfi_def_cfa_offset 4
+ 265              		.cfi_offset 14, -4
+ 266 0002 8E46     		mov	lr, r1
+  36:Core/Src/vl53l5cx_platform.c ****     uint32_t i, tmp;
+ 267              		.loc 1 36 5 is_stmt 1 view .LVU41
+  37:Core/Src/vl53l5cx_platform.c ****     uint32_t *ptr = (uint32_t *)buffer;
+ 268              		.loc 1 37 5 view .LVU42
+ 269              	.LVL21:
+  38:Core/Src/vl53l5cx_platform.c ****     for (i = 0; i < size / 4; i++) {
+ 270              		.loc 1 38 5 view .LVU43
+ 271              		.loc 1 38 12 is_stmt 0 view .LVU44
+ 272 0004 0022     		movs	r2, #0
+ 273              		.loc 1 38 5 view .LVU45
+ 274 0006 11E0     		b	.L18
+ 275              	.LVL22:
+ 276              	.L19:
+  39:Core/Src/vl53l5cx_platform.c ****         tmp = (ptr[i] << 24) | ((ptr[i] & 0xFF00) << 8) | ((ptr[i] & 0xFF0000) >> 8) | (ptr[i] >> 2
+ 277              		.loc 1 39 9 is_stmt 1 view .LVU46
+ 278              		.loc 1 39 23 is_stmt 0 view .LVU47
+ 279 0008 50F82210 		ldr	r1, [r0, r2, lsl #2]
+ 280              		.loc 1 39 51 view .LVU48
+ 281 000c 0B02     		lsls	r3, r1, #8
+ 282 000e 03F47F03 		and	r3, r3, #16711680
+ 283              		.loc 1 39 30 view .LVU49
+ 284 0012 43EA0163 		orr	r3, r3, r1, lsl #24
+ 285              		.loc 1 39 80 view .LVU50
+ 286 0016 4FEA112C 		lsr	ip, r1, #8
+ 287 001a 0CF47F4C 		and	ip, ip, #65280
+ 288              		.loc 1 39 57 view .LVU51
+ 289 001e 43EA0C03 		orr	r3, r3, ip
+ 290              		.loc 1 39 13 view .LVU52
+ 291 0022 43EA1163 		orr	r3, r3, r1, lsr #24
+ 292              	.LVL23:
+  40:Core/Src/vl53l5cx_platform.c ****         ptr[i] = tmp;
+ 293              		.loc 1 40 9 is_stmt 1 view .LVU53
+ 294              		.loc 1 40 16 is_stmt 0 view .LVU54
+ 295 0026 40F82230 		str	r3, [r0, r2, lsl #2]
+  38:Core/Src/vl53l5cx_platform.c ****     for (i = 0; i < size / 4; i++) {
+ 296              		.loc 1 38 32 is_stmt 1 discriminator 3 view .LVU55
+ 297 002a 0132     		adds	r2, r2, #1
+ 298              	.LVL24:
+ 299              	.L18:
+ARM GAS  /tmp/nix-shell.XhVtm4/ccu13Q3E.s 			page 7
+
+
+  38:Core/Src/vl53l5cx_platform.c ****     for (i = 0; i < size / 4; i++) {
+ 300              		.loc 1 38 19 discriminator 1 view .LVU56
+ 301 002c B2EB9E0F 		cmp	r2, lr, lsr #2
+ 302 0030 EAD3     		bcc	.L19
+  41:Core/Src/vl53l5cx_platform.c ****     }
+  42:Core/Src/vl53l5cx_platform.c **** }
+ 303              		.loc 1 42 1 is_stmt 0 view .LVU57
+ 304 0032 00BD     		pop	{pc}
+ 305              		.cfi_endproc
+ 306              	.LFE225:
+ 308              		.section	.text.VL53L5CX_Reset_Sensor,"ax",%progbits
+ 309              		.align	1
+ 310              		.global	VL53L5CX_Reset_Sensor
+ 311              		.syntax unified
+ 312              		.thumb
+ 313              		.thumb_func
+ 315              	VL53L5CX_Reset_Sensor:
+ 316              	.LVL25:
+ 317              	.LFB226:
+  43:Core/Src/vl53l5cx_platform.c **** 
+  44:Core/Src/vl53l5cx_platform.c **** uint8_t VL53L5CX_Reset_Sensor(VL53L5CX_Platform *p_platform) {
+ 318              		.loc 1 44 62 is_stmt 1 view -0
+ 319              		.cfi_startproc
+ 320              		@ args = 0, pretend = 0, frame = 0
+ 321              		@ frame_needed = 0, uses_anonymous_args = 0
+ 322              		@ link register save eliminated.
+  45:Core/Src/vl53l5cx_platform.c ****     // Hardware reset not implemented via platform layer here, handled in main.c via XSHUT
+  46:Core/Src/vl53l5cx_platform.c ****     return 0;
+ 323              		.loc 1 46 5 view .LVU59
+  47:Core/Src/vl53l5cx_platform.c **** }
+ 324              		.loc 1 47 1 is_stmt 0 view .LVU60
+ 325 0000 0020     		movs	r0, #0
+ 326              	.LVL26:
+ 327              		.loc 1 47 1 view .LVU61
+ 328 0002 7047     		bx	lr
+ 329              		.cfi_endproc
+ 330              	.LFE226:
+ 332              		.text
+ 333              	.Letext0:
+ 334              		.file 2 "/nix/store/3y7lyg1ykgxhlb9sa5iy0gb8hnshb302-gcc-arm-embedded-15.2.rel1/arm-none-eabi/incl
+ 335              		.file 3 "/nix/store/3y7lyg1ykgxhlb9sa5iy0gb8hnshb302-gcc-arm-embedded-15.2.rel1/arm-none-eabi/incl
+ 336              		.file 4 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f411xe.h"
+ 337              		.file 5 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_def.h"
+ 338              		.file 6 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_dma.h"
+ 339              		.file 7 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_i2c.h"
+ 340              		.file 8 "Core/VL53L5CX_ULD_driver_2.0.1/Platform/platform.h"
+ 341              		.file 9 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h"
+ARM GAS  /tmp/nix-shell.XhVtm4/ccu13Q3E.s 			page 8
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 vl53l5cx_platform.c
+/tmp/nix-shell.XhVtm4/ccu13Q3E.s:21     .text.VL53L5CX_RdMulti:00000000 $t
+/tmp/nix-shell.XhVtm4/ccu13Q3E.s:27     .text.VL53L5CX_RdMulti:00000000 VL53L5CX_RdMulti
+/tmp/nix-shell.XhVtm4/ccu13Q3E.s:83     .text.VL53L5CX_RdByte:00000000 $t
+/tmp/nix-shell.XhVtm4/ccu13Q3E.s:89     .text.VL53L5CX_RdByte:00000000 VL53L5CX_RdByte
+/tmp/nix-shell.XhVtm4/ccu13Q3E.s:113    .text.VL53L5CX_WrMulti:00000000 $t
+/tmp/nix-shell.XhVtm4/ccu13Q3E.s:119    .text.VL53L5CX_WrMulti:00000000 VL53L5CX_WrMulti
+/tmp/nix-shell.XhVtm4/ccu13Q3E.s:175    .text.VL53L5CX_WrByte:00000000 $t
+/tmp/nix-shell.XhVtm4/ccu13Q3E.s:181    .text.VL53L5CX_WrByte:00000000 VL53L5CX_WrByte
+/tmp/nix-shell.XhVtm4/ccu13Q3E.s:215    .text.VL53L5CX_WaitMs:00000000 $t
+/tmp/nix-shell.XhVtm4/ccu13Q3E.s:221    .text.VL53L5CX_WaitMs:00000000 VL53L5CX_WaitMs
+/tmp/nix-shell.XhVtm4/ccu13Q3E.s:248    .text.VL53L5CX_SwapBuffer:00000000 $t
+/tmp/nix-shell.XhVtm4/ccu13Q3E.s:254    .text.VL53L5CX_SwapBuffer:00000000 VL53L5CX_SwapBuffer
+/tmp/nix-shell.XhVtm4/ccu13Q3E.s:309    .text.VL53L5CX_Reset_Sensor:00000000 $t
+/tmp/nix-shell.XhVtm4/ccu13Q3E.s:315    .text.VL53L5CX_Reset_Sensor:00000000 VL53L5CX_Reset_Sensor
+
+UNDEFINED SYMBOLS
+HAL_I2C_Mem_Read
+HAL_I2C_Mem_Write
+HAL_Delay

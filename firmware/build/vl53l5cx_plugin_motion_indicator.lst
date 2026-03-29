@@ -1,0 +1,611 @@
+ARM GAS  /tmp/nix-shell.XhVtm4/cctodnWo.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"vl53l5cx_plugin_motion_indicator.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.file 1 "Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c"
+  20              		.section	.text.vl53l5cx_motion_indicator_set_distance_motion,"ax",%progbits
+  21              		.align	1
+  22              		.global	vl53l5cx_motion_indicator_set_distance_motion
+  23              		.syntax unified
+  24              		.thumb
+  25              		.thumb_func
+  27              	vl53l5cx_motion_indicator_set_distance_motion:
+  28              	.LVL0:
+  29              	.LFB221:
+   1:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** /**
+   2:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c ****   *
+   3:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c ****   * Copyright (c) 2021 STMicroelectronics.
+   4:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c ****   * All rights reserved.
+   5:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c ****   *
+   6:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c ****   * This software is licensed under terms that can be found in the LICENSE file
+   7:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c ****   * in the root directory of this software component.
+   8:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c ****   * If no LICENSE file comes with this software, it is provided AS-IS.
+   9:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c ****   *
+  10:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c ****   ******************************************************************************
+  11:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c ****   */
+  12:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 
+  13:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** #include <math.h> 
+  14:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** #include "vl53l5cx_plugin_motion_indicator.h"
+  15:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 
+  16:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** uint8_t vl53l5cx_motion_indicator_init(
+  17:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 		VL53L5CX_Configuration		*p_dev,
+  18:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 		VL53L5CX_Motion_Configuration	*p_motion_config,
+  19:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 		uint8_t				resolution)
+  20:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** {
+  21:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	uint8_t status = VL53L5CX_STATUS_OK;
+  22:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 
+  23:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	(void)memset(p_motion_config, 0, sizeof(VL53L5CX_Motion_Configuration));
+  24:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 
+  25:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	p_motion_config->ref_bin_offset = 13633;
+  26:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	p_motion_config->detection_threshold = 2883584;
+  27:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	p_motion_config->extra_noise_sigma = 0;
+  28:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	p_motion_config->null_den_clip_value = 0;
+  29:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	p_motion_config->mem_update_mode = 6;
+ARM GAS  /tmp/nix-shell.XhVtm4/cctodnWo.s 			page 2
+
+
+  30:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	p_motion_config->mem_update_choice = 2;
+  31:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	p_motion_config->sum_span = 4;
+  32:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	p_motion_config->feature_length = 9;
+  33:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	p_motion_config->nb_of_aggregates = 16;
+  34:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	p_motion_config->nb_of_temporal_accumulations = 16;
+  35:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	p_motion_config->min_nb_for_global_detection = 1;
+  36:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	p_motion_config->global_indicator_format_1 = 8;
+  37:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	p_motion_config->global_indicator_format_2 = 0;
+  38:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	p_motion_config->spare_1 = 0;
+  39:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	p_motion_config->spare_2 = 0;
+  40:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	p_motion_config->spare_3 = 0;
+  41:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 
+  42:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	status |= vl53l5cx_motion_indicator_set_resolution(p_dev,
+  43:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 			p_motion_config, resolution);
+  44:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 
+  45:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	return status;
+  46:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** }
+  47:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 
+  48:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** uint8_t vl53l5cx_motion_indicator_set_distance_motion(
+  49:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 		VL53L5CX_Configuration		*p_dev,
+  50:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 		VL53L5CX_Motion_Configuration	*p_motion_config,
+  51:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 		uint16_t			distance_min_mm,
+  52:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 		uint16_t			distance_max_mm)
+  53:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** {
+  30              		.loc 1 53 1 view -0
+  31              		.cfi_startproc
+  32              		@ args = 0, pretend = 0, frame = 0
+  33              		@ frame_needed = 0, uses_anonymous_args = 0
+  34              		.loc 1 53 1 is_stmt 0 view .LVU1
+  35 0000 08B5     		push	{r3, lr}
+  36              	.LCFI0:
+  37              		.cfi_def_cfa_offset 8
+  38              		.cfi_offset 3, -8
+  39              		.cfi_offset 14, -4
+  54:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	uint8_t status = VL53L5CX_STATUS_OK;
+  40              		.loc 1 54 2 is_stmt 1 view .LVU2
+  41              	.LVL1:
+  55:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	float_t tmp;
+  42              		.loc 1 55 2 view .LVU3
+  56:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 
+  57:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	if(((distance_max_mm - distance_min_mm) > (uint16_t)1500)
+  43              		.loc 1 57 2 view .LVU4
+  44              		.loc 1 57 23 is_stmt 0 view .LVU5
+  45 0002 A3EB020E 		sub	lr, r3, r2
+  46              		.loc 1 57 4 view .LVU6
+  47 0006 40F2DC5C 		movw	ip, #1500
+  48 000a E645     		cmp	lr, ip
+  49 000c 3CDC     		bgt	.L3
+  58:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 			|| (distance_min_mm < (uint16_t)400)
+  50              		.loc 1 58 4 view .LVU7
+  51 000e B2F5C87F 		cmp	r2, #400
+  52 0012 3BD3     		bcc	.L4
+  59:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c ****                         || (distance_max_mm > (uint16_t)4000))
+  53              		.loc 1 59 25 view .LVU8
+  54 0014 B3F57A6F 		cmp	r3, #4000
+  55 0018 01D9     		bls	.L7
+  60:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	{
+ARM GAS  /tmp/nix-shell.XhVtm4/cctodnWo.s 			page 3
+
+
+  61:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 		status |= VL53L5CX_STATUS_INVALID_PARAM;
+  56              		.loc 1 61 10 view .LVU9
+  57 001a 7F20     		movs	r0, #127
+  58              	.LVL2:
+  59              		.loc 1 61 10 view .LVU10
+  60 001c 35E0     		b	.L2
+  61              	.LVL3:
+  62              	.L7:
+  62:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	}
+  63:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	else
+  64:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	{           
+  65:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 		tmp = (float_t)((((float_t)distance_min_mm/(float_t)37.5348)
+  63              		.loc 1 65 3 is_stmt 1 view .LVU11
+  64              		.loc 1 65 21 is_stmt 0 view .LVU12
+  65 001e 07EE902A 		vmov	s15, r2	@ int
+  66 0022 F8EE677A 		vcvt.f32.u32	s15, s15
+  67              		.loc 1 65 45 view .LVU13
+  68 0026 DFED1A6A 		vldr.32	s13, .L8
+  69 002a 87EEA67A 		vdiv.f32	s14, s15, s13
+  66:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c ****                                -(float_t)4.0)*(float_t)2048.5);
+  70              		.loc 1 66 32 view .LVU14
+  71 002e F1EE006A 		vmov.f32	s13, #4.0e+0
+  72 0032 37EE667A 		vsub.f32	s14, s14, s13
+  65:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c ****                                -(float_t)4.0)*(float_t)2048.5);
+  73              		.loc 1 65 7 view .LVU15
+  74 0036 DFED176A 		vldr.32	s13, .L8+4
+  75 003a 27EE267A 		vmul.f32	s14, s14, s13
+  76              	.LVL4:
+  67:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c ****                 p_motion_config->ref_bin_offset = (int32_t)tmp;
+  77              		.loc 1 67 17 is_stmt 1 view .LVU16
+  78              		.loc 1 67 51 is_stmt 0 view .LVU17
+  79 003e BDEEC77A 		vcvt.s32.f32	s14, s14
+  80              	.LVL5:
+  81              		.loc 1 67 49 view .LVU18
+  82 0042 81ED007A 		vstr.32	s14, [r1]	@ int
+  68:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c ****                 
+  69:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c ****                 tmp = (float_t)((((((float_t)distance_max_mm-
+  83              		.loc 1 69 17 is_stmt 1 view .LVU19
+  84              		.loc 1 69 37 is_stmt 0 view .LVU20
+  85 0046 07EE103A 		vmov	s14, r3	@ int
+  86 004a B8EE477A 		vcvt.f32.u32	s14, s14
+  87              		.loc 1 69 61 view .LVU21
+  88 004e 77EE677A 		vsub.f32	s15, s14, s15
+  89              	.LVL6:
+  70:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 			(float_t)distance_min_mm)/(float_t)10.0)+(float_t)30.02784)
+  90              		.loc 1 70 29 view .LVU22
+  91 0052 F2EE046A 		vmov.f32	s13, #1.0e+1
+  92              	.LVL7:
+  93              		.loc 1 70 29 view .LVU23
+  94 0056 87EEA67A 		vdiv.f32	s14, s15, s13
+  95              		.loc 1 70 44 view .LVU24
+  96 005a DFED0F7A 		vldr.32	s15, .L8+8
+  97 005e 37EE277A 		vadd.f32	s14, s14, s15
+  71:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 			/((float_t)15.01392))+(float_t)0.5);
+  98              		.loc 1 71 4 view .LVU25
+  99 0062 DFED0E6A 		vldr.32	s13, .L8+12
+ 100 0066 C7EE267A 		vdiv.f32	s15, s14, s13
+ARM GAS  /tmp/nix-shell.XhVtm4/cctodnWo.s 			page 4
+
+
+  69:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 			(float_t)distance_min_mm)/(float_t)10.0)+(float_t)30.02784)
+ 101              		.loc 1 69 21 view .LVU26
+ 102 006a B6EE007A 		vmov.f32	s14, #5.0e-1
+ 103 006e 77EE877A 		vadd.f32	s15, s15, s14
+ 104              	.LVL8:
+  72:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 		p_motion_config->feature_length = (uint8_t)tmp;
+ 105              		.loc 1 72 3 is_stmt 1 view .LVU27
+ 106              		.loc 1 72 37 is_stmt 0 view .LVU28
+ 107 0072 FCEEE77A 		vcvt.u32.f32	s15, s15
+ 108              	.LVL9:
+ 109              		.loc 1 72 37 view .LVU29
+ 110 0076 17EE903A 		vmov	r3, s15	@ int
+ 111              	.LVL10:
+ 112              		.loc 1 72 35 view .LVU30
+ 113 007a CB74     		strb	r3, [r1, #19]
+  73:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 
+  74:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 		status |= vl53l5cx_dci_write_data(p_dev, 
+ 114              		.loc 1 74 3 is_stmt 1 view .LVU31
+ 115              		.loc 1 74 13 is_stmt 0 view .LVU32
+ 116 007c 9C23     		movs	r3, #156
+ 117 007e 4BF6AC72 		movw	r2, #49068
+ 118              	.LVL11:
+ 119              		.loc 1 74 13 view .LVU33
+ 120 0082 FFF7FEFF 		bl	vl53l5cx_dci_write_data
+ 121              	.LVL12:
+ 122              		.loc 1 74 13 view .LVU34
+ 123 0086 00E0     		b	.L2
+ 124              	.LVL13:
+ 125              	.L3:
+  61:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	}
+ 126              		.loc 1 61 10 view .LVU35
+ 127 0088 7F20     		movs	r0, #127
+ 128              	.LVL14:
+ 129              	.L2:
+  75:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 			(uint8_t*)(p_motion_config),
+  76:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 			VL53L5CX_DCI_MOTION_DETECTOR_CFG,
+  77:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c ****                         (uint16_t)sizeof(*p_motion_config));
+  78:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	}
+  79:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 
+  80:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	return status;
+ 130              		.loc 1 80 2 is_stmt 1 view .LVU36
+  81:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** }
+ 131              		.loc 1 81 1 is_stmt 0 view .LVU37
+ 132 008a 08BD     		pop	{r3, pc}
+ 133              	.LVL15:
+ 134              	.L4:
+  61:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	}
+ 135              		.loc 1 61 10 view .LVU38
+ 136 008c 7F20     		movs	r0, #127
+ 137              	.LVL16:
+  61:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	}
+ 138              		.loc 1 61 10 view .LVU39
+ 139 008e FCE7     		b	.L2
+ 140              	.L9:
+ 141              		.align	2
+ 142              	.L8:
+ 143 0090 A3231642 		.word	1108747171
+ARM GAS  /tmp/nix-shell.XhVtm4/cctodnWo.s 			page 5
+
+
+ 144 0094 00080045 		.word	1157629952
+ 145 0098 0439F041 		.word	1106262276
+ 146 009c 04397041 		.word	1097873668
+ 147              		.cfi_endproc
+ 148              	.LFE221:
+ 150              		.section	.text.vl53l5cx_motion_indicator_set_resolution,"ax",%progbits
+ 151              		.align	1
+ 152              		.global	vl53l5cx_motion_indicator_set_resolution
+ 153              		.syntax unified
+ 154              		.thumb
+ 155              		.thumb_func
+ 157              	vl53l5cx_motion_indicator_set_resolution:
+ 158              	.LVL17:
+ 159              	.LFB222:
+  82:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 
+  83:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** uint8_t vl53l5cx_motion_indicator_set_resolution(
+  84:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 		VL53L5CX_Configuration		*p_dev,
+  85:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 		VL53L5CX_Motion_Configuration	*p_motion_config,
+  86:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 		uint8_t				resolution)
+  87:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** {
+ 160              		.loc 1 87 1 is_stmt 1 view -0
+ 161              		.cfi_startproc
+ 162              		@ args = 0, pretend = 0, frame = 0
+ 163              		@ frame_needed = 0, uses_anonymous_args = 0
+ 164              		.loc 1 87 1 is_stmt 0 view .LVU41
+ 165 0000 38B5     		push	{r3, r4, r5, lr}
+ 166              	.LCFI1:
+ 167              		.cfi_def_cfa_offset 16
+ 168              		.cfi_offset 3, -16
+ 169              		.cfi_offset 4, -12
+ 170              		.cfi_offset 5, -8
+ 171              		.cfi_offset 14, -4
+ 172 0002 0546     		mov	r5, r0
+ 173 0004 0C46     		mov	r4, r1
+  88:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	uint8_t i, status = VL53L5CX_STATUS_OK;
+ 174              		.loc 1 88 2 is_stmt 1 view .LVU42
+ 175              	.LVL18:
+  89:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 
+  90:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	switch(resolution)
+ 176              		.loc 1 90 2 view .LVU43
+ 177 0006 102A     		cmp	r2, #16
+ 178 0008 18D0     		beq	.L18
+ 179 000a 402A     		cmp	r2, #64
+ 180 000c 33D0     		beq	.L19
+ 181 000e FF20     		movs	r0, #255
+ 182              	.LVL19:
+ 183              		.loc 1 90 2 is_stmt 0 view .LVU44
+ 184 0010 13E0     		b	.L13
+ 185              	.LVL20:
+ 186              	.L14:
+  91:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	{
+  92:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 		case VL53L5CX_RESOLUTION_4X4:
+  93:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 			for(i = 0; i < (uint8_t)VL53L5CX_RESOLUTION_4X4; i++)
+  94:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 			{
+  95:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 				p_motion_config->map_id[i] = (int8_t)i;
+ 187              		.loc 1 95 5 is_stmt 1 view .LVU45
+ 188              		.loc 1 95 32 is_stmt 0 view .LVU46
+ARM GAS  /tmp/nix-shell.XhVtm4/cctodnWo.s 			page 6
+
+
+ 189 0012 E218     		adds	r2, r4, r3
+ 190 0014 1377     		strb	r3, [r2, #28]
+  93:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 			{
+ 191              		.loc 1 93 54 is_stmt 1 discriminator 3 view .LVU47
+ 192 0016 0133     		adds	r3, r3, #1
+ 193              	.LVL21:
+  93:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 			{
+ 194              		.loc 1 93 54 is_stmt 0 discriminator 3 view .LVU48
+ 195 0018 DBB2     		uxtb	r3, r3
+ 196              	.LVL22:
+ 197              	.L11:
+  93:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 			{
+ 198              		.loc 1 93 17 is_stmt 1 discriminator 1 view .LVU49
+ 199 001a 0F2B     		cmp	r3, #15
+ 200 001c F9D9     		bls	.L14
+  96:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 			}
+  97:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 		(void)memset(p_motion_config->map_id + 16, -1, 48);
+ 201              		.loc 1 97 3 view .LVU50
+ 202              		.loc 1 97 9 is_stmt 0 view .LVU51
+ 203 001e 3022     		movs	r2, #48
+ 204 0020 4FF0FF31 		mov	r1, #-1
+ 205              	.LVL23:
+ 206              		.loc 1 97 9 view .LVU52
+ 207 0024 04F12C00 		add	r0, r4, #44
+ 208              	.LVL24:
+ 209              		.loc 1 97 9 view .LVU53
+ 210 0028 FFF7FEFF 		bl	memset
+ 211              	.LVL25:
+  98:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 		break;
+ 212              		.loc 1 98 3 is_stmt 1 view .LVU54
+  99:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 
+ 100:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 		case VL53L5CX_RESOLUTION_8X8:
+ 101:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 			for(i = 0; i < (uint8_t)VL53L5CX_RESOLUTION_8X8; i++)
+ 102:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 			{
+ 103:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c ****                                p_motion_config->map_id[i] = (int8_t)((((int8_t)
+ 104:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c ****                                i % 8)/2) + (4*((int8_t)i/16)));
+ 105:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 			}
+ 106:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 		break;
+ 107:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 
+ 108:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 		default:
+ 109:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 			status |= VL53L5CX_STATUS_ERROR;
+ 110:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 		break;
+ 111:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	}
+ 112:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 
+ 113:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	if (status == VL53L5CX_STATUS_OK)
+ 213              		.loc 1 113 2 view .LVU55
+ 214              	.L15:
+ 114:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	{
+ 115:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 		status |= vl53l5cx_dci_write_data(p_dev, 
+ 215              		.loc 1 115 3 view .LVU56
+ 216              		.loc 1 115 13 is_stmt 0 view .LVU57
+ 217 002c 9C23     		movs	r3, #156
+ 218 002e 4BF6AC72 		movw	r2, #49068
+ 219 0032 2146     		mov	r1, r4
+ 220 0034 2846     		mov	r0, r5
+ 221 0036 FFF7FEFF 		bl	vl53l5cx_dci_write_data
+ 222              	.LVL26:
+ARM GAS  /tmp/nix-shell.XhVtm4/cctodnWo.s 			page 7
+
+
+ 223              	.L13:
+ 116:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 				(uint8_t*)(p_motion_config),
+ 117:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 				VL53L5CX_DCI_MOTION_DETECTOR_CFG, 
+ 118:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c ****                                 (uint16_t)sizeof(*p_motion_config));
+ 119:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	}
+ 120:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 
+ 121:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	return status;
+ 224              		.loc 1 121 2 is_stmt 1 view .LVU58
+ 122:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** }
+ 225              		.loc 1 122 1 is_stmt 0 view .LVU59
+ 226 003a 38BD     		pop	{r3, r4, r5, pc}
+ 227              	.LVL27:
+ 228              	.L18:
+  90:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	{
+ 229              		.loc 1 90 2 view .LVU60
+ 230 003c 0023     		movs	r3, #0
+ 231 003e ECE7     		b	.L11
+ 232              	.LVL28:
+ 233              	.L16:
+ 104:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 			}
+ 234              		.loc 1 104 46 view .LVU61
+ 235 0040 1211     		asrs	r2, r2, #4
+ 236 0042 9200     		lsls	r2, r2, #2
+ 237 0044 D2B2     		uxtb	r2, r2
+ 104:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 			}
+ 238              		.loc 1 104 42 view .LVU62
+ 239 0046 5842     		rsbs	r0, r3, #0
+ 240 0048 03F00703 		and	r3, r3, #7
+ 241 004c 00F00700 		and	r0, r0, #7
+ 242 0050 58BF     		it	pl
+ 243 0052 4342     		rsbpl	r3, r0, #0
+ 244 0054 03EBD373 		add	r3, r3, r3, lsr #31
+ 245 0058 02EB6302 		add	r2, r2, r3, asr #1
+ 103:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c ****                                i % 8)/2) + (4*((int8_t)i/16)));
+ 246              		.loc 1 103 59 view .LVU63
+ 247 005c 6318     		adds	r3, r4, r1
+ 248 005e 1A77     		strb	r2, [r3, #28]
+ 101:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 			{
+ 249              		.loc 1 101 54 is_stmt 1 discriminator 3 view .LVU64
+ 250 0060 0131     		adds	r1, r1, #1
+ 251              	.LVL29:
+ 101:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 			{
+ 252              		.loc 1 101 54 is_stmt 0 discriminator 3 view .LVU65
+ 253 0062 C9B2     		uxtb	r1, r1
+ 254              	.LVL30:
+ 255              	.L12:
+ 101:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 			{
+ 256              		.loc 1 101 17 is_stmt 1 discriminator 1 view .LVU66
+ 257 0064 3F29     		cmp	r1, #63
+ 258 0066 E1D8     		bhi	.L15
+ 103:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c ****                                i % 8)/2) + (4*((int8_t)i/16)));
+ 259              		.loc 1 103 32 view .LVU67
+ 103:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c ****                                i % 8)/2) + (4*((int8_t)i/16)));
+ 260              		.loc 1 103 72 is_stmt 0 view .LVU68
+ 261 0068 4BB2     		sxtb	r3, r1
+ 104:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 			}
+ 262              		.loc 1 104 46 view .LVU69
+ARM GAS  /tmp/nix-shell.XhVtm4/cctodnWo.s 			page 8
+
+
+ 263 006a 1A46     		mov	r2, r3
+ 264 006c 002B     		cmp	r3, #0
+ 265 006e E7DA     		bge	.L16
+ 266 0070 03F10F02 		add	r2, r3, #15
+ 267 0074 E4E7     		b	.L16
+ 268              	.LVL31:
+ 269              	.L19:
+  90:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	{
+ 270              		.loc 1 90 2 view .LVU70
+ 271 0076 0021     		movs	r1, #0
+ 272              	.LVL32:
+  90:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	{
+ 273              		.loc 1 90 2 view .LVU71
+ 274 0078 F4E7     		b	.L12
+ 275              		.cfi_endproc
+ 276              	.LFE222:
+ 278              		.section	.text.vl53l5cx_motion_indicator_init,"ax",%progbits
+ 279              		.align	1
+ 280              		.global	vl53l5cx_motion_indicator_init
+ 281              		.syntax unified
+ 282              		.thumb
+ 283              		.thumb_func
+ 285              	vl53l5cx_motion_indicator_init:
+ 286              	.LVL33:
+ 287              	.LFB220:
+  20:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	uint8_t status = VL53L5CX_STATUS_OK;
+ 288              		.loc 1 20 1 is_stmt 1 view -0
+ 289              		.cfi_startproc
+ 290              		@ args = 0, pretend = 0, frame = 0
+ 291              		@ frame_needed = 0, uses_anonymous_args = 0
+  20:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	uint8_t status = VL53L5CX_STATUS_OK;
+ 292              		.loc 1 20 1 is_stmt 0 view .LVU73
+ 293 0000 70B5     		push	{r4, r5, r6, lr}
+ 294              	.LCFI2:
+ 295              		.cfi_def_cfa_offset 16
+ 296              		.cfi_offset 4, -16
+ 297              		.cfi_offset 5, -12
+ 298              		.cfi_offset 6, -8
+ 299              		.cfi_offset 14, -4
+ 300 0002 0646     		mov	r6, r0
+ 301 0004 0C46     		mov	r4, r1
+ 302 0006 1546     		mov	r5, r2
+  21:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 
+ 303              		.loc 1 21 2 is_stmt 1 view .LVU74
+ 304              	.LVL34:
+  23:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 
+ 305              		.loc 1 23 2 view .LVU75
+  23:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 
+ 306              		.loc 1 23 8 is_stmt 0 view .LVU76
+ 307 0008 9C22     		movs	r2, #156
+ 308              	.LVL35:
+  23:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 
+ 309              		.loc 1 23 8 view .LVU77
+ 310 000a 0021     		movs	r1, #0
+ 311              	.LVL36:
+  23:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 
+ 312              		.loc 1 23 8 view .LVU78
+ARM GAS  /tmp/nix-shell.XhVtm4/cctodnWo.s 			page 9
+
+
+ 313 000c 2046     		mov	r0, r4
+ 314              	.LVL37:
+  23:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 
+ 315              		.loc 1 23 8 view .LVU79
+ 316 000e FFF7FEFF 		bl	memset
+ 317              	.LVL38:
+  25:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	p_motion_config->detection_threshold = 2883584;
+ 318              		.loc 1 25 2 is_stmt 1 view .LVU80
+  25:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	p_motion_config->detection_threshold = 2883584;
+ 319              		.loc 1 25 34 is_stmt 0 view .LVU81
+ 320 0012 43F24153 		movw	r3, #13633
+ 321 0016 2360     		str	r3, [r4]
+  26:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	p_motion_config->extra_noise_sigma = 0;
+ 322              		.loc 1 26 2 is_stmt 1 view .LVU82
+  26:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	p_motion_config->extra_noise_sigma = 0;
+ 323              		.loc 1 26 39 is_stmt 0 view .LVU83
+ 324 0018 4FF43013 		mov	r3, #2883584
+ 325 001c 6360     		str	r3, [r4, #4]
+  27:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	p_motion_config->null_den_clip_value = 0;
+ 326              		.loc 1 27 2 is_stmt 1 view .LVU84
+  28:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	p_motion_config->mem_update_mode = 6;
+ 327              		.loc 1 28 2 view .LVU85
+  29:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	p_motion_config->mem_update_choice = 2;
+ 328              		.loc 1 29 2 view .LVU86
+  29:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	p_motion_config->mem_update_choice = 2;
+ 329              		.loc 1 29 35 is_stmt 0 view .LVU87
+ 330 001e 0623     		movs	r3, #6
+ 331 0020 2374     		strb	r3, [r4, #16]
+  30:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	p_motion_config->sum_span = 4;
+ 332              		.loc 1 30 2 is_stmt 1 view .LVU88
+  30:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	p_motion_config->sum_span = 4;
+ 333              		.loc 1 30 37 is_stmt 0 view .LVU89
+ 334 0022 0223     		movs	r3, #2
+ 335 0024 6374     		strb	r3, [r4, #17]
+  31:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	p_motion_config->feature_length = 9;
+ 336              		.loc 1 31 2 is_stmt 1 view .LVU90
+  31:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	p_motion_config->feature_length = 9;
+ 337              		.loc 1 31 28 is_stmt 0 view .LVU91
+ 338 0026 0423     		movs	r3, #4
+ 339 0028 A374     		strb	r3, [r4, #18]
+  32:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	p_motion_config->nb_of_aggregates = 16;
+ 340              		.loc 1 32 2 is_stmt 1 view .LVU92
+  32:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	p_motion_config->nb_of_aggregates = 16;
+ 341              		.loc 1 32 34 is_stmt 0 view .LVU93
+ 342 002a 0923     		movs	r3, #9
+ 343 002c E374     		strb	r3, [r4, #19]
+  33:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	p_motion_config->nb_of_temporal_accumulations = 16;
+ 344              		.loc 1 33 2 is_stmt 1 view .LVU94
+  33:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	p_motion_config->nb_of_temporal_accumulations = 16;
+ 345              		.loc 1 33 36 is_stmt 0 view .LVU95
+ 346 002e 1023     		movs	r3, #16
+ 347 0030 2375     		strb	r3, [r4, #20]
+  34:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	p_motion_config->min_nb_for_global_detection = 1;
+ 348              		.loc 1 34 2 is_stmt 1 view .LVU96
+  34:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	p_motion_config->min_nb_for_global_detection = 1;
+ 349              		.loc 1 34 48 is_stmt 0 view .LVU97
+ 350 0032 6375     		strb	r3, [r4, #21]
+ARM GAS  /tmp/nix-shell.XhVtm4/cctodnWo.s 			page 10
+
+
+  35:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	p_motion_config->global_indicator_format_1 = 8;
+ 351              		.loc 1 35 2 is_stmt 1 view .LVU98
+  35:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	p_motion_config->global_indicator_format_1 = 8;
+ 352              		.loc 1 35 47 is_stmt 0 view .LVU99
+ 353 0034 0123     		movs	r3, #1
+ 354 0036 A375     		strb	r3, [r4, #22]
+  36:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	p_motion_config->global_indicator_format_2 = 0;
+ 355              		.loc 1 36 2 is_stmt 1 view .LVU100
+  36:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	p_motion_config->global_indicator_format_2 = 0;
+ 356              		.loc 1 36 45 is_stmt 0 view .LVU101
+ 357 0038 0823     		movs	r3, #8
+ 358 003a E375     		strb	r3, [r4, #23]
+  37:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	p_motion_config->spare_1 = 0;
+ 359              		.loc 1 37 2 is_stmt 1 view .LVU102
+  38:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	p_motion_config->spare_2 = 0;
+ 360              		.loc 1 38 2 view .LVU103
+  39:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 	p_motion_config->spare_3 = 0;
+ 361              		.loc 1 39 2 view .LVU104
+  40:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 
+ 362              		.loc 1 40 2 view .LVU105
+  42:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 			p_motion_config, resolution);
+ 363              		.loc 1 42 2 view .LVU106
+  42:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 			p_motion_config, resolution);
+ 364              		.loc 1 42 12 is_stmt 0 view .LVU107
+ 365 003c 2A46     		mov	r2, r5
+ 366 003e 2146     		mov	r1, r4
+ 367 0040 3046     		mov	r0, r6
+ 368 0042 FFF7FEFF 		bl	vl53l5cx_motion_indicator_set_resolution
+ 369              	.LVL39:
+  45:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** }
+ 370              		.loc 1 45 2 is_stmt 1 view .LVU108
+  46:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 
+ 371              		.loc 1 46 1 is_stmt 0 view .LVU109
+ 372 0046 70BD     		pop	{r4, r5, r6, pc}
+  46:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_motion_indicator.c **** 
+ 373              		.loc 1 46 1 view .LVU110
+ 374              		.cfi_endproc
+ 375              	.LFE220:
+ 377              		.text
+ 378              	.Letext0:
+ 379              		.file 2 "/nix/store/3y7lyg1ykgxhlb9sa5iy0gb8hnshb302-gcc-arm-embedded-15.2.rel1/arm-none-eabi/incl
+ 380              		.file 3 "/nix/store/3y7lyg1ykgxhlb9sa5iy0gb8hnshb302-gcc-arm-embedded-15.2.rel1/arm-none-eabi/incl
+ 381              		.file 4 "/nix/store/3y7lyg1ykgxhlb9sa5iy0gb8hnshb302-gcc-arm-embedded-15.2.rel1/arm-none-eabi/incl
+ 382              		.file 5 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f411xe.h"
+ 383              		.file 6 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_def.h"
+ 384              		.file 7 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_dma.h"
+ 385              		.file 8 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_i2c.h"
+ 386              		.file 9 "Core/VL53L5CX_ULD_driver_2.0.1/Platform/platform.h"
+ 387              		.file 10 "Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/inc/vl53l5cx_api.h"
+ 388              		.file 11 "Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/inc/vl53l5cx_plugin_motion_indicator.h"
+ 389              		.file 12 "/nix/store/3y7lyg1ykgxhlb9sa5iy0gb8hnshb302-gcc-arm-embedded-15.2.rel1/arm-none-eabi/inc
+ 390              		.file 13 "<built-in>"
+ARM GAS  /tmp/nix-shell.XhVtm4/cctodnWo.s 			page 11
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 vl53l5cx_plugin_motion_indicator.c
+/tmp/nix-shell.XhVtm4/cctodnWo.s:21     .text.vl53l5cx_motion_indicator_set_distance_motion:00000000 $t
+/tmp/nix-shell.XhVtm4/cctodnWo.s:27     .text.vl53l5cx_motion_indicator_set_distance_motion:00000000 vl53l5cx_motion_indicator_set_distance_motion
+/tmp/nix-shell.XhVtm4/cctodnWo.s:143    .text.vl53l5cx_motion_indicator_set_distance_motion:00000090 $d
+/tmp/nix-shell.XhVtm4/cctodnWo.s:151    .text.vl53l5cx_motion_indicator_set_resolution:00000000 $t
+/tmp/nix-shell.XhVtm4/cctodnWo.s:157    .text.vl53l5cx_motion_indicator_set_resolution:00000000 vl53l5cx_motion_indicator_set_resolution
+/tmp/nix-shell.XhVtm4/cctodnWo.s:279    .text.vl53l5cx_motion_indicator_init:00000000 $t
+/tmp/nix-shell.XhVtm4/cctodnWo.s:285    .text.vl53l5cx_motion_indicator_init:00000000 vl53l5cx_motion_indicator_init
+
+UNDEFINED SYMBOLS
+vl53l5cx_dci_write_data
+memset

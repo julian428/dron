@@ -1,0 +1,283 @@
+ARM GAS  /tmp/nix-shell.XhVtm4/ccmbBmE5.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"qmc5883l.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.file 1 "Core/Src/qmc5883l.c"
+  20              		.section	.text.qmc5883l_init,"ax",%progbits
+  21              		.align	1
+  22              		.global	qmc5883l_init
+  23              		.syntax unified
+  24              		.thumb
+  25              		.thumb_func
+  27              	qmc5883l_init:
+  28              	.LVL0:
+  29              	.LFB220:
+   1:Core/Src/qmc5883l.c **** #include "qmc5883l.h"
+   2:Core/Src/qmc5883l.c **** 
+   3:Core/Src/qmc5883l.c **** #define QMC5883L_DATA_X_LSB 0x00
+   4:Core/Src/qmc5883l.c **** #define QMC5883L_CONTROL_1  0x09
+   5:Core/Src/qmc5883l.c **** #define QMC5883L_SET_RESET  0x0B
+   6:Core/Src/qmc5883l.c **** 
+   7:Core/Src/qmc5883l.c **** bool qmc5883l_init(qmc5883l_t *dev) {
+  30              		.loc 1 7 37 view -0
+  31              		.cfi_startproc
+  32              		@ args = 0, pretend = 0, frame = 8
+  33              		@ frame_needed = 0, uses_anonymous_args = 0
+  34              		.loc 1 7 37 is_stmt 0 view .LVU1
+  35 0000 10B5     		push	{r4, lr}
+  36              	.LCFI0:
+  37              		.cfi_def_cfa_offset 8
+  38              		.cfi_offset 4, -8
+  39              		.cfi_offset 14, -4
+  40 0002 86B0     		sub	sp, sp, #24
+  41              	.LCFI1:
+  42              		.cfi_def_cfa_offset 32
+  43 0004 0446     		mov	r4, r0
+   8:Core/Src/qmc5883l.c ****     // 0x1D: Continuous mode, 200Hz Data Rate, 8G range, Over Sampling Ratio 512
+   9:Core/Src/qmc5883l.c ****     uint8_t qmc_config = 0x1D;
+  44              		.loc 1 9 5 is_stmt 1 view .LVU2
+  45              		.loc 1 9 13 is_stmt 0 view .LVU3
+  46 0006 1D23     		movs	r3, #29
+  47 0008 8DF81730 		strb	r3, [sp, #23]
+  10:Core/Src/qmc5883l.c ****     if (HAL_I2C_Mem_Write(dev->i2c, (dev->addr << 1), QMC5883L_CONTROL_1, 1, &qmc_config, 1, 100) !
+  48              		.loc 1 10 5 is_stmt 1 view .LVU4
+ARM GAS  /tmp/nix-shell.XhVtm4/ccmbBmE5.s 			page 2
+
+
+  49              		.loc 1 10 41 is_stmt 0 view .LVU5
+  50 000c 8188     		ldrh	r1, [r0, #4]
+  51              		.loc 1 10 9 view .LVU6
+  52 000e 4900     		lsls	r1, r1, #1
+  53 0010 89B2     		uxth	r1, r1
+  54 0012 6423     		movs	r3, #100
+  55 0014 0293     		str	r3, [sp, #8]
+  56 0016 0123     		movs	r3, #1
+  57 0018 0193     		str	r3, [sp, #4]
+  58 001a 0DF11702 		add	r2, sp, #23
+  59 001e 0092     		str	r2, [sp]
+  60 0020 0922     		movs	r2, #9
+  61 0022 0068     		ldr	r0, [r0]
+  62              	.LVL1:
+  63              		.loc 1 10 9 view .LVU7
+  64 0024 FFF7FEFF 		bl	HAL_I2C_Mem_Write
+  65              	.LVL2:
+  66              		.loc 1 10 8 discriminator 1 view .LVU8
+  67 0028 10B1     		cbz	r0, .L6
+  11:Core/Src/qmc5883l.c ****         return false;
+  68              		.loc 1 11 16 view .LVU9
+  69 002a 0020     		movs	r0, #0
+  70              	.L2:
+  12:Core/Src/qmc5883l.c ****     }
+  13:Core/Src/qmc5883l.c **** 
+  14:Core/Src/qmc5883l.c ****     uint8_t qmc_period = 0x01;
+  15:Core/Src/qmc5883l.c ****     if (HAL_I2C_Mem_Write(dev->i2c, (dev->addr << 1), QMC5883L_SET_RESET, 1, &qmc_period, 1, 100) !
+  16:Core/Src/qmc5883l.c ****         return false;
+  17:Core/Src/qmc5883l.c ****     }
+  18:Core/Src/qmc5883l.c ****     return true;
+  19:Core/Src/qmc5883l.c **** }
+  71              		.loc 1 19 1 view .LVU10
+  72 002c 06B0     		add	sp, sp, #24
+  73              	.LCFI2:
+  74              		.cfi_remember_state
+  75              		.cfi_def_cfa_offset 8
+  76              		@ sp needed
+  77 002e 10BD     		pop	{r4, pc}
+  78              	.LVL3:
+  79              	.L6:
+  80              	.LCFI3:
+  81              		.cfi_restore_state
+  14:Core/Src/qmc5883l.c ****     if (HAL_I2C_Mem_Write(dev->i2c, (dev->addr << 1), QMC5883L_SET_RESET, 1, &qmc_period, 1, 100) !
+  82              		.loc 1 14 5 is_stmt 1 view .LVU11
+  14:Core/Src/qmc5883l.c ****     if (HAL_I2C_Mem_Write(dev->i2c, (dev->addr << 1), QMC5883L_SET_RESET, 1, &qmc_period, 1, 100) !
+  83              		.loc 1 14 13 is_stmt 0 view .LVU12
+  84 0030 0123     		movs	r3, #1
+  85 0032 8DF81630 		strb	r3, [sp, #22]
+  15:Core/Src/qmc5883l.c ****         return false;
+  86              		.loc 1 15 5 is_stmt 1 view .LVU13
+  15:Core/Src/qmc5883l.c ****         return false;
+  87              		.loc 1 15 41 is_stmt 0 view .LVU14
+  88 0036 A188     		ldrh	r1, [r4, #4]
+  15:Core/Src/qmc5883l.c ****         return false;
+  89              		.loc 1 15 9 view .LVU15
+  90 0038 9940     		lsls	r1, r1, r3
+  91 003a 89B2     		uxth	r1, r1
+ARM GAS  /tmp/nix-shell.XhVtm4/ccmbBmE5.s 			page 3
+
+
+  92 003c 6422     		movs	r2, #100
+  93 003e 0292     		str	r2, [sp, #8]
+  94 0040 0193     		str	r3, [sp, #4]
+  95 0042 0DF11602 		add	r2, sp, #22
+  96 0046 0092     		str	r2, [sp]
+  97 0048 0B22     		movs	r2, #11
+  98 004a 2068     		ldr	r0, [r4]
+  99 004c FFF7FEFF 		bl	HAL_I2C_Mem_Write
+ 100              	.LVL4:
+  15:Core/Src/qmc5883l.c ****         return false;
+ 101              		.loc 1 15 8 discriminator 1 view .LVU16
+ 102 0050 08B9     		cbnz	r0, .L4
+  18:Core/Src/qmc5883l.c **** }
+ 103              		.loc 1 18 12 view .LVU17
+ 104 0052 0120     		movs	r0, #1
+ 105 0054 EAE7     		b	.L2
+ 106              	.L4:
+  16:Core/Src/qmc5883l.c ****     }
+ 107              		.loc 1 16 16 view .LVU18
+ 108 0056 0020     		movs	r0, #0
+ 109 0058 E8E7     		b	.L2
+ 110              		.cfi_endproc
+ 111              	.LFE220:
+ 113              		.section	.text.qmc5883l_read_data,"ax",%progbits
+ 114              		.align	1
+ 115              		.global	qmc5883l_read_data
+ 116              		.syntax unified
+ 117              		.thumb
+ 118              		.thumb_func
+ 120              	qmc5883l_read_data:
+ 121              	.LVL5:
+ 122              	.LFB221:
+  20:Core/Src/qmc5883l.c **** 
+  21:Core/Src/qmc5883l.c **** bool qmc5883l_read_data(qmc5883l_t *dev, qmc5883l_data_t *data) {
+ 123              		.loc 1 21 65 is_stmt 1 view -0
+ 124              		.cfi_startproc
+ 125              		@ args = 0, pretend = 0, frame = 8
+ 126              		@ frame_needed = 0, uses_anonymous_args = 0
+ 127              		.loc 1 21 65 is_stmt 0 view .LVU20
+ 128 0000 10B5     		push	{r4, lr}
+ 129              	.LCFI4:
+ 130              		.cfi_def_cfa_offset 8
+ 131              		.cfi_offset 4, -8
+ 132              		.cfi_offset 14, -4
+ 133 0002 86B0     		sub	sp, sp, #24
+ 134              	.LCFI5:
+ 135              		.cfi_def_cfa_offset 32
+ 136 0004 0C46     		mov	r4, r1
+  22:Core/Src/qmc5883l.c ****     uint8_t mag_buf[6];
+ 137              		.loc 1 22 5 is_stmt 1 view .LVU21
+  23:Core/Src/qmc5883l.c ****     if (HAL_I2C_Mem_Read(dev->i2c, (dev->addr << 1), QMC5883L_DATA_X_LSB, 1, mag_buf, 6, 100) != HA
+ 138              		.loc 1 23 5 view .LVU22
+ 139              		.loc 1 23 40 is_stmt 0 view .LVU23
+ 140 0006 8388     		ldrh	r3, [r0, #4]
+ 141              		.loc 1 23 9 view .LVU24
+ 142 0008 5B00     		lsls	r3, r3, #1
+ 143 000a 99B2     		uxth	r1, r3
+ARM GAS  /tmp/nix-shell.XhVtm4/ccmbBmE5.s 			page 4
+
+
+ 144              	.LVL6:
+ 145              		.loc 1 23 9 view .LVU25
+ 146 000c 6423     		movs	r3, #100
+ 147 000e 0293     		str	r3, [sp, #8]
+ 148 0010 0623     		movs	r3, #6
+ 149 0012 0193     		str	r3, [sp, #4]
+ 150 0014 04AB     		add	r3, sp, #16
+ 151 0016 0093     		str	r3, [sp]
+ 152 0018 0123     		movs	r3, #1
+ 153 001a 0022     		movs	r2, #0
+ 154 001c 0068     		ldr	r0, [r0]
+ 155              	.LVL7:
+ 156              		.loc 1 23 9 view .LVU26
+ 157 001e FFF7FEFF 		bl	HAL_I2C_Mem_Read
+ 158              	.LVL8:
+ 159              		.loc 1 23 8 discriminator 1 view .LVU27
+ 160 0022 B8B9     		cbnz	r0, .L9
+  24:Core/Src/qmc5883l.c ****         return false;
+  25:Core/Src/qmc5883l.c ****     }
+  26:Core/Src/qmc5883l.c **** 
+  27:Core/Src/qmc5883l.c ****     // QMC sends LSB first
+  28:Core/Src/qmc5883l.c ****     data->mag_x = (int16_t)((mag_buf[1] << 8) | mag_buf[0]);
+ 161              		.loc 1 28 5 is_stmt 1 view .LVU28
+ 162              		.loc 1 28 37 is_stmt 0 view .LVU29
+ 163 0024 9DF81120 		ldrb	r2, [sp, #17]	@ zero_extendqisi2
+ 164              		.loc 1 28 56 view .LVU30
+ 165 0028 9DF81030 		ldrb	r3, [sp, #16]	@ zero_extendqisi2
+ 166              		.loc 1 28 19 view .LVU31
+ 167 002c 43EA0223 		orr	r3, r3, r2, lsl #8
+ 168              		.loc 1 28 17 view .LVU32
+ 169 0030 2380     		strh	r3, [r4]	@ movhi
+  29:Core/Src/qmc5883l.c ****     data->mag_y = (int16_t)((mag_buf[3] << 8) | mag_buf[2]);
+ 170              		.loc 1 29 5 is_stmt 1 view .LVU33
+ 171              		.loc 1 29 37 is_stmt 0 view .LVU34
+ 172 0032 9DF81320 		ldrb	r2, [sp, #19]	@ zero_extendqisi2
+ 173              		.loc 1 29 56 view .LVU35
+ 174 0036 9DF81230 		ldrb	r3, [sp, #18]	@ zero_extendqisi2
+ 175              		.loc 1 29 19 view .LVU36
+ 176 003a 43EA0223 		orr	r3, r3, r2, lsl #8
+ 177              		.loc 1 29 17 view .LVU37
+ 178 003e 6380     		strh	r3, [r4, #2]	@ movhi
+  30:Core/Src/qmc5883l.c ****     data->mag_z = (int16_t)((mag_buf[5] << 8) | mag_buf[4]);
+ 179              		.loc 1 30 5 is_stmt 1 view .LVU38
+ 180              		.loc 1 30 37 is_stmt 0 view .LVU39
+ 181 0040 9DF81520 		ldrb	r2, [sp, #21]	@ zero_extendqisi2
+ 182              		.loc 1 30 56 view .LVU40
+ 183 0044 9DF81430 		ldrb	r3, [sp, #20]	@ zero_extendqisi2
+ 184              		.loc 1 30 19 view .LVU41
+ 185 0048 43EA0223 		orr	r3, r3, r2, lsl #8
+ 186              		.loc 1 30 17 view .LVU42
+ 187 004c A380     		strh	r3, [r4, #4]	@ movhi
+  31:Core/Src/qmc5883l.c **** 
+  32:Core/Src/qmc5883l.c ****     return true;
+ 188              		.loc 1 32 5 is_stmt 1 view .LVU43
+ 189              		.loc 1 32 12 is_stmt 0 view .LVU44
+ 190 004e 0120     		movs	r0, #1
+ 191              	.L8:
+ARM GAS  /tmp/nix-shell.XhVtm4/ccmbBmE5.s 			page 5
+
+
+  33:Core/Src/qmc5883l.c **** }
+ 192              		.loc 1 33 1 view .LVU45
+ 193 0050 06B0     		add	sp, sp, #24
+ 194              	.LCFI6:
+ 195              		.cfi_remember_state
+ 196              		.cfi_def_cfa_offset 8
+ 197              		@ sp needed
+ 198 0052 10BD     		pop	{r4, pc}
+ 199              	.LVL9:
+ 200              	.L9:
+ 201              	.LCFI7:
+ 202              		.cfi_restore_state
+  24:Core/Src/qmc5883l.c ****     }
+ 203              		.loc 1 24 16 view .LVU46
+ 204 0054 0020     		movs	r0, #0
+ 205 0056 FBE7     		b	.L8
+ 206              		.cfi_endproc
+ 207              	.LFE221:
+ 209              		.text
+ 210              	.Letext0:
+ 211              		.file 2 "/nix/store/3y7lyg1ykgxhlb9sa5iy0gb8hnshb302-gcc-arm-embedded-15.2.rel1/arm-none-eabi/incl
+ 212              		.file 3 "/nix/store/3y7lyg1ykgxhlb9sa5iy0gb8hnshb302-gcc-arm-embedded-15.2.rel1/arm-none-eabi/incl
+ 213              		.file 4 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f411xe.h"
+ 214              		.file 5 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_def.h"
+ 215              		.file 6 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_dma.h"
+ 216              		.file 7 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_i2c.h"
+ 217              		.file 8 "Core/Inc/qmc5883l.h"
+ARM GAS  /tmp/nix-shell.XhVtm4/ccmbBmE5.s 			page 6
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 qmc5883l.c
+/tmp/nix-shell.XhVtm4/ccmbBmE5.s:21     .text.qmc5883l_init:00000000 $t
+/tmp/nix-shell.XhVtm4/ccmbBmE5.s:27     .text.qmc5883l_init:00000000 qmc5883l_init
+/tmp/nix-shell.XhVtm4/ccmbBmE5.s:114    .text.qmc5883l_read_data:00000000 $t
+/tmp/nix-shell.XhVtm4/ccmbBmE5.s:120    .text.qmc5883l_read_data:00000000 qmc5883l_read_data
+
+UNDEFINED SYMBOLS
+HAL_I2C_Mem_Write
+HAL_I2C_Mem_Read

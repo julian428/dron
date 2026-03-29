@@ -1,0 +1,971 @@
+ARM GAS  /tmp/nix-shell.XhVtm4/ccj7IB2e.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"vl53l5cx_plugin_detection_thresholds.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.file 1 "Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.
+  20              		.section	.text.vl53l5cx_get_detection_thresholds_enable,"ax",%progbits
+  21              		.align	1
+  22              		.global	vl53l5cx_get_detection_thresholds_enable
+  23              		.syntax unified
+  24              		.thumb
+  25              		.thumb_func
+  27              	vl53l5cx_get_detection_thresholds_enable:
+  28              	.LVL0:
+  29              	.LFB220:
+   1:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** /**
+   2:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c ****   *
+   3:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c ****   * Copyright (c) 2021 STMicroelectronics.
+   4:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c ****   * All rights reserved.
+   5:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c ****   *
+   6:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c ****   * This software is licensed under terms that can be found in the LICENSE file
+   7:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c ****   * in the root directory of this software component.
+   8:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c ****   * If no LICENSE file comes with this software, it is provided AS-IS.
+   9:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c ****   *
+  10:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c ****   ******************************************************************************
+  11:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c ****   */
+  12:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 
+  13:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** #include "vl53l5cx_plugin_detection_thresholds.h"
+  14:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 
+  15:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** uint8_t vl53l5cx_get_detection_thresholds_enable(
+  16:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 		VL53L5CX_Configuration		*p_dev,
+  17:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 		uint8_t				*p_enabled)
+  18:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** {
+  30              		.loc 1 18 1 view -0
+  31              		.cfi_startproc
+  32              		@ args = 0, pretend = 0, frame = 0
+  33              		@ frame_needed = 0, uses_anonymous_args = 0
+  34              		.loc 1 18 1 is_stmt 0 view .LVU1
+  35 0000 38B5     		push	{r3, r4, r5, lr}
+  36              	.LCFI0:
+  37              		.cfi_def_cfa_offset 16
+  38              		.cfi_offset 3, -16
+  39              		.cfi_offset 4, -12
+  40              		.cfi_offset 5, -8
+ARM GAS  /tmp/nix-shell.XhVtm4/ccj7IB2e.s 			page 2
+
+
+  41              		.cfi_offset 14, -4
+  42 0002 0446     		mov	r4, r0
+  43 0004 0D46     		mov	r5, r1
+  19:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 	uint8_t status = VL53L5CX_STATUS_OK;
+  44              		.loc 1 19 2 is_stmt 1 view .LVU2
+  45              	.LVL1:
+  20:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 
+  21:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 	status |= vl53l5cx_dci_read_data(p_dev, (uint8_t*)p_dev->temp_buffer,
+  46              		.loc 1 21 2 view .LVU3
+  47              		.loc 1 21 12 is_stmt 0 view .LVU4
+  48 0006 0823     		movs	r3, #8
+  49 0008 4BF2E062 		movw	r2, #46816
+  50 000c 00F5A161 		add	r1, r0, #1288
+  51              	.LVL2:
+  52              		.loc 1 21 12 view .LVU5
+  53 0010 FFF7FEFF 		bl	vl53l5cx_dci_read_data
+  54              	.LVL3:
+  22:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 			VL53L5CX_DCI_DET_THRESH_GLOBAL_CONFIG, 8);
+  23:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 	*p_enabled = p_dev->temp_buffer[0x1];
+  55              		.loc 1 23 2 is_stmt 1 view .LVU6
+  56              		.loc 1 23 33 is_stmt 0 view .LVU7
+  57 0014 94F80935 		ldrb	r3, [r4, #1289]	@ zero_extendqisi2
+  58              		.loc 1 23 13 view .LVU8
+  59 0018 2B70     		strb	r3, [r5]
+  24:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 
+  25:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 	return status;
+  60              		.loc 1 25 2 is_stmt 1 view .LVU9
+  26:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** }
+  61              		.loc 1 26 1 is_stmt 0 view .LVU10
+  62 001a 38BD     		pop	{r3, r4, r5, pc}
+  63              		.loc 1 26 1 view .LVU11
+  64              		.cfi_endproc
+  65              	.LFE220:
+  67              		.section	.text.vl53l5cx_set_detection_thresholds_enable,"ax",%progbits
+  68              		.align	1
+  69              		.global	vl53l5cx_set_detection_thresholds_enable
+  70              		.syntax unified
+  71              		.thumb
+  72              		.thumb_func
+  74              	vl53l5cx_set_detection_thresholds_enable:
+  75              	.LVL4:
+  76              	.LFB221:
+  27:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 
+  28:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** uint8_t vl53l5cx_set_detection_thresholds_enable(
+  29:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 		VL53L5CX_Configuration		*p_dev,
+  30:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 		uint8_t				enabled)
+  31:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** {
+  77              		.loc 1 31 1 is_stmt 1 view -0
+  78              		.cfi_startproc
+  79              		@ args = 0, pretend = 0, frame = 8
+  80              		@ frame_needed = 0, uses_anonymous_args = 0
+  81              		.loc 1 31 1 is_stmt 0 view .LVU13
+  82 0000 70B5     		push	{r4, r5, r6, lr}
+  83              	.LCFI1:
+  84              		.cfi_def_cfa_offset 16
+  85              		.cfi_offset 4, -16
+  86              		.cfi_offset 5, -12
+ARM GAS  /tmp/nix-shell.XhVtm4/ccj7IB2e.s 			page 3
+
+
+  87              		.cfi_offset 6, -8
+  88              		.cfi_offset 14, -4
+  89 0002 86B0     		sub	sp, sp, #24
+  90              	.LCFI2:
+  91              		.cfi_def_cfa_offset 40
+  92 0004 0446     		mov	r4, r0
+  32:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 	uint8_t tmp, status = VL53L5CX_STATUS_OK;
+  93              		.loc 1 32 2 is_stmt 1 view .LVU14
+  94              	.LVL5:
+  33:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 	uint8_t grp_global_config[] = {0x01, 0x00, 0x01, 0x00};
+  95              		.loc 1 33 2 view .LVU15
+  96              		.loc 1 33 10 is_stmt 0 view .LVU16
+  97 0006 4FF00113 		mov	r3, #65537
+  98 000a 0493     		str	r3, [sp, #16]
+  34:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 
+  35:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 	if(enabled == (uint8_t)1)
+  99              		.loc 1 35 2 is_stmt 1 view .LVU17
+ 100              		.loc 1 35 4 is_stmt 0 view .LVU18
+ 101 000c 0129     		cmp	r1, #1
+ 102 000e 25D0     		beq	.L7
+  36:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 	{
+  37:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 		grp_global_config[0x01] = 0x01;
+  38:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 		tmp = 0x04;
+  39:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 	}
+  40:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 	else
+  41:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 	{
+  42:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 		grp_global_config[0x01] = 0x00;
+ 103              		.loc 1 42 3 is_stmt 1 view .LVU19
+  43:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 		tmp = 0x0C;
+ 104              		.loc 1 43 3 view .LVU20
+ 105              		.loc 1 43 7 is_stmt 0 view .LVU21
+ 106 0010 0C23     		movs	r3, #12
+ 107 0012 8DF81730 		strb	r3, [sp, #23]
+ 108              	.L5:
+  44:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 	}
+  45:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 
+  46:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 	/* Set global interrupt config */
+  47:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 	status |= vl53l5cx_dci_replace_data(p_dev, p_dev->temp_buffer,
+ 109              		.loc 1 47 2 is_stmt 1 view .LVU22
+ 110              		.loc 1 47 50 is_stmt 0 view .LVU23
+ 111 0016 04F5A165 		add	r5, r4, #1288
+ 112              		.loc 1 47 12 view .LVU24
+ 113 001a 0023     		movs	r3, #0
+ 114 001c 0293     		str	r3, [sp, #8]
+ 115 001e 0423     		movs	r3, #4
+ 116 0020 0193     		str	r3, [sp, #4]
+ 117 0022 04AB     		add	r3, sp, #16
+ 118 0024 0093     		str	r3, [sp]
+ 119 0026 0823     		movs	r3, #8
+ 120 0028 4BF2E062 		movw	r2, #46816
+ 121 002c 2946     		mov	r1, r5
+ 122              	.LVL6:
+ 123              		.loc 1 47 12 view .LVU25
+ 124 002e 2046     		mov	r0, r4
+ 125              	.LVL7:
+ 126              		.loc 1 47 12 view .LVU26
+ 127 0030 FFF7FEFF 		bl	vl53l5cx_dci_replace_data
+ARM GAS  /tmp/nix-shell.XhVtm4/ccj7IB2e.s 			page 4
+
+
+ 128              	.LVL8:
+ 129 0034 0646     		mov	r6, r0
+ 130              	.LVL9:
+  48:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 			VL53L5CX_DCI_DET_THRESH_GLOBAL_CONFIG, 8,
+  49:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 			(uint8_t*)&grp_global_config, 4, 0x00);
+  50:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 
+  51:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 	/* Update interrupt config */
+  52:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 	status |= vl53l5cx_dci_replace_data(p_dev, p_dev->temp_buffer,
+ 131              		.loc 1 52 2 is_stmt 1 view .LVU27
+ 132              		.loc 1 52 12 is_stmt 0 view .LVU28
+ 133 0036 1123     		movs	r3, #17
+ 134 0038 0293     		str	r3, [sp, #8]
+ 135 003a 0123     		movs	r3, #1
+ 136 003c 0193     		str	r3, [sp, #4]
+ 137 003e 0DF11703 		add	r3, sp, #23
+ 138 0042 0093     		str	r3, [sp]
+ 139 0044 1423     		movs	r3, #20
+ 140 0046 45F28842 		movw	r2, #21640
+ 141 004a 2946     		mov	r1, r5
+ 142 004c 2046     		mov	r0, r4
+ 143 004e FFF7FEFF 		bl	vl53l5cx_dci_replace_data
+ 144              	.LVL10:
+ 145              		.loc 1 52 9 discriminator 1 view .LVU29
+ 146 0052 3346     		mov	r3, r6
+ 147 0054 0343     		orrs	r3, r3, r0
+ 148              	.LVL11:
+  53:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 			VL53L5CX_DCI_DET_THRESH_CONFIG, 20,
+  54:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 			(uint8_t*)&tmp, 1, 0x11);
+  55:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 
+  56:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 	return status;
+ 149              		.loc 1 56 2 is_stmt 1 view .LVU30
+  57:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** }
+ 150              		.loc 1 57 1 is_stmt 0 view .LVU31
+ 151 0056 D8B2     		uxtb	r0, r3
+ 152 0058 06B0     		add	sp, sp, #24
+ 153              	.LCFI3:
+ 154              		.cfi_remember_state
+ 155              		.cfi_def_cfa_offset 16
+ 156              		@ sp needed
+ 157 005a 70BD     		pop	{r4, r5, r6, pc}
+ 158              	.LVL12:
+ 159              	.L7:
+ 160              	.LCFI4:
+ 161              		.cfi_restore_state
+  37:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 		tmp = 0x04;
+ 162              		.loc 1 37 3 is_stmt 1 view .LVU32
+  37:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 		tmp = 0x04;
+ 163              		.loc 1 37 27 is_stmt 0 view .LVU33
+ 164 005c 0123     		movs	r3, #1
+ 165 005e 8DF81130 		strb	r3, [sp, #17]
+  38:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 	}
+ 166              		.loc 1 38 3 is_stmt 1 view .LVU34
+  38:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 	}
+ 167              		.loc 1 38 7 is_stmt 0 view .LVU35
+ 168 0062 0423     		movs	r3, #4
+ 169 0064 8DF81730 		strb	r3, [sp, #23]
+ 170 0068 D5E7     		b	.L5
+ARM GAS  /tmp/nix-shell.XhVtm4/ccj7IB2e.s 			page 5
+
+
+ 171              		.cfi_endproc
+ 172              	.LFE221:
+ 174              		.section	.text.vl53l5cx_get_detection_thresholds,"ax",%progbits
+ 175              		.align	1
+ 176              		.global	vl53l5cx_get_detection_thresholds
+ 177              		.syntax unified
+ 178              		.thumb
+ 179              		.thumb_func
+ 181              	vl53l5cx_get_detection_thresholds:
+ 182              	.LVL13:
+ 183              	.LFB222:
+  58:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 
+  59:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** uint8_t vl53l5cx_get_detection_thresholds(
+  60:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 		VL53L5CX_Configuration			*p_dev,
+  61:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 		VL53L5CX_DetectionThresholds	*p_thresholds)
+  62:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** {
+ 184              		.loc 1 62 1 is_stmt 1 view -0
+ 185              		.cfi_startproc
+ 186              		@ args = 0, pretend = 0, frame = 0
+ 187              		@ frame_needed = 0, uses_anonymous_args = 0
+ 188              		.loc 1 62 1 is_stmt 0 view .LVU37
+ 189 0000 F8B5     		push	{r3, r4, r5, r6, r7, lr}
+ 190              	.LCFI5:
+ 191              		.cfi_def_cfa_offset 24
+ 192              		.cfi_offset 3, -24
+ 193              		.cfi_offset 4, -20
+ 194              		.cfi_offset 5, -16
+ 195              		.cfi_offset 6, -12
+ 196              		.cfi_offset 7, -8
+ 197              		.cfi_offset 14, -4
+ 198 0002 0C46     		mov	r4, r1
+  63:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 	uint8_t i, status = VL53L5CX_STATUS_OK;
+ 199              		.loc 1 63 2 is_stmt 1 view .LVU38
+ 200              	.LVL14:
+  64:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 
+  65:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 	/* Get thresholds configuration */
+  66:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 	status |= vl53l5cx_dci_read_data(p_dev, (uint8_t*)p_thresholds,
+ 201              		.loc 1 66 2 view .LVU39
+ 202              		.loc 1 66 12 is_stmt 0 view .LVU40
+ 203 0004 4FF44073 		mov	r3, #768
+ 204 0008 4BF2E862 		movw	r2, #46824
+ 205 000c FFF7FEFF 		bl	vl53l5cx_dci_read_data
+ 206              	.LVL15:
+ 207              		.loc 1 66 12 view .LVU41
+ 208 0010 0746     		mov	r7, r0
+ 209              	.LVL16:
+  67:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 			VL53L5CX_DCI_DET_THRESH_START, 
+  68:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c ****                         (uint16_t)VL53L5CX_NB_THRESHOLDS
+  69:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 			*(uint16_t)sizeof(VL53L5CX_DetectionThresholds));
+  70:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 
+  71:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 	for(i = 0; i < (uint8_t)VL53L5CX_NB_THRESHOLDS; i++)
+ 210              		.loc 1 71 2 is_stmt 1 view .LVU42
+ 211              		.loc 1 71 8 is_stmt 0 view .LVU43
+ 212 0012 0023     		movs	r3, #0
+ 213              		.loc 1 71 2 view .LVU44
+ 214 0014 1FE0     		b	.L9
+ 215              	.LVL17:
+ARM GAS  /tmp/nix-shell.XhVtm4/ccj7IB2e.s 			page 6
+
+
+ 216              	.L11:
+  72:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 	{
+  73:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 		switch(p_thresholds[i].measurement)
+ 217              		.loc 1 73 3 view .LVU45
+ 218 0016 BCF10D0F 		cmp	ip, #13
+ 219 001a 76D0     		beq	.L16
+ 220 001c BCF1130F 		cmp	ip, #19
+ 221 0020 17D1     		bne	.L15
+  74:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 		{
+  75:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 			case VL53L5CX_DISTANCE_MM:
+  76:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				p_thresholds[i].param_low_thresh  /= 4;
+  77:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				p_thresholds[i].param_high_thresh /= 4;
+  78:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				break;
+  79:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 			case VL53L5CX_SIGNAL_PER_SPAD_KCPS:
+  80:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				p_thresholds[i].param_low_thresh  /= 2048;
+  81:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				p_thresholds[i].param_high_thresh /= 2048;
+  82:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				break;
+  83:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 			case VL53L5CX_RANGE_SIGMA_MM:
+  84:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				p_thresholds[i].param_low_thresh  /= 128;
+  85:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				p_thresholds[i].param_high_thresh /= 128;
+  86:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				break;
+  87:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 			case VL53L5CX_AMBIENT_PER_SPAD_KCPS:
+  88:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				p_thresholds[i].param_low_thresh  /= 2048;
+  89:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				p_thresholds[i].param_high_thresh /= 2048;
+  90:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				break;
+  91:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 			case VL53L5CX_NB_SPADS_ENABLED:
+  92:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				p_thresholds[i].param_low_thresh  /= 256;
+  93:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				p_thresholds[i].param_high_thresh /= 256;
+  94:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				break;
+  95:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 			case VL53L5CX_MOTION_INDICATOR:
+  96:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				p_thresholds[i].param_low_thresh  /= 65535;
+ 222              		.loc 1 96 5 is_stmt 1 view .LVU46
+ 223              		.loc 1 96 20 is_stmt 0 view .LVU47
+ 224 0022 54F80E10 		ldr	r1, [r4, lr]
+ 225              		.loc 1 96 39 view .LVU48
+ 226 0026 4248     		ldr	r0, .L40
+ 227 0028 80FB0165 		smull	r6, r5, r0, r1
+ 228 002c 0D44     		add	r5, r5, r1
+ 229 002e C917     		asrs	r1, r1, #31
+ 230 0030 C1EBE531 		rsb	r1, r1, r5, asr #15
+ 231 0034 44F80E10 		str	r1, [r4, lr]
+  97:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				p_thresholds[i].param_high_thresh /= 65535;
+ 232              		.loc 1 97 5 is_stmt 1 view .LVU49
+ 233              		.loc 1 97 20 is_stmt 0 view .LVU50
+ 234 0038 5168     		ldr	r1, [r2, #4]
+ 235              		.loc 1 97 39 view .LVU51
+ 236 003a 80FB015C 		smull	r5, ip, r0, r1
+ 237 003e 8C44     		add	ip, ip, r1
+ 238 0040 C917     		asrs	r1, r1, #31
+ 239 0042 C1EBEC31 		rsb	r1, r1, ip, asr #15
+ 240 0046 5160     		str	r1, [r2, #4]
+  98:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				break;
+ 241              		.loc 1 98 5 is_stmt 1 view .LVU52
+ 242 0048 03E0     		b	.L15
+ 243              	.L31:
+  76:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				p_thresholds[i].param_high_thresh /= 4;
+ 244              		.loc 1 76 39 is_stmt 0 view .LVU53
+ARM GAS  /tmp/nix-shell.XhVtm4/ccj7IB2e.s 			page 7
+
+
+ 245 004a 0331     		adds	r1, r1, #3
+ 246 004c 1EE0     		b	.L18
+ 247              	.L19:
+  77:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				break;
+ 248              		.loc 1 77 39 view .LVU54
+ 249 004e 8910     		asrs	r1, r1, #2
+ 250 0050 5160     		str	r1, [r2, #4]
+  78:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 			case VL53L5CX_SIGNAL_PER_SPAD_KCPS:
+ 251              		.loc 1 78 5 is_stmt 1 view .LVU55
+ 252              	.L15:
+  71:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 	{
+ 253              		.loc 1 71 51 discriminator 2 view .LVU56
+ 254 0052 0133     		adds	r3, r3, #1
+ 255              	.LVL18:
+  71:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 	{
+ 256              		.loc 1 71 51 is_stmt 0 discriminator 2 view .LVU57
+ 257 0054 DBB2     		uxtb	r3, r3
+ 258              	.LVL19:
+ 259              	.L9:
+  71:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 	{
+ 260              		.loc 1 71 15 is_stmt 1 discriminator 1 view .LVU58
+ 261 0056 3F2B     		cmp	r3, #63
+ 262 0058 68D8     		bhi	.L30
+  73:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 		{
+ 263              		.loc 1 73 3 view .LVU59
+  73:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 		{
+ 264              		.loc 1 73 22 is_stmt 0 view .LVU60
+ 265 005a 03EB4302 		add	r2, r3, r3, lsl #1
+ 266 005e 4FEA820E 		lsl	lr, r2, #2
+ 267 0062 04EB8202 		add	r2, r4, r2, lsl #2
+  73:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 		{
+ 268              		.loc 1 73 25 view .LVU61
+ 269 0066 92F808C0 		ldrb	ip, [r2, #8]	@ zero_extendqisi2
+  73:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 		{
+ 270              		.loc 1 73 3 view .LVU62
+ 271 006a BCF1080F 		cmp	ip, #8
+ 272 006e 39D0     		beq	.L10
+ 273 0070 D1D8     		bhi	.L11
+ 274 0072 BCF1020F 		cmp	ip, #2
+ 275 0076 11D0     		beq	.L12
+ 276 0078 BCF1040F 		cmp	ip, #4
+ 277 007c 21D0     		beq	.L13
+ 278 007e BCF1010F 		cmp	ip, #1
+ 279 0082 E6D1     		bne	.L15
+  76:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				p_thresholds[i].param_high_thresh /= 4;
+ 280              		.loc 1 76 5 is_stmt 1 view .LVU63
+  76:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				p_thresholds[i].param_high_thresh /= 4;
+ 281              		.loc 1 76 20 is_stmt 0 view .LVU64
+ 282 0084 54F80E10 		ldr	r1, [r4, lr]
+  76:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				p_thresholds[i].param_high_thresh /= 4;
+ 283              		.loc 1 76 39 view .LVU65
+ 284 0088 0029     		cmp	r1, #0
+ 285 008a DEDB     		blt	.L31
+ 286              	.L18:
+ 287 008c 8910     		asrs	r1, r1, #2
+ 288 008e 44F80E10 		str	r1, [r4, lr]
+  77:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				break;
+ARM GAS  /tmp/nix-shell.XhVtm4/ccj7IB2e.s 			page 8
+
+
+ 289              		.loc 1 77 5 is_stmt 1 view .LVU66
+  77:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				break;
+ 290              		.loc 1 77 20 is_stmt 0 view .LVU67
+ 291 0092 5168     		ldr	r1, [r2, #4]
+  77:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				break;
+ 292              		.loc 1 77 39 view .LVU68
+ 293 0094 0029     		cmp	r1, #0
+ 294 0096 DADA     		bge	.L19
+ 295 0098 0331     		adds	r1, r1, #3
+ 296 009a D8E7     		b	.L19
+ 297              	.L12:
+  80:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				p_thresholds[i].param_high_thresh /= 2048;
+ 298              		.loc 1 80 5 is_stmt 1 view .LVU69
+  80:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				p_thresholds[i].param_high_thresh /= 2048;
+ 299              		.loc 1 80 20 is_stmt 0 view .LVU70
+ 300 009c 54F80E10 		ldr	r1, [r4, lr]
+  80:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				p_thresholds[i].param_high_thresh /= 2048;
+ 301              		.loc 1 80 39 view .LVU71
+ 302 00a0 0029     		cmp	r1, #0
+ 303 00a2 08DB     		blt	.L32
+ 304              	.L20:
+ 305 00a4 C912     		asrs	r1, r1, #11
+ 306 00a6 44F80E10 		str	r1, [r4, lr]
+  81:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				break;
+ 307              		.loc 1 81 5 is_stmt 1 view .LVU72
+  81:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				break;
+ 308              		.loc 1 81 20 is_stmt 0 view .LVU73
+ 309 00aa 5168     		ldr	r1, [r2, #4]
+  81:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				break;
+ 310              		.loc 1 81 39 view .LVU74
+ 311 00ac 0029     		cmp	r1, #0
+ 312 00ae 05DB     		blt	.L33
+ 313              	.L21:
+ 314 00b0 C912     		asrs	r1, r1, #11
+ 315 00b2 5160     		str	r1, [r2, #4]
+  82:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 			case VL53L5CX_RANGE_SIGMA_MM:
+ 316              		.loc 1 82 5 is_stmt 1 view .LVU75
+ 317 00b4 CDE7     		b	.L15
+ 318              	.L32:
+  80:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				p_thresholds[i].param_high_thresh /= 2048;
+ 319              		.loc 1 80 39 is_stmt 0 view .LVU76
+ 320 00b6 01F2FF71 		addw	r1, r1, #2047
+ 321 00ba F3E7     		b	.L20
+ 322              	.L33:
+  81:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				break;
+ 323              		.loc 1 81 39 view .LVU77
+ 324 00bc 01F2FF71 		addw	r1, r1, #2047
+ 325 00c0 F6E7     		b	.L21
+ 326              	.L13:
+  84:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				p_thresholds[i].param_high_thresh /= 128;
+ 327              		.loc 1 84 5 is_stmt 1 view .LVU78
+  84:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				p_thresholds[i].param_high_thresh /= 128;
+ 328              		.loc 1 84 20 is_stmt 0 view .LVU79
+ 329 00c2 54F80E10 		ldr	r1, [r4, lr]
+  84:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				p_thresholds[i].param_high_thresh /= 128;
+ 330              		.loc 1 84 39 view .LVU80
+ 331 00c6 0029     		cmp	r1, #0
+ARM GAS  /tmp/nix-shell.XhVtm4/ccj7IB2e.s 			page 9
+
+
+ 332 00c8 08DB     		blt	.L34
+ 333              	.L22:
+ 334 00ca C911     		asrs	r1, r1, #7
+ 335 00cc 44F80E10 		str	r1, [r4, lr]
+  85:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				break;
+ 336              		.loc 1 85 5 is_stmt 1 view .LVU81
+  85:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				break;
+ 337              		.loc 1 85 20 is_stmt 0 view .LVU82
+ 338 00d0 5168     		ldr	r1, [r2, #4]
+  85:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				break;
+ 339              		.loc 1 85 39 view .LVU83
+ 340 00d2 0029     		cmp	r1, #0
+ 341 00d4 04DB     		blt	.L35
+ 342              	.L23:
+ 343 00d6 C911     		asrs	r1, r1, #7
+ 344 00d8 5160     		str	r1, [r2, #4]
+  86:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 			case VL53L5CX_AMBIENT_PER_SPAD_KCPS:
+ 345              		.loc 1 86 5 is_stmt 1 view .LVU84
+ 346 00da BAE7     		b	.L15
+ 347              	.L34:
+  84:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				p_thresholds[i].param_high_thresh /= 128;
+ 348              		.loc 1 84 39 is_stmt 0 view .LVU85
+ 349 00dc 7F31     		adds	r1, r1, #127
+ 350 00de F4E7     		b	.L22
+ 351              	.L35:
+  85:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				break;
+ 352              		.loc 1 85 39 view .LVU86
+ 353 00e0 7F31     		adds	r1, r1, #127
+ 354 00e2 F8E7     		b	.L23
+ 355              	.L10:
+  88:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				p_thresholds[i].param_high_thresh /= 2048;
+ 356              		.loc 1 88 5 is_stmt 1 view .LVU87
+  88:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				p_thresholds[i].param_high_thresh /= 2048;
+ 357              		.loc 1 88 20 is_stmt 0 view .LVU88
+ 358 00e4 54F80E10 		ldr	r1, [r4, lr]
+  88:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				p_thresholds[i].param_high_thresh /= 2048;
+ 359              		.loc 1 88 39 view .LVU89
+ 360 00e8 0029     		cmp	r1, #0
+ 361 00ea 08DB     		blt	.L36
+ 362              	.L24:
+ 363 00ec C912     		asrs	r1, r1, #11
+ 364 00ee 44F80E10 		str	r1, [r4, lr]
+  89:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				break;
+ 365              		.loc 1 89 5 is_stmt 1 view .LVU90
+  89:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				break;
+ 366              		.loc 1 89 20 is_stmt 0 view .LVU91
+ 367 00f2 5168     		ldr	r1, [r2, #4]
+  89:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				break;
+ 368              		.loc 1 89 39 view .LVU92
+ 369 00f4 0029     		cmp	r1, #0
+ 370 00f6 05DB     		blt	.L37
+ 371              	.L25:
+ 372 00f8 C912     		asrs	r1, r1, #11
+ 373 00fa 5160     		str	r1, [r2, #4]
+  90:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 			case VL53L5CX_NB_SPADS_ENABLED:
+ 374              		.loc 1 90 5 is_stmt 1 view .LVU93
+ 375 00fc A9E7     		b	.L15
+ARM GAS  /tmp/nix-shell.XhVtm4/ccj7IB2e.s 			page 10
+
+
+ 376              	.L36:
+  88:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				p_thresholds[i].param_high_thresh /= 2048;
+ 377              		.loc 1 88 39 is_stmt 0 view .LVU94
+ 378 00fe 01F2FF71 		addw	r1, r1, #2047
+ 379 0102 F3E7     		b	.L24
+ 380              	.L37:
+  89:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				break;
+ 381              		.loc 1 89 39 view .LVU95
+ 382 0104 01F2FF71 		addw	r1, r1, #2047
+ 383 0108 F6E7     		b	.L25
+ 384              	.L16:
+  92:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				p_thresholds[i].param_high_thresh /= 256;
+ 385              		.loc 1 92 5 is_stmt 1 view .LVU96
+  92:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				p_thresholds[i].param_high_thresh /= 256;
+ 386              		.loc 1 92 20 is_stmt 0 view .LVU97
+ 387 010a 54F80E10 		ldr	r1, [r4, lr]
+  92:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				p_thresholds[i].param_high_thresh /= 256;
+ 388              		.loc 1 92 39 view .LVU98
+ 389 010e 0029     		cmp	r1, #0
+ 390 0110 08DB     		blt	.L38
+ 391              	.L26:
+ 392 0112 0912     		asrs	r1, r1, #8
+ 393 0114 44F80E10 		str	r1, [r4, lr]
+  93:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				break;
+ 394              		.loc 1 93 5 is_stmt 1 view .LVU99
+  93:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				break;
+ 395              		.loc 1 93 20 is_stmt 0 view .LVU100
+ 396 0118 5168     		ldr	r1, [r2, #4]
+  93:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				break;
+ 397              		.loc 1 93 39 view .LVU101
+ 398 011a 0029     		cmp	r1, #0
+ 399 011c 04DB     		blt	.L39
+ 400              	.L27:
+ 401 011e 0912     		asrs	r1, r1, #8
+ 402 0120 5160     		str	r1, [r2, #4]
+  94:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 			case VL53L5CX_MOTION_INDICATOR:
+ 403              		.loc 1 94 5 is_stmt 1 view .LVU102
+ 404 0122 96E7     		b	.L15
+ 405              	.L38:
+  92:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				p_thresholds[i].param_high_thresh /= 256;
+ 406              		.loc 1 92 39 is_stmt 0 view .LVU103
+ 407 0124 FF31     		adds	r1, r1, #255
+ 408 0126 F4E7     		b	.L26
+ 409              	.L39:
+  93:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				break;
+ 410              		.loc 1 93 39 view .LVU104
+ 411 0128 FF31     		adds	r1, r1, #255
+ 412 012a F8E7     		b	.L27
+ 413              	.L30:
+  99:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 			default:
+ 100:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				break;
+ 101:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 		}
+ 102:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 	}
+ 103:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 
+ 104:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 	return status;
+ 414              		.loc 1 104 2 is_stmt 1 view .LVU105
+ 105:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** }
+ARM GAS  /tmp/nix-shell.XhVtm4/ccj7IB2e.s 			page 11
+
+
+ 415              		.loc 1 105 1 is_stmt 0 view .LVU106
+ 416 012c 3846     		mov	r0, r7
+ 417 012e F8BD     		pop	{r3, r4, r5, r6, r7, pc}
+ 418              	.LVL20:
+ 419              	.L41:
+ 420              		.loc 1 105 1 view .LVU107
+ 421              		.align	2
+ 422              	.L40:
+ 423 0130 01800080 		.word	-2147450879
+ 424              		.cfi_endproc
+ 425              	.LFE222:
+ 427              		.section	.rodata.vl53l5cx_set_detection_thresholds.str1.4,"aMS",%progbits,1
+ 428              		.align	2
+ 429              	.LC0:
+ 430 0000 05050505 		.ascii	"\005\005\005\005\005\005\005\005\000"
+ 430      05050505 
+ 430      00
+ 431              		.section	.text.vl53l5cx_set_detection_thresholds,"ax",%progbits
+ 432              		.align	1
+ 433              		.global	vl53l5cx_set_detection_thresholds
+ 434              		.syntax unified
+ 435              		.thumb
+ 436              		.thumb_func
+ 438              	vl53l5cx_set_detection_thresholds:
+ 439              	.LVL21:
+ 440              	.LFB223:
+ 106:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 
+ 107:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** uint8_t vl53l5cx_set_detection_thresholds(
+ 108:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 		VL53L5CX_Configuration			*p_dev,
+ 109:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 		VL53L5CX_DetectionThresholds	*p_thresholds)
+ 110:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** {
+ 441              		.loc 1 110 1 is_stmt 1 view -0
+ 442              		.cfi_startproc
+ 443              		@ args = 0, pretend = 0, frame = 8
+ 444              		@ frame_needed = 0, uses_anonymous_args = 0
+ 445              		.loc 1 110 1 is_stmt 0 view .LVU109
+ 446 0000 70B5     		push	{r4, r5, r6, lr}
+ 447              	.LCFI6:
+ 448              		.cfi_def_cfa_offset 16
+ 449              		.cfi_offset 4, -16
+ 450              		.cfi_offset 5, -12
+ 451              		.cfi_offset 6, -8
+ 452              		.cfi_offset 14, -4
+ 453 0002 82B0     		sub	sp, sp, #8
+ 454              	.LCFI7:
+ 455              		.cfi_def_cfa_offset 24
+ 456 0004 0546     		mov	r5, r0
+ 457 0006 0C46     		mov	r4, r1
+ 111:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 	uint8_t i, status = VL53L5CX_STATUS_OK;
+ 458              		.loc 1 111 2 is_stmt 1 view .LVU110
+ 459              	.LVL22:
+ 112:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 	uint8_t grp_valid_target_cfg[] = {0x05, 0x05, 0x05, 0x05,
+ 460              		.loc 1 112 2 view .LVU111
+ 461              		.loc 1 112 10 is_stmt 0 view .LVU112
+ 462 0008 394B     		ldr	r3, .L55
+ 463 000a 93E80300 		ldm	r3, {r0, r1}
+ 464              	.LVL23:
+ARM GAS  /tmp/nix-shell.XhVtm4/ccj7IB2e.s 			page 12
+
+
+ 465              		.loc 1 112 10 view .LVU113
+ 466 000e 02AB     		add	r3, sp, #8
+ 467 0010 03E90300 		stmdb	r3, {r0, r1}
+ 113:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 					0x05, 0x05, 0x05, 0x05};
+ 114:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 
+ 115:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 	for(i = 0; i < (uint8_t) VL53L5CX_NB_THRESHOLDS; i++)
+ 468              		.loc 1 115 2 is_stmt 1 view .LVU114
+ 469              	.LVL24:
+ 470              		.loc 1 115 8 is_stmt 0 view .LVU115
+ 471 0014 0023     		movs	r3, #0
+ 472              		.loc 1 115 2 view .LVU116
+ 473 0016 1AE0     		b	.L43
+ 474              	.LVL25:
+ 475              	.L45:
+ 116:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 	{
+ 117:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 		switch(p_thresholds[i].measurement)
+ 476              		.loc 1 117 3 view .LVU117
+ 477 0018 BCF10D0F 		cmp	ip, #13
+ 478 001c 4AD0     		beq	.L50
+ 479 001e BCF1130F 		cmp	ip, #19
+ 480 0022 12D1     		bne	.L49
+ 118:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 		{
+ 119:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 			case VL53L5CX_DISTANCE_MM:
+ 120:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				p_thresholds[i].param_low_thresh  *= 4;
+ 121:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				p_thresholds[i].param_high_thresh *= 4;
+ 122:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				break;
+ 123:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 			case VL53L5CX_SIGNAL_PER_SPAD_KCPS:
+ 124:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				p_thresholds[i].param_low_thresh  *= 2048;
+ 125:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				p_thresholds[i].param_high_thresh *= 2048;
+ 126:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				break;
+ 127:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 			case VL53L5CX_RANGE_SIGMA_MM:
+ 128:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				p_thresholds[i].param_low_thresh  *= 128;
+ 129:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				p_thresholds[i].param_high_thresh *= 128;
+ 130:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				break;
+ 131:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 			case VL53L5CX_AMBIENT_PER_SPAD_KCPS:
+ 132:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				p_thresholds[i].param_low_thresh  *= 2048;
+ 133:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				p_thresholds[i].param_high_thresh *= 2048;
+ 134:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				break;
+ 135:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 			case VL53L5CX_NB_SPADS_ENABLED:
+ 136:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				p_thresholds[i].param_low_thresh  *= 256;
+ 137:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				p_thresholds[i].param_high_thresh *= 256;
+ 138:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				break;
+ 139:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 			case VL53L5CX_MOTION_INDICATOR:
+ 140:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				p_thresholds[i].param_low_thresh  *= 65535;
+ 481              		.loc 1 140 5 is_stmt 1 view .LVU118
+ 482              		.loc 1 140 20 is_stmt 0 view .LVU119
+ 483 0024 54F80E10 		ldr	r1, [r4, lr]
+ 484              		.loc 1 140 39 view .LVU120
+ 485 0028 C1EB0141 		rsb	r1, r1, r1, lsl #16
+ 486 002c 44F80E10 		str	r1, [r4, lr]
+ 141:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				p_thresholds[i].param_high_thresh *= 65535;
+ 487              		.loc 1 141 5 is_stmt 1 view .LVU121
+ 488              		.loc 1 141 20 is_stmt 0 view .LVU122
+ 489 0030 5168     		ldr	r1, [r2, #4]
+ 490              		.loc 1 141 39 view .LVU123
+ 491 0032 C1EB0141 		rsb	r1, r1, r1, lsl #16
+ 492 0036 5160     		str	r1, [r2, #4]
+ARM GAS  /tmp/nix-shell.XhVtm4/ccj7IB2e.s 			page 13
+
+
+ 142:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				break;
+ 493              		.loc 1 142 5 is_stmt 1 view .LVU124
+ 494 0038 07E0     		b	.L49
+ 495              	.L48:
+ 120:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				p_thresholds[i].param_high_thresh *= 4;
+ 496              		.loc 1 120 5 view .LVU125
+ 120:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				p_thresholds[i].param_high_thresh *= 4;
+ 497              		.loc 1 120 20 is_stmt 0 view .LVU126
+ 498 003a 54F80E10 		ldr	r1, [r4, lr]
+ 120:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				p_thresholds[i].param_high_thresh *= 4;
+ 499              		.loc 1 120 39 view .LVU127
+ 500 003e 8900     		lsls	r1, r1, #2
+ 501 0040 44F80E10 		str	r1, [r4, lr]
+ 121:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				break;
+ 502              		.loc 1 121 5 is_stmt 1 view .LVU128
+ 121:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				break;
+ 503              		.loc 1 121 20 is_stmt 0 view .LVU129
+ 504 0044 5168     		ldr	r1, [r2, #4]
+ 121:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				break;
+ 505              		.loc 1 121 39 view .LVU130
+ 506 0046 8900     		lsls	r1, r1, #2
+ 507 0048 5160     		str	r1, [r2, #4]
+ 122:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 			case VL53L5CX_SIGNAL_PER_SPAD_KCPS:
+ 508              		.loc 1 122 5 is_stmt 1 view .LVU131
+ 509              	.L49:
+ 115:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 	{
+ 510              		.loc 1 115 52 discriminator 2 view .LVU132
+ 511 004a 0133     		adds	r3, r3, #1
+ 512              	.LVL26:
+ 115:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 	{
+ 513              		.loc 1 115 52 is_stmt 0 discriminator 2 view .LVU133
+ 514 004c DBB2     		uxtb	r3, r3
+ 515              	.LVL27:
+ 516              	.L43:
+ 115:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 	{
+ 517              		.loc 1 115 15 is_stmt 1 discriminator 1 view .LVU134
+ 518 004e 3F2B     		cmp	r3, #63
+ 519 0050 39D8     		bhi	.L54
+ 117:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 		{
+ 520              		.loc 1 117 3 view .LVU135
+ 117:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 		{
+ 521              		.loc 1 117 22 is_stmt 0 view .LVU136
+ 522 0052 03EB4302 		add	r2, r3, r3, lsl #1
+ 523 0056 4FEA820E 		lsl	lr, r2, #2
+ 524 005a 04EB8202 		add	r2, r4, r2, lsl #2
+ 117:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 		{
+ 525              		.loc 1 117 25 view .LVU137
+ 526 005e 92F808C0 		ldrb	ip, [r2, #8]	@ zero_extendqisi2
+ 117:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 		{
+ 527              		.loc 1 117 3 view .LVU138
+ 528 0062 BCF1080F 		cmp	ip, #8
+ 529 0066 1CD0     		beq	.L44
+ 530 0068 D6D8     		bhi	.L45
+ 531 006a BCF1020F 		cmp	ip, #2
+ 532 006e 06D0     		beq	.L46
+ 533 0070 BCF1040F 		cmp	ip, #4
+ 534 0074 0CD0     		beq	.L47
+ARM GAS  /tmp/nix-shell.XhVtm4/ccj7IB2e.s 			page 14
+
+
+ 535 0076 BCF1010F 		cmp	ip, #1
+ 536 007a DED0     		beq	.L48
+ 537 007c E5E7     		b	.L49
+ 538              	.L46:
+ 124:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				p_thresholds[i].param_high_thresh *= 2048;
+ 539              		.loc 1 124 5 is_stmt 1 view .LVU139
+ 124:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				p_thresholds[i].param_high_thresh *= 2048;
+ 540              		.loc 1 124 20 is_stmt 0 view .LVU140
+ 541 007e 54F80E10 		ldr	r1, [r4, lr]
+ 124:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				p_thresholds[i].param_high_thresh *= 2048;
+ 542              		.loc 1 124 39 view .LVU141
+ 543 0082 C902     		lsls	r1, r1, #11
+ 544 0084 44F80E10 		str	r1, [r4, lr]
+ 125:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				break;
+ 545              		.loc 1 125 5 is_stmt 1 view .LVU142
+ 125:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				break;
+ 546              		.loc 1 125 20 is_stmt 0 view .LVU143
+ 547 0088 5168     		ldr	r1, [r2, #4]
+ 125:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				break;
+ 548              		.loc 1 125 39 view .LVU144
+ 549 008a C902     		lsls	r1, r1, #11
+ 550 008c 5160     		str	r1, [r2, #4]
+ 126:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 			case VL53L5CX_RANGE_SIGMA_MM:
+ 551              		.loc 1 126 5 is_stmt 1 view .LVU145
+ 552 008e DCE7     		b	.L49
+ 553              	.L47:
+ 128:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				p_thresholds[i].param_high_thresh *= 128;
+ 554              		.loc 1 128 5 view .LVU146
+ 128:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				p_thresholds[i].param_high_thresh *= 128;
+ 555              		.loc 1 128 20 is_stmt 0 view .LVU147
+ 556 0090 54F80E10 		ldr	r1, [r4, lr]
+ 128:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				p_thresholds[i].param_high_thresh *= 128;
+ 557              		.loc 1 128 39 view .LVU148
+ 558 0094 C901     		lsls	r1, r1, #7
+ 559 0096 44F80E10 		str	r1, [r4, lr]
+ 129:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				break;
+ 560              		.loc 1 129 5 is_stmt 1 view .LVU149
+ 129:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				break;
+ 561              		.loc 1 129 20 is_stmt 0 view .LVU150
+ 562 009a 5168     		ldr	r1, [r2, #4]
+ 129:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				break;
+ 563              		.loc 1 129 39 view .LVU151
+ 564 009c C901     		lsls	r1, r1, #7
+ 565 009e 5160     		str	r1, [r2, #4]
+ 130:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 			case VL53L5CX_AMBIENT_PER_SPAD_KCPS:
+ 566              		.loc 1 130 5 is_stmt 1 view .LVU152
+ 567 00a0 D3E7     		b	.L49
+ 568              	.L44:
+ 132:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				p_thresholds[i].param_high_thresh *= 2048;
+ 569              		.loc 1 132 5 view .LVU153
+ 132:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				p_thresholds[i].param_high_thresh *= 2048;
+ 570              		.loc 1 132 20 is_stmt 0 view .LVU154
+ 571 00a2 54F80E10 		ldr	r1, [r4, lr]
+ 132:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				p_thresholds[i].param_high_thresh *= 2048;
+ 572              		.loc 1 132 39 view .LVU155
+ 573 00a6 C902     		lsls	r1, r1, #11
+ 574 00a8 44F80E10 		str	r1, [r4, lr]
+ARM GAS  /tmp/nix-shell.XhVtm4/ccj7IB2e.s 			page 15
+
+
+ 133:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				break;
+ 575              		.loc 1 133 5 is_stmt 1 view .LVU156
+ 133:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				break;
+ 576              		.loc 1 133 20 is_stmt 0 view .LVU157
+ 577 00ac 5168     		ldr	r1, [r2, #4]
+ 133:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				break;
+ 578              		.loc 1 133 39 view .LVU158
+ 579 00ae C902     		lsls	r1, r1, #11
+ 580 00b0 5160     		str	r1, [r2, #4]
+ 134:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 			case VL53L5CX_NB_SPADS_ENABLED:
+ 581              		.loc 1 134 5 is_stmt 1 view .LVU159
+ 582 00b2 CAE7     		b	.L49
+ 583              	.L50:
+ 136:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				p_thresholds[i].param_high_thresh *= 256;
+ 584              		.loc 1 136 5 view .LVU160
+ 136:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				p_thresholds[i].param_high_thresh *= 256;
+ 585              		.loc 1 136 20 is_stmt 0 view .LVU161
+ 586 00b4 54F80E10 		ldr	r1, [r4, lr]
+ 136:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				p_thresholds[i].param_high_thresh *= 256;
+ 587              		.loc 1 136 39 view .LVU162
+ 588 00b8 0902     		lsls	r1, r1, #8
+ 589 00ba 44F80E10 		str	r1, [r4, lr]
+ 137:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				break;
+ 590              		.loc 1 137 5 is_stmt 1 view .LVU163
+ 137:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				break;
+ 591              		.loc 1 137 20 is_stmt 0 view .LVU164
+ 592 00be 5168     		ldr	r1, [r2, #4]
+ 137:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				break;
+ 593              		.loc 1 137 39 view .LVU165
+ 594 00c0 0902     		lsls	r1, r1, #8
+ 595 00c2 5160     		str	r1, [r2, #4]
+ 138:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 			case VL53L5CX_MOTION_INDICATOR:
+ 596              		.loc 1 138 5 is_stmt 1 view .LVU166
+ 597 00c4 C1E7     		b	.L49
+ 598              	.L54:
+ 143:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 			default:
+ 144:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 				break;
+ 145:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 		}
+ 146:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 	}
+ 147:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 
+ 148:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 	/* Set valid target list */
+ 149:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 	status |= vl53l5cx_dci_write_data(p_dev, (uint8_t*)grp_valid_target_cfg,
+ 599              		.loc 1 149 2 view .LVU167
+ 600              		.loc 1 149 12 is_stmt 0 view .LVU168
+ 601 00c6 0823     		movs	r3, #8
+ 602              	.LVL28:
+ 603              		.loc 1 149 12 view .LVU169
+ 604 00c8 4BF6F012 		movw	r2, #47600
+ 605 00cc 6946     		mov	r1, sp
+ 606 00ce 2846     		mov	r0, r5
+ 607 00d0 FFF7FEFF 		bl	vl53l5cx_dci_write_data
+ 608              	.LVL29:
+ 609 00d4 0646     		mov	r6, r0
+ 610              	.LVL30:
+ 150:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 			VL53L5CX_DCI_DET_THRESH_VALID_STATUS, 
+ 151:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 			(uint16_t)sizeof(grp_valid_target_cfg));
+ 152:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 
+ARM GAS  /tmp/nix-shell.XhVtm4/ccj7IB2e.s 			page 16
+
+
+ 153:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 	/* Set thresholds configuration */
+ 154:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 	status |= vl53l5cx_dci_write_data(p_dev, (uint8_t*)p_thresholds,
+ 611              		.loc 1 154 2 is_stmt 1 view .LVU170
+ 612              		.loc 1 154 12 is_stmt 0 view .LVU171
+ 613 00d6 4FF44073 		mov	r3, #768
+ 614 00da 4BF2E862 		movw	r2, #46824
+ 615 00de 2146     		mov	r1, r4
+ 616 00e0 2846     		mov	r0, r5
+ 617 00e2 FFF7FEFF 		bl	vl53l5cx_dci_write_data
+ 618              	.LVL31:
+ 619              		.loc 1 154 9 discriminator 1 view .LVU172
+ 620 00e6 3346     		mov	r3, r6
+ 621 00e8 0343     		orrs	r3, r3, r0
+ 622              	.LVL32:
+ 155:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 			VL53L5CX_DCI_DET_THRESH_START, 
+ 156:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 			(uint16_t)(VL53L5CX_NB_THRESHOLDS
+ 157:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 			*sizeof(VL53L5CX_DetectionThresholds)));
+ 158:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 
+ 159:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** 	return status;
+ 623              		.loc 1 159 2 is_stmt 1 view .LVU173
+ 160:Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/src/vl53l5cx_plugin_detection_thresholds.c **** }
+ 624              		.loc 1 160 1 is_stmt 0 view .LVU174
+ 625 00ea D8B2     		uxtb	r0, r3
+ 626 00ec 02B0     		add	sp, sp, #8
+ 627              	.LCFI8:
+ 628              		.cfi_def_cfa_offset 16
+ 629              		@ sp needed
+ 630 00ee 70BD     		pop	{r4, r5, r6, pc}
+ 631              	.LVL33:
+ 632              	.L56:
+ 633              		.loc 1 160 1 view .LVU175
+ 634              		.align	2
+ 635              	.L55:
+ 636 00f0 00000000 		.word	.LC0
+ 637              		.cfi_endproc
+ 638              	.LFE223:
+ 640              		.text
+ 641              	.Letext0:
+ 642              		.file 2 "/nix/store/3y7lyg1ykgxhlb9sa5iy0gb8hnshb302-gcc-arm-embedded-15.2.rel1/arm-none-eabi/incl
+ 643              		.file 3 "/nix/store/3y7lyg1ykgxhlb9sa5iy0gb8hnshb302-gcc-arm-embedded-15.2.rel1/arm-none-eabi/incl
+ 644              		.file 4 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f411xe.h"
+ 645              		.file 5 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_def.h"
+ 646              		.file 6 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_dma.h"
+ 647              		.file 7 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_i2c.h"
+ 648              		.file 8 "Core/VL53L5CX_ULD_driver_2.0.1/Platform/platform.h"
+ 649              		.file 9 "Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/inc/vl53l5cx_api.h"
+ 650              		.file 10 "Core/VL53L5CX_ULD_driver_2.0.1/VL53L5CX_ULD_API/inc/vl53l5cx_plugin_detection_thresholds
+ARM GAS  /tmp/nix-shell.XhVtm4/ccj7IB2e.s 			page 17
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 vl53l5cx_plugin_detection_thresholds.c
+/tmp/nix-shell.XhVtm4/ccj7IB2e.s:21     .text.vl53l5cx_get_detection_thresholds_enable:00000000 $t
+/tmp/nix-shell.XhVtm4/ccj7IB2e.s:27     .text.vl53l5cx_get_detection_thresholds_enable:00000000 vl53l5cx_get_detection_thresholds_enable
+/tmp/nix-shell.XhVtm4/ccj7IB2e.s:68     .text.vl53l5cx_set_detection_thresholds_enable:00000000 $t
+/tmp/nix-shell.XhVtm4/ccj7IB2e.s:74     .text.vl53l5cx_set_detection_thresholds_enable:00000000 vl53l5cx_set_detection_thresholds_enable
+/tmp/nix-shell.XhVtm4/ccj7IB2e.s:175    .text.vl53l5cx_get_detection_thresholds:00000000 $t
+/tmp/nix-shell.XhVtm4/ccj7IB2e.s:181    .text.vl53l5cx_get_detection_thresholds:00000000 vl53l5cx_get_detection_thresholds
+/tmp/nix-shell.XhVtm4/ccj7IB2e.s:423    .text.vl53l5cx_get_detection_thresholds:00000130 $d
+/tmp/nix-shell.XhVtm4/ccj7IB2e.s:428    .rodata.vl53l5cx_set_detection_thresholds.str1.4:00000000 $d
+/tmp/nix-shell.XhVtm4/ccj7IB2e.s:432    .text.vl53l5cx_set_detection_thresholds:00000000 $t
+/tmp/nix-shell.XhVtm4/ccj7IB2e.s:438    .text.vl53l5cx_set_detection_thresholds:00000000 vl53l5cx_set_detection_thresholds
+/tmp/nix-shell.XhVtm4/ccj7IB2e.s:636    .text.vl53l5cx_set_detection_thresholds:000000f0 $d
+
+UNDEFINED SYMBOLS
+vl53l5cx_dci_read_data
+vl53l5cx_dci_replace_data
+vl53l5cx_dci_write_data

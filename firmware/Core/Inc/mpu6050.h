@@ -1,23 +1,28 @@
-#ifndef _MPU6050_H_
-#define _MPU6050_H_
+#ifndef __MPU6050_H__
+#define __MPU6050_H__
 
 #include "stm32f4xx_hal.h"
-#include <math.h>
+#include <stdbool.h>
+
+#define MPU6050_I2C_ADDR 0x68
 
 typedef struct {
-	int16_t ax_raw, ay_raw, az_raw;
-	int16_t gx_raw, gy_raw, gz_raw;
+    int16_t accel_x;
+    int16_t accel_y;
+    int16_t accel_z;
+    int16_t gyro_x;
+    int16_t gyro_y;
+    int16_t gyro_z;
+    float temperature;
+} mpu6050_data_t;
 
-	int32_t ax_offset, ay_offset, az_offset;
-	int32_t gx_offset, gy_offset, gz_offset;
+typedef struct {
+    I2C_HandleTypeDef *i2c;
+    uint16_t addr;
+    volatile bool data_ready;
+} mpu6050_t;
 
-	float pitch, roll, yaw;
-	float ax, ay, az, gx, gy, gz;
-	uint32_t last_tick;
-} MPU6050_t;
+bool mpu6050_init(mpu6050_t *dev);
+bool mpu6050_read_data(mpu6050_t *dev, mpu6050_data_t *data);
 
-uint8_t MPU6050_Init(I2C_HandleTypeDef *hi2c);
-uint8_t MPU6050_Calibrate(I2C_HandleTypeDef *hi2c, MPU6050_t *data, uint16_t samples);
-uint8_t MPU6050_Update(I2C_HandleTypeDef *hi2c, MPU6050_t *data);
-
-#endif // !_MPU6050_H_
+#endif // __MPU6050_H__

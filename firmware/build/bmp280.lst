@@ -1,4 +1,4 @@
-ARM GAS  /tmp/nix-shell.Eer9wP/ccx9gBin.s 			page 1
+ARM GAS  /tmp/nix-shell.XhVtm4/ccBYzINN.s 			page 1
 
 
    1              		.cpu cortex-m4
@@ -20,1077 +20,2352 @@ ARM GAS  /tmp/nix-shell.Eer9wP/ccx9gBin.s 			page 1
   17              	.Ltext0:
   18              		.cfi_sections	.debug_frame
   19              		.file 1 "Core/Src/bmp280.c"
-  20              		.section	.text.BMP280_Init,"ax",%progbits
+  20              		.section	.text.compensate_temperature,"ax",%progbits
   21              		.align	1
-  22              		.global	BMP280_Init
-  23              		.syntax unified
-  24              		.thumb
-  25              		.thumb_func
-  27              	BMP280_Init:
-  28              	.LVL0:
-  29              	.LFB221:
-   1:Core/Src/bmp280.c **** #include "bmp280.h"
-   2:Core/Src/bmp280.c **** 
-   3:Core/Src/bmp280.c **** int32_t t_fine;
-   4:Core/Src/bmp280.c **** 
-   5:Core/Src/bmp280.c **** uint8_t BMP280_SetBaseline(I2C_HandleTypeDef *hi2c, BMP280_t *data, int samples){
-   6:Core/Src/bmp280.c **** 	if(!hi2c || !data || samples < 1) return 1;
-   7:Core/Src/bmp280.c **** 
-   8:Core/Src/bmp280.c **** 	for(int i = 0; i < 10; i++){
-   9:Core/Src/bmp280.c ****     BMP280_Read(hi2c, data);
-  10:Core/Src/bmp280.c ****     HAL_Delay(20);
-  11:Core/Src/bmp280.c ****   }
-  12:Core/Src/bmp280.c **** 
-  13:Core/Src/bmp280.c **** 	double sum = 0;
-  14:Core/Src/bmp280.c **** 	int valid_samples = 0;
-  15:Core/Src/bmp280.c **** 	for(int i = 0; i < samples; i++){
-  16:Core/Src/bmp280.c **** 		HAL_Delay(20);
-  17:Core/Src/bmp280.c **** 		if(BMP280_Read(hi2c, data) != 0) continue;
-  18:Core/Src/bmp280.c **** 		sum += (double)data->pressure;
-  19:Core/Src/bmp280.c **** 		valid_samples++;
-  20:Core/Src/bmp280.c **** 	}
-  21:Core/Src/bmp280.c **** 	if(valid_samples < 1) return 2;
-  22:Core/Src/bmp280.c **** 	data->base_pressure = (float)(sum / (double)valid_samples);
-  23:Core/Src/bmp280.c **** 	
-  24:Core/Src/bmp280.c **** 	return 0;
-  25:Core/Src/bmp280.c **** }
-  26:Core/Src/bmp280.c **** 
-  27:Core/Src/bmp280.c **** uint8_t BMP280_Init(I2C_HandleTypeDef *hi2c, BMP280_t *data){
-  30              		.loc 1 27 61 view -0
-  31              		.cfi_startproc
-ARM GAS  /tmp/nix-shell.Eer9wP/ccx9gBin.s 			page 2
-
-
-  32              		@ args = 0, pretend = 0, frame = 32
-  33              		@ frame_needed = 0, uses_anonymous_args = 0
-  34              		.loc 1 27 61 is_stmt 0 view .LVU1
-  35 0000 F0B5     		push	{r4, r5, r6, r7, lr}
-  36              	.LCFI0:
-  37              		.cfi_def_cfa_offset 20
-  38              		.cfi_offset 4, -20
-  39              		.cfi_offset 5, -16
-  40              		.cfi_offset 6, -12
-  41              		.cfi_offset 7, -8
-  42              		.cfi_offset 14, -4
-  43 0002 8DB0     		sub	sp, sp, #52
-  44              	.LCFI1:
-  45              		.cfi_def_cfa_offset 72
-  28:Core/Src/bmp280.c **** 	if(!hi2c || !data) return 1;
-  46              		.loc 1 28 2 is_stmt 1 view .LVU2
-  47              		.loc 1 28 4 is_stmt 0 view .LVU3
-  48 0004 0028     		cmp	r0, #0
-  49 0006 00F08880 		beq	.L3
-  50 000a 0C46     		mov	r4, r1
-  51 000c 0646     		mov	r6, r0
-  52              		.loc 1 28 11 discriminator 2 view .LVU4
-  53 000e 0029     		cmp	r1, #0
-  54 0010 00F08680 		beq	.L4
-  29:Core/Src/bmp280.c **** 	uint8_t calib[24];
-  55              		.loc 1 29 2 is_stmt 1 view .LVU5
+  22              		.syntax unified
+  23              		.thumb
+  24              		.thumb_func
+  26              	compensate_temperature:
+  27              	.LVL0:
+  28              	.LFB229:
+   1:Core/Src/bmp280.c **** /**
+   2:Core/Src/bmp280.c ****  * Ciastkolog.pl (https://github.com/ciastkolog)
+   3:Core/Src/bmp280.c ****  * 
+   4:Core/Src/bmp280.c **** */
+   5:Core/Src/bmp280.c **** /**
+   6:Core/Src/bmp280.c ****  * The MIT License (MIT)
+   7:Core/Src/bmp280.c ****  *
+   8:Core/Src/bmp280.c ****  * Copyright (c) 2016 sheinz (https://github.com/sheinz)
+   9:Core/Src/bmp280.c ****  *
+  10:Core/Src/bmp280.c ****  * Permission is hereby granted, free of charge, to any person obtaining a copy
+  11:Core/Src/bmp280.c ****  * of this software and associated documentation files (the "Software"), to deal
+  12:Core/Src/bmp280.c ****  * in the Software without restriction, including without limitation the rights
+  13:Core/Src/bmp280.c ****  * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  14:Core/Src/bmp280.c ****  * copies of the Software, and to permit persons to whom the Software is
+  15:Core/Src/bmp280.c ****  * furnished to do so, subject to the following conditions:
+  16:Core/Src/bmp280.c ****  *
+  17:Core/Src/bmp280.c ****  * The above copyright notice and this permission notice shall be included in
+  18:Core/Src/bmp280.c ****  * all copies or substantial portions of the Software.
+  19:Core/Src/bmp280.c ****  *
+  20:Core/Src/bmp280.c ****  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  21:Core/Src/bmp280.c ****  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  22:Core/Src/bmp280.c ****  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  23:Core/Src/bmp280.c ****  * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  24:Core/Src/bmp280.c ****  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  25:Core/Src/bmp280.c ****  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+  26:Core/Src/bmp280.c ****  * THE SOFTWARE.
+  27:Core/Src/bmp280.c ****  */
+  28:Core/Src/bmp280.c **** 
+  29:Core/Src/bmp280.c **** #include "bmp280.h"
   30:Core/Src/bmp280.c **** 
-  31:Core/Src/bmp280.c **** 	if(HAL_I2C_Mem_Read(hi2c, BMP280_ADDR, 0x88, 1, calib, 24, 100) != HAL_OK) return 2;
-  56              		.loc 1 31 2 view .LVU6
-  57              		.loc 1 31 5 is_stmt 0 view .LVU7
-  58 0014 6423     		movs	r3, #100
-  59 0016 0293     		str	r3, [sp, #8]
-  60 0018 1823     		movs	r3, #24
-  61 001a 0193     		str	r3, [sp, #4]
-  62 001c 6B44     		add	r3, sp, r3
-  63 001e 0093     		str	r3, [sp]
-  64 0020 0123     		movs	r3, #1
-  65 0022 8822     		movs	r2, #136
-  66 0024 EC21     		movs	r1, #236
-  67              	.LVL1:
-  68              		.loc 1 31 5 view .LVU8
-  69 0026 FFF7FEFF 		bl	HAL_I2C_Mem_Read
-  70              	.LVL2:
-  71              		.loc 1 31 4 discriminator 1 view .LVU9
-  72 002a 0746     		mov	r7, r0
-  73 002c 0028     		cmp	r0, #0
-  74 002e 7AD1     		bne	.L5
-  32:Core/Src/bmp280.c **** 
-  33:Core/Src/bmp280.c **** 	// Odczyt 24 bajtów parametrów kalibracyjnych (rejestry 0x88 do 0xA1)
-  34:Core/Src/bmp280.c **** 	data->dig_T1 = (calib[1] << 8) | calib[0];
-  75              		.loc 1 34 2 is_stmt 1 view .LVU10
-  76              		.loc 1 34 23 is_stmt 0 view .LVU11
-  77 0030 9DF81920 		ldrb	r2, [sp, #25]	@ zero_extendqisi2
-  78              		.loc 1 34 40 view .LVU12
-  79 0034 9DF81830 		ldrb	r3, [sp, #24]	@ zero_extendqisi2
-  80              		.loc 1 34 33 view .LVU13
-  81 0038 43EA0223 		orr	r3, r3, r2, lsl #8
-ARM GAS  /tmp/nix-shell.Eer9wP/ccx9gBin.s 			page 3
+ARM GAS  /tmp/nix-shell.XhVtm4/ccBYzINN.s 			page 2
 
 
-  82              		.loc 1 34 15 view .LVU14
-  83 003c 2380     		strh	r3, [r4]	@ movhi
-  35:Core/Src/bmp280.c **** 	data->dig_T2 = (calib[3] << 8) | calib[2];
-  84              		.loc 1 35 2 is_stmt 1 view .LVU15
-  85              		.loc 1 35 23 is_stmt 0 view .LVU16
-  86 003e 9DF81B20 		ldrb	r2, [sp, #27]	@ zero_extendqisi2
-  87              		.loc 1 35 40 view .LVU17
-  88 0042 9DF81A30 		ldrb	r3, [sp, #26]	@ zero_extendqisi2
-  89              		.loc 1 35 33 view .LVU18
-  90 0046 43EA0223 		orr	r3, r3, r2, lsl #8
-  91              		.loc 1 35 15 view .LVU19
-  92 004a 6380     		strh	r3, [r4, #2]	@ movhi
-  36:Core/Src/bmp280.c **** 	data->dig_T3 = (calib[5] << 8) | calib[4];
-  93              		.loc 1 36 2 is_stmt 1 view .LVU20
-  94              		.loc 1 36 23 is_stmt 0 view .LVU21
-  95 004c 9DF81D20 		ldrb	r2, [sp, #29]	@ zero_extendqisi2
-  96              		.loc 1 36 40 view .LVU22
-  97 0050 9DF81C30 		ldrb	r3, [sp, #28]	@ zero_extendqisi2
-  98              		.loc 1 36 33 view .LVU23
-  99 0054 43EA0223 		orr	r3, r3, r2, lsl #8
- 100              		.loc 1 36 15 view .LVU24
- 101 0058 A380     		strh	r3, [r4, #4]	@ movhi
-  37:Core/Src/bmp280.c **** 
-  38:Core/Src/bmp280.c **** 	data->dig_P1 = (calib[7] << 8) | calib[6];
- 102              		.loc 1 38 2 is_stmt 1 view .LVU25
- 103              		.loc 1 38 23 is_stmt 0 view .LVU26
- 104 005a 9DF81F20 		ldrb	r2, [sp, #31]	@ zero_extendqisi2
- 105              		.loc 1 38 40 view .LVU27
- 106 005e 9DF81E30 		ldrb	r3, [sp, #30]	@ zero_extendqisi2
- 107              		.loc 1 38 33 view .LVU28
- 108 0062 43EA0223 		orr	r3, r3, r2, lsl #8
- 109              		.loc 1 38 15 view .LVU29
- 110 0066 E380     		strh	r3, [r4, #6]	@ movhi
-  39:Core/Src/bmp280.c **** 	data->dig_P2 = (calib[9] << 8) | calib[8];
- 111              		.loc 1 39 2 is_stmt 1 view .LVU30
- 112              		.loc 1 39 23 is_stmt 0 view .LVU31
- 113 0068 9DF82120 		ldrb	r2, [sp, #33]	@ zero_extendqisi2
- 114              		.loc 1 39 40 view .LVU32
- 115 006c 9DF82030 		ldrb	r3, [sp, #32]	@ zero_extendqisi2
- 116              		.loc 1 39 33 view .LVU33
- 117 0070 43EA0223 		orr	r3, r3, r2, lsl #8
- 118              		.loc 1 39 15 view .LVU34
- 119 0074 2381     		strh	r3, [r4, #8]	@ movhi
-  40:Core/Src/bmp280.c **** 	data->dig_P3 = (calib[11] << 8) | calib[10];
- 120              		.loc 1 40 2 is_stmt 1 view .LVU35
- 121              		.loc 1 40 23 is_stmt 0 view .LVU36
- 122 0076 9DF82320 		ldrb	r2, [sp, #35]	@ zero_extendqisi2
- 123              		.loc 1 40 41 view .LVU37
- 124 007a 9DF82230 		ldrb	r3, [sp, #34]	@ zero_extendqisi2
- 125              		.loc 1 40 34 view .LVU38
- 126 007e 43EA0223 		orr	r3, r3, r2, lsl #8
- 127              		.loc 1 40 15 view .LVU39
- 128 0082 6381     		strh	r3, [r4, #10]	@ movhi
-  41:Core/Src/bmp280.c **** 	data->dig_P4 = (calib[13] << 8) | calib[12];
- 129              		.loc 1 41 2 is_stmt 1 view .LVU40
- 130              		.loc 1 41 23 is_stmt 0 view .LVU41
- 131 0084 9DF82520 		ldrb	r2, [sp, #37]	@ zero_extendqisi2
-ARM GAS  /tmp/nix-shell.Eer9wP/ccx9gBin.s 			page 4
-
-
- 132              		.loc 1 41 41 view .LVU42
- 133 0088 9DF82430 		ldrb	r3, [sp, #36]	@ zero_extendqisi2
- 134              		.loc 1 41 34 view .LVU43
- 135 008c 43EA0223 		orr	r3, r3, r2, lsl #8
- 136              		.loc 1 41 15 view .LVU44
- 137 0090 A381     		strh	r3, [r4, #12]	@ movhi
-  42:Core/Src/bmp280.c **** 	data->dig_P5 = (calib[15] << 8) | calib[14];
- 138              		.loc 1 42 2 is_stmt 1 view .LVU45
- 139              		.loc 1 42 23 is_stmt 0 view .LVU46
- 140 0092 9DF82720 		ldrb	r2, [sp, #39]	@ zero_extendqisi2
- 141              		.loc 1 42 41 view .LVU47
- 142 0096 9DF82630 		ldrb	r3, [sp, #38]	@ zero_extendqisi2
- 143              		.loc 1 42 34 view .LVU48
- 144 009a 43EA0223 		orr	r3, r3, r2, lsl #8
- 145              		.loc 1 42 15 view .LVU49
- 146 009e E381     		strh	r3, [r4, #14]	@ movhi
-  43:Core/Src/bmp280.c **** 	data->dig_P6 = (calib[17] << 8) | calib[16];
- 147              		.loc 1 43 2 is_stmt 1 view .LVU50
- 148              		.loc 1 43 23 is_stmt 0 view .LVU51
- 149 00a0 9DF82920 		ldrb	r2, [sp, #41]	@ zero_extendqisi2
- 150              		.loc 1 43 41 view .LVU52
- 151 00a4 9DF82830 		ldrb	r3, [sp, #40]	@ zero_extendqisi2
- 152              		.loc 1 43 34 view .LVU53
- 153 00a8 43EA0223 		orr	r3, r3, r2, lsl #8
- 154              		.loc 1 43 15 view .LVU54
- 155 00ac 2382     		strh	r3, [r4, #16]	@ movhi
-  44:Core/Src/bmp280.c **** 	data->dig_P7 = (calib[19] << 8) | calib[18];
- 156              		.loc 1 44 2 is_stmt 1 view .LVU55
- 157              		.loc 1 44 23 is_stmt 0 view .LVU56
- 158 00ae 9DF82B20 		ldrb	r2, [sp, #43]	@ zero_extendqisi2
- 159              		.loc 1 44 41 view .LVU57
- 160 00b2 9DF82A30 		ldrb	r3, [sp, #42]	@ zero_extendqisi2
- 161              		.loc 1 44 34 view .LVU58
- 162 00b6 43EA0223 		orr	r3, r3, r2, lsl #8
- 163              		.loc 1 44 15 view .LVU59
- 164 00ba 6382     		strh	r3, [r4, #18]	@ movhi
-  45:Core/Src/bmp280.c **** 	data->dig_P8 = (calib[21] << 8) | calib[20];
- 165              		.loc 1 45 2 is_stmt 1 view .LVU60
- 166              		.loc 1 45 23 is_stmt 0 view .LVU61
- 167 00bc 9DF82D20 		ldrb	r2, [sp, #45]	@ zero_extendqisi2
- 168              		.loc 1 45 41 view .LVU62
- 169 00c0 9DF82C30 		ldrb	r3, [sp, #44]	@ zero_extendqisi2
- 170              		.loc 1 45 34 view .LVU63
- 171 00c4 43EA0223 		orr	r3, r3, r2, lsl #8
- 172              		.loc 1 45 15 view .LVU64
- 173 00c8 A382     		strh	r3, [r4, #20]	@ movhi
-  46:Core/Src/bmp280.c **** 	data->dig_P9 = (calib[23] << 8) | calib[22];
- 174              		.loc 1 46 2 is_stmt 1 view .LVU65
- 175              		.loc 1 46 23 is_stmt 0 view .LVU66
- 176 00ca 9DF82F20 		ldrb	r2, [sp, #47]	@ zero_extendqisi2
- 177              		.loc 1 46 41 view .LVU67
- 178 00ce 9DF82E30 		ldrb	r3, [sp, #46]	@ zero_extendqisi2
- 179              		.loc 1 46 34 view .LVU68
- 180 00d2 43EA0223 		orr	r3, r3, r2, lsl #8
- 181              		.loc 1 46 15 view .LVU69
- 182 00d6 E382     		strh	r3, [r4, #22]	@ movhi
-  47:Core/Src/bmp280.c **** 
-ARM GAS  /tmp/nix-shell.Eer9wP/ccx9gBin.s 			page 5
-
-
-  48:Core/Src/bmp280.c **** 	uint8_t ctrl_meas = 0x57;
- 183              		.loc 1 48 2 is_stmt 1 view .LVU70
- 184              		.loc 1 48 10 is_stmt 0 view .LVU71
- 185 00d8 5723     		movs	r3, #87
- 186 00da 8DF81730 		strb	r3, [sp, #23]
-  49:Core/Src/bmp280.c **** 	HAL_I2C_Mem_Write(hi2c, BMP280_ADDR, 0xF4, 1, &ctrl_meas, 1, 100);
- 187              		.loc 1 49 2 is_stmt 1 view .LVU72
- 188 00de 6425     		movs	r5, #100
- 189 00e0 0295     		str	r5, [sp, #8]
- 190 00e2 0124     		movs	r4, #1
- 191              	.LVL3:
- 192              		.loc 1 49 2 is_stmt 0 view .LVU73
- 193 00e4 0194     		str	r4, [sp, #4]
- 194 00e6 0DF11703 		add	r3, sp, #23
- 195 00ea 0093     		str	r3, [sp]
- 196 00ec 2346     		mov	r3, r4
- 197 00ee F422     		movs	r2, #244
- 198 00f0 EC21     		movs	r1, #236
- 199 00f2 3046     		mov	r0, r6
- 200 00f4 FFF7FEFF 		bl	HAL_I2C_Mem_Write
- 201              	.LVL4:
+  31:Core/Src/bmp280.c **** /**
+  32:Core/Src/bmp280.c ****  * BMP280 registers
+  33:Core/Src/bmp280.c ****  */
+  34:Core/Src/bmp280.c **** #define BMP280_REG_TEMP_XLSB   0xFC /* bits: 7-4 */
+  35:Core/Src/bmp280.c **** #define BMP280_REG_TEMP_LSB    0xFB
+  36:Core/Src/bmp280.c **** #define BMP280_REG_TEMP_MSB    0xFA
+  37:Core/Src/bmp280.c **** #define BMP280_REG_TEMP        (BMP280_REG_TEMP_MSB)
+  38:Core/Src/bmp280.c **** #define BMP280_REG_PRESS_XLSB  0xF9 /* bits: 7-4 */
+  39:Core/Src/bmp280.c **** #define BMP280_REG_PRESS_LSB   0xF8
+  40:Core/Src/bmp280.c **** #define BMP280_REG_PRESS_MSB   0xF7
+  41:Core/Src/bmp280.c **** #define BMP280_REG_PRESSURE    (BMP280_REG_PRESS_MSB)
+  42:Core/Src/bmp280.c **** #define BMP280_REG_CONFIG      0xF5 /* bits: 7-5 t_sb; 4-2 filter; 0 spi3w_en */
+  43:Core/Src/bmp280.c **** #define BMP280_REG_CTRL        0xF4 /* bits: 7-5 osrs_t; 4-2 osrs_p; 1-0 mode */
+  44:Core/Src/bmp280.c **** #define BMP280_REG_STATUS      0xF3 /* bits: 3 measuring; 0 im_update */
+  45:Core/Src/bmp280.c **** #define BMP280_REG_CTRL_HUM    0xF2 /* bits: 2-0 osrs_h; */
+  46:Core/Src/bmp280.c **** #define BMP280_REG_RESET       0xE0
+  47:Core/Src/bmp280.c **** #define BMP280_REG_ID          0xD0
+  48:Core/Src/bmp280.c **** #define BMP280_REG_CALIB       0x88
+  49:Core/Src/bmp280.c **** #define BMP280_REG_HUM_CALIB   0x88
   50:Core/Src/bmp280.c **** 
-  51:Core/Src/bmp280.c **** 	uint8_t config = 0x10;
- 202              		.loc 1 51 2 is_stmt 1 view .LVU74
- 203              		.loc 1 51 10 is_stmt 0 view .LVU75
- 204 00f8 1023     		movs	r3, #16
- 205 00fa 8DF81630 		strb	r3, [sp, #22]
-  52:Core/Src/bmp280.c **** 	HAL_I2C_Mem_Write(hi2c, BMP280_ADDR, 0xF5, 1, &config, 1, 100);
- 206              		.loc 1 52 2 is_stmt 1 view .LVU76
- 207 00fe 0295     		str	r5, [sp, #8]
- 208 0100 0194     		str	r4, [sp, #4]
- 209 0102 0DF11603 		add	r3, sp, #22
- 210 0106 0093     		str	r3, [sp]
- 211 0108 2346     		mov	r3, r4
- 212 010a F522     		movs	r2, #245
- 213 010c EC21     		movs	r1, #236
- 214 010e 3046     		mov	r0, r6
- 215 0110 FFF7FEFF 		bl	HAL_I2C_Mem_Write
- 216              	.LVL5:
+  51:Core/Src/bmp280.c **** #define BMP280_RESET_VALUE     0xB6
+  52:Core/Src/bmp280.c **** 
   53:Core/Src/bmp280.c **** 
-  54:Core/Src/bmp280.c **** 	return 0;
- 217              		.loc 1 54 2 view .LVU77
- 218              	.L2:
-  55:Core/Src/bmp280.c **** }
- 219              		.loc 1 55 1 is_stmt 0 view .LVU78
- 220 0114 3846     		mov	r0, r7
- 221 0116 0DB0     		add	sp, sp, #52
- 222              	.LCFI2:
- 223              		.cfi_remember_state
- 224              		.cfi_def_cfa_offset 20
- 225              		@ sp needed
- 226 0118 F0BD     		pop	{r4, r5, r6, r7, pc}
- 227              	.LVL6:
- 228              	.L3:
- 229              	.LCFI3:
- 230              		.cfi_restore_state
-  28:Core/Src/bmp280.c **** 	uint8_t calib[24];
-ARM GAS  /tmp/nix-shell.Eer9wP/ccx9gBin.s 			page 6
+  54:Core/Src/bmp280.c **** 
+  55:Core/Src/bmp280.c **** void bmp280_init_default_params(bmp280_params_t *params) {
+  56:Core/Src/bmp280.c **** 	params->mode = BMP280_MODE_NORMAL;
+  57:Core/Src/bmp280.c **** 	params->filter = BMP280_FILTER_OFF;
+  58:Core/Src/bmp280.c **** 	params->oversampling_pressure = BMP280_STANDARD;
+  59:Core/Src/bmp280.c **** 	params->oversampling_temperature = BMP280_STANDARD;
+  60:Core/Src/bmp280.c **** 	params->oversampling_humidity = BMP280_STANDARD;
+  61:Core/Src/bmp280.c **** 	params->standby = BMP280_STANDBY_250;
+  62:Core/Src/bmp280.c **** }
+  63:Core/Src/bmp280.c **** 
+  64:Core/Src/bmp280.c **** static bool read_register16(BMP280_HandleTypedef *dev, uint8_t addr, uint16_t *value) {
+  65:Core/Src/bmp280.c **** 	uint16_t tx_buff;
+  66:Core/Src/bmp280.c **** 	uint8_t rx_buff[2];
+  67:Core/Src/bmp280.c **** 	tx_buff = (dev->addr << 1);
+  68:Core/Src/bmp280.c **** 
+  69:Core/Src/bmp280.c **** 	if (HAL_I2C_Mem_Read(dev->i2c, tx_buff, addr, 1, rx_buff, 2, 5000)
+  70:Core/Src/bmp280.c **** 			== HAL_OK) {
+  71:Core/Src/bmp280.c **** 		*value = (uint16_t) ((rx_buff[1] << 8) | rx_buff[0]);
+  72:Core/Src/bmp280.c **** 		return true;
+  73:Core/Src/bmp280.c **** 	} else
+  74:Core/Src/bmp280.c **** 		return false;
+  75:Core/Src/bmp280.c **** 
+  76:Core/Src/bmp280.c **** }
+  77:Core/Src/bmp280.c **** 
+  78:Core/Src/bmp280.c **** static inline int read_data(BMP280_HandleTypedef *dev, uint8_t addr, uint8_t *value,
+  79:Core/Src/bmp280.c **** 		uint8_t len) {
+  80:Core/Src/bmp280.c **** 	uint16_t tx_buff;
+  81:Core/Src/bmp280.c **** 	tx_buff = (dev->addr << 1);
+  82:Core/Src/bmp280.c **** 	if (HAL_I2C_Mem_Read(dev->i2c, tx_buff, addr, 1, value, len, 5000) == HAL_OK)
+  83:Core/Src/bmp280.c **** 		return 0;
+  84:Core/Src/bmp280.c **** 	else
+  85:Core/Src/bmp280.c **** 		return 1;
+  86:Core/Src/bmp280.c **** 
+  87:Core/Src/bmp280.c **** }
+ARM GAS  /tmp/nix-shell.XhVtm4/ccBYzINN.s 			page 3
 
 
- 231              		.loc 1 28 28 discriminator 3 view .LVU79
- 232 011a 0123     		movs	r3, #1
- 233 011c 1F46     		mov	r7, r3
- 234 011e F9E7     		b	.L2
- 235              	.L4:
-  28:Core/Src/bmp280.c **** 	uint8_t calib[24];
- 236              		.loc 1 28 28 discriminator 3 view .LVU80
- 237 0120 0123     		movs	r3, #1
- 238 0122 1F46     		mov	r7, r3
- 239 0124 F6E7     		b	.L2
- 240              	.LVL7:
- 241              	.L5:
-  31:Core/Src/bmp280.c **** 
- 242              		.loc 1 31 84 discriminator 2 view .LVU81
- 243 0126 0223     		movs	r3, #2
- 244 0128 1F46     		mov	r7, r3
- 245 012a F3E7     		b	.L2
- 246              		.cfi_endproc
- 247              	.LFE221:
- 249              		.section	.text.BMP280_Read,"ax",%progbits
- 250              		.align	1
- 251              		.global	BMP280_Read
- 252              		.syntax unified
- 253              		.thumb
- 254              		.thumb_func
- 256              	BMP280_Read:
- 257              	.LVL8:
- 258              	.LFB222:
-  56:Core/Src/bmp280.c **** 
-  57:Core/Src/bmp280.c **** uint8_t BMP280_Read(I2C_HandleTypeDef *hi2c, BMP280_t *data){
- 259              		.loc 1 57 61 is_stmt 1 view -0
- 260              		.cfi_startproc
- 261              		@ args = 0, pretend = 0, frame = 16
- 262              		@ frame_needed = 0, uses_anonymous_args = 0
- 263              		.loc 1 57 61 is_stmt 0 view .LVU83
- 264 0000 2DE9F041 		push	{r4, r5, r6, r7, r8, lr}
- 265              	.LCFI4:
- 266              		.cfi_def_cfa_offset 24
- 267              		.cfi_offset 4, -24
- 268              		.cfi_offset 5, -20
- 269              		.cfi_offset 6, -16
- 270              		.cfi_offset 7, -12
- 271              		.cfi_offset 8, -8
- 272              		.cfi_offset 14, -4
- 273 0004 88B0     		sub	sp, sp, #32
- 274              	.LCFI5:
- 275              		.cfi_def_cfa_offset 56
-  58:Core/Src/bmp280.c **** 	if(!hi2c || !data) return 1;
- 276              		.loc 1 58 2 is_stmt 1 view .LVU84
- 277              		.loc 1 58 4 is_stmt 0 view .LVU85
- 278 0006 0028     		cmp	r0, #0
- 279 0008 00F01181 		beq	.L9
- 280 000c 0C46     		mov	r4, r1
- 281              		.loc 1 58 11 discriminator 2 view .LVU86
- 282 000e 0029     		cmp	r1, #0
- 283 0010 00F01081 		beq	.L10
-  59:Core/Src/bmp280.c **** 	uint8_t raw_data[6];
-ARM GAS  /tmp/nix-shell.Eer9wP/ccx9gBin.s 			page 7
-
-
- 284              		.loc 1 59 2 is_stmt 1 view .LVU87
-  60:Core/Src/bmp280.c **** 	
-  61:Core/Src/bmp280.c **** 	if(HAL_I2C_Mem_Read(hi2c, BMP280_ADDR, 0xF7, 1, raw_data, 6, 100) != HAL_OK) return 2;
- 285              		.loc 1 61 2 view .LVU88
- 286              		.loc 1 61 5 is_stmt 0 view .LVU89
- 287 0014 6423     		movs	r3, #100
- 288 0016 0293     		str	r3, [sp, #8]
- 289 0018 0623     		movs	r3, #6
- 290 001a 0193     		str	r3, [sp, #4]
- 291 001c 06AB     		add	r3, sp, #24
- 292 001e 0093     		str	r3, [sp]
- 293 0020 0123     		movs	r3, #1
- 294 0022 F722     		movs	r2, #247
- 295 0024 EC21     		movs	r1, #236
- 296              	.LVL9:
- 297              		.loc 1 61 5 view .LVU90
- 298 0026 FFF7FEFF 		bl	HAL_I2C_Mem_Read
- 299              	.LVL10:
- 300              		.loc 1 61 4 discriminator 1 view .LVU91
- 301 002a 8046     		mov	r8, r0
- 302 002c 0028     		cmp	r0, #0
- 303 002e 40F00481 		bne	.L11
-  62:Core/Src/bmp280.c **** 
-  63:Core/Src/bmp280.c **** 	int32_t adc_P = (raw_data[0] << 12) | (raw_data[1] << 4) | (raw_data[2] >> 4);
- 304              		.loc 1 63 2 is_stmt 1 view .LVU92
- 305              		.loc 1 63 27 is_stmt 0 view .LVU93
- 306 0032 9DF81830 		ldrb	r3, [sp, #24]	@ zero_extendqisi2
- 307              		.loc 1 63 49 view .LVU94
- 308 0036 9DF81910 		ldrb	r1, [sp, #25]	@ zero_extendqisi2
- 309              		.loc 1 63 53 view .LVU95
- 310 003a 0901     		lsls	r1, r1, #4
- 311              		.loc 1 63 38 view .LVU96
- 312 003c 41EA0331 		orr	r1, r1, r3, lsl #12
- 313              		.loc 1 63 70 view .LVU97
- 314 0040 9DF81A30 		ldrb	r3, [sp, #26]	@ zero_extendqisi2
- 315              		.loc 1 63 10 view .LVU98
- 316 0044 41EA1313 		orr	r3, r1, r3, lsr #4
- 317 0048 0593     		str	r3, [sp, #20]
- 318              	.LVL11:
-  64:Core/Src/bmp280.c **** 	int32_t adc_T = (raw_data[3] << 12) | (raw_data[4] << 4) | (raw_data[5] >> 4);
- 319              		.loc 1 64 2 is_stmt 1 view .LVU99
- 320              		.loc 1 64 27 is_stmt 0 view .LVU100
- 321 004a 9DF81B30 		ldrb	r3, [sp, #27]	@ zero_extendqisi2
- 322              	.LVL12:
- 323              		.loc 1 64 49 view .LVU101
- 324 004e 9DF81C20 		ldrb	r2, [sp, #28]	@ zero_extendqisi2
- 325              		.loc 1 64 53 view .LVU102
- 326 0052 1201     		lsls	r2, r2, #4
- 327              		.loc 1 64 38 view .LVU103
- 328 0054 42EA0332 		orr	r2, r2, r3, lsl #12
- 329              		.loc 1 64 70 view .LVU104
- 330 0058 9DF81D30 		ldrb	r3, [sp, #29]	@ zero_extendqisi2
- 331              		.loc 1 64 10 view .LVU105
- 332 005c 42EA1312 		orr	r2, r2, r3, lsr #4
- 333              	.LVL13:
-  65:Core/Src/bmp280.c **** 
-  66:Core/Src/bmp280.c **** 	// kompensacja temperatury
-ARM GAS  /tmp/nix-shell.Eer9wP/ccx9gBin.s 			page 8
-
-
-  67:Core/Src/bmp280.c **** 	int32_t var1_t, var2_t;
- 334              		.loc 1 67 2 is_stmt 1 view .LVU106
-  68:Core/Src/bmp280.c **** 	var1_t = ((((adc_T >> 3) - ((int32_t)data->dig_T1 << 1))) * ((int32_t)data->dig_T2)) >> 11;
- 335              		.loc 1 68 2 view .LVU107
- 336              		.loc 1 68 43 is_stmt 0 view .LVU108
- 337 0060 2388     		ldrh	r3, [r4]
- 338              		.loc 1 68 52 view .LVU109
- 339 0062 5800     		lsls	r0, r3, #1
- 340              		.loc 1 68 27 view .LVU110
- 341 0064 C0EBE200 		rsb	r0, r0, r2, asr #3
- 342              		.loc 1 68 76 view .LVU111
- 343 0068 B4F802C0 		ldrh	ip, [r4, #2]
- 344              		.loc 1 68 60 view .LVU112
- 345 006c 0CFB00F0 		mul	r0, ip, r0
- 346              	.LVL14:
-  69:Core/Src/bmp280.c **** 	var2_t = (((((adc_T >> 4) - ((int32_t)data->dig_T1)) * ((adc_T >> 4) - ((int32_t)data->dig_T1))) >
- 347              		.loc 1 69 2 is_stmt 1 view .LVU113
- 348              		.loc 1 69 28 is_stmt 0 view .LVU114
- 349 0070 C3EB2213 		rsb	r3, r3, r2, asr #4
- 350              		.loc 1 69 55 view .LVU115
- 351 0074 03FB03F3 		mul	r3, r3, r3
- 352              		.loc 1 69 99 view .LVU116
- 353 0078 1B13     		asrs	r3, r3, #12
- 354              		.loc 1 69 122 view .LVU117
- 355 007a A288     		ldrh	r2, [r4, #4]
- 356              	.LVL15:
- 357              		.loc 1 69 106 view .LVU118
- 358 007c 02FB03F3 		mul	r3, r2, r3
- 359              		.loc 1 69 9 view .LVU119
- 360 0080 9B13     		asrs	r3, r3, #14
- 361              	.LVL16:
-  70:Core/Src/bmp280.c **** 
-  71:Core/Src/bmp280.c **** 	t_fine = var1_t + var2_t;
- 362              		.loc 1 71 2 is_stmt 1 view .LVU120
- 363              		.loc 1 71 18 is_stmt 0 view .LVU121
- 364 0082 03EBE023 		add	r3, r3, r0, asr #11
- 365              	.LVL17:
- 366              		.loc 1 71 9 view .LVU122
- 367 0086 704A     		ldr	r2, .L14
- 368              	.LVL18:
- 369              		.loc 1 71 9 view .LVU123
- 370 0088 1360     		str	r3, [r2]
- 371              	.LVL19:
-  72:Core/Src/bmp280.c **** 	data->temp = (float)((t_fine * 5 + 128) >> 8) / 100.0f;
- 372              		.loc 1 72 2 is_stmt 1 view .LVU124
- 373              		.loc 1 72 31 is_stmt 0 view .LVU125
- 374 008a 03EB8302 		add	r2, r3, r3, lsl #2
- 375              		.loc 1 72 35 view .LVU126
- 376 008e 8032     		adds	r2, r2, #128
- 377              		.loc 1 72 42 view .LVU127
- 378 0090 1212     		asrs	r2, r2, #8
- 379              		.loc 1 72 15 view .LVU128
- 380 0092 07EE902A 		vmov	s15, r2	@ int
- 381 0096 F8EEE77A 		vcvt.f32.s32	s15, s15
- 382              		.loc 1 72 48 view .LVU129
- 383 009a DFED6C6A 		vldr.32	s13, .L14+4
- 384 009e 87EEA67A 		vdiv.f32	s14, s15, s13
-ARM GAS  /tmp/nix-shell.Eer9wP/ccx9gBin.s 			page 9
-
-
- 385              		.loc 1 72 13 view .LVU130
- 386 00a2 84ED067A 		vstr.32	s14, [r4, #24]
-  73:Core/Src/bmp280.c **** 
-  74:Core/Src/bmp280.c **** 	// kompensacja ciśnienia
-  75:Core/Src/bmp280.c **** 	int64_t var1_p, var2_p, p;
- 387              		.loc 1 75 2 is_stmt 1 view .LVU131
-  76:Core/Src/bmp280.c **** 	var1_p = ((int64_t)t_fine) - 128000;
- 388              		.loc 1 76 2 view .LVU132
- 389              		.loc 1 76 12 is_stmt 0 view .LVU133
- 390 00a6 DA17     		asrs	r2, r3, #31
- 391              		.loc 1 76 9 view .LVU134
- 392 00a8 B3F5FA33 		subs	r3, r3, #128000
- 393 00ac 42F1FF31 		adc	r1, r2, #-1
- 394              	.LVL20:
-  77:Core/Src/bmp280.c **** 	var2_p = var1_p * var1_p * (int64_t)data->dig_P6;
- 395              		.loc 1 77 2 is_stmt 1 view .LVU135
- 396              		.loc 1 77 18 is_stmt 0 view .LVU136
- 397 00b0 03FB01FC 		mul	ip, r3, r1
- 398 00b4 A3FB0320 		umull	r2, r0, r3, r3
- 399              	.LVL21:
- 400              		.loc 1 77 18 view .LVU137
- 401 00b8 00EB4C05 		add	r5, r0, ip, lsl #1
- 402              		.loc 1 77 42 view .LVU138
- 403 00bc 208A     		ldrh	r0, [r4, #16]
- 404              		.loc 1 77 9 view .LVU139
- 405 00be A2FB006C 		umull	r6, ip, r2, r0
- 406 00c2 00FB05CC 		mla	ip, r0, r5, ip
- 407              	.LVL22:
-  78:Core/Src/bmp280.c **** 	var2_p = var2_p + ((var1_p * (int64_t)data->dig_P5) << 17);
- 408              		.loc 1 78 2 is_stmt 1 view .LVU140
- 409              		.loc 1 78 44 is_stmt 0 view .LVU141
- 410 00c6 E089     		ldrh	r0, [r4, #14]
- 411              		.loc 1 78 29 view .LVU142
- 412 00c8 A0FB03E7 		umull	lr, r7, r0, r3
- 413 00cc 00FB0170 		mla	r0, r0, r1, r7
- 414              		.loc 1 78 54 view .LVU143
- 415 00d0 4004     		lsls	r0, r0, #17
- 416 00d2 40EADE30 		orr	r0, r0, lr, lsr #15
- 417 00d6 4FEA4E4E 		lsl	lr, lr, #17
- 418              		.loc 1 78 9 view .LVU144
- 419 00da 1EEB060E 		adds	lr, lr, r6
- 420 00de 4CEB000C 		adc	ip, ip, r0
- 421              	.LVL23:
-  79:Core/Src/bmp280.c **** 	var2_p = var2_p + (((int64_t)data->dig_P4) << 35);
- 422              		.loc 1 79 2 is_stmt 1 view .LVU145
- 423              		.loc 1 79 35 is_stmt 0 view .LVU146
- 424 00e2 A089     		ldrh	r0, [r4, #12]
- 425              		.loc 1 79 9 view .LVU147
- 426 00e4 7746     		mov	r7, lr
- 427 00e6 0CEBC006 		add	r6, ip, r0, lsl #3
- 428              	.LVL24:
-  80:Core/Src/bmp280.c **** 	var1_p = ((var1_p * var1_p * (int64_t)data->dig_P3) >> 8) + ((var1_p * (int64_t)data->dig_P2) << 1
- 429              		.loc 1 80 2 is_stmt 1 view .LVU148
- 430              		.loc 1 80 44 is_stmt 0 view .LVU149
- 431 00ea 6089     		ldrh	r0, [r4, #10]
- 432              		.loc 1 80 29 view .LVU150
- 433 00ec A2FB002E 		umull	r2, lr, r2, r0
-ARM GAS  /tmp/nix-shell.Eer9wP/ccx9gBin.s 			page 10
-
-
- 434              	.LVL25:
- 435              		.loc 1 80 29 view .LVU151
- 436 00f0 00FB05EE 		mla	lr, r0, r5, lr
- 437              		.loc 1 80 54 view .LVU152
- 438 00f4 120A     		lsrs	r2, r2, #8
- 439 00f6 42EA0E62 		orr	r2, r2, lr, lsl #24
- 440              		.loc 1 80 86 view .LVU153
- 441 00fa B4F808C0 		ldrh	ip, [r4, #8]
- 442              		.loc 1 80 71 view .LVU154
- 443 00fe ACFB0330 		umull	r3, r0, ip, r3
- 444              	.LVL26:
- 445              		.loc 1 80 71 view .LVU155
- 446 0102 0CFB0100 		mla	r0, ip, r1, r0
- 447              		.loc 1 80 96 view .LVU156
- 448 0106 0003     		lsls	r0, r0, #12
- 449 0108 40EA1350 		orr	r0, r0, r3, lsr #20
- 450 010c 1B03     		lsls	r3, r3, #12
- 451              		.loc 1 80 9 view .LVU157
- 452 010e D218     		adds	r2, r2, r3
- 453 0110 40EB2E20 		adc	r0, r0, lr, asr #8
- 454              	.LVL27:
-  81:Core/Src/bmp280.c ****   var1_p = (((((int64_t)1) << 47) + var1_p)) * ((int64_t)data->dig_P1) >> 33;
- 455              		.loc 1 81 3 is_stmt 1 view .LVU158
- 456              		.loc 1 81 35 is_stmt 0 view .LVU159
- 457 0114 00F50040 		add	r0, r0, #32768
- 458              	.LVL28:
- 459              		.loc 1 81 62 view .LVU160
- 460 0118 B4F806E0 		ldrh	lr, [r4, #6]
- 461              		.loc 1 81 46 view .LVU161
- 462 011c A2FB0E23 		umull	r2, r3, r2, lr
- 463              	.LVL29:
- 464              		.loc 1 81 46 view .LVU162
- 465 0120 0EFB0030 		mla	r0, lr, r0, r3
- 466              	.LVL30:
- 467              		.loc 1 81 10 view .LVU163
- 468 0124 4510     		asrs	r5, r0, #1
- 469              	.LVL31:
- 470              		.loc 1 81 10 view .LVU164
- 471 0126 C317     		asrs	r3, r0, #31
- 472              	.LVL32:
-  82:Core/Src/bmp280.c **** 
-  83:Core/Src/bmp280.c **** 	if (var1_p == 0) return 3; // Uniknięcie dzielenia przez zero
- 473              		.loc 1 83 2 is_stmt 1 view .LVU165
- 474              		.loc 1 83 5 is_stmt 0 view .LVU166
- 475 0128 53EA6000 		orrs	r0, r3, r0, asr #1
- 476 012c 00F08880 		beq	.L12
-  84:Core/Src/bmp280.c **** 	
-  85:Core/Src/bmp280.c **** 	p = 1048576 - adc_P;
- 477              		.loc 1 85 2 is_stmt 1 view .LVU167
- 478              		.loc 1 85 14 is_stmt 0 view .LVU168
- 479 0130 0599     		ldr	r1, [sp, #20]
- 480 0132 C1F58010 		rsb	r0, r1, #1048576
- 481              	.LVL33:
-  86:Core/Src/bmp280.c **** 	p = (((p << 31) - var2_p) * 3125) / var1_p;
- 482              		.loc 1 86 2 is_stmt 1 view .LVU169
- 483              		.loc 1 86 11 is_stmt 0 view .LVU170
- 484 0136 4110     		asrs	r1, r0, #1
-ARM GAS  /tmp/nix-shell.Eer9wP/ccx9gBin.s 			page 11
-
-
- 485 0138 C007     		lsls	r0, r0, #31
- 486              	.LVL34:
- 487              		.loc 1 86 18 view .LVU171
- 488 013a B0EB070E 		subs	lr, r0, r7
- 489 013e 61EB0601 		sbc	r1, r1, r6
- 490              		.loc 1 86 28 view .LVU172
- 491 0142 1EEB0E0C 		adds	ip, lr, lr
- 492 0146 41EB0100 		adc	r0, r1, r1
- 493 014a 1CEB0E0C 		adds	ip, ip, lr
- 494 014e 41EB0000 		adc	r0, r1, r0
- 495 0152 8201     		lsls	r2, r0, #6
- 496 0154 42EA9C62 		orr	r2, r2, ip, lsr #26
- 497 0158 4FEA8C16 		lsl	r6, ip, #6
- 498              	.LVL35:
- 499              		.loc 1 86 28 view .LVU173
- 500 015c 1CEB060C 		adds	ip, ip, r6
- 501 0160 40EB0200 		adc	r0, r0, r2
- 502 0164 8000     		lsls	r0, r0, #2
- 503 0166 40EA9C70 		orr	r0, r0, ip, lsr #30
- 504 016a 4FEA8C0C 		lsl	ip, ip, #2
- 505 016e 1CEB0E02 		adds	r2, ip, lr
- 506 0172 41EB0000 		adc	r0, r1, r0
- 507 0176 4FEA800C 		lsl	ip, r0, #2
- 508 017a 4CEA927C 		orr	ip, ip, r2, lsr #30
- 509 017e 9000     		lsls	r0, r2, #2
- 510 0180 10EB0E00 		adds	r0, r0, lr
- 511              		.loc 1 86 4 view .LVU174
- 512 0184 2A46     		mov	r2, r5
- 513 0186 41EB0C01 		adc	r1, r1, ip
- 514 018a FFF7FEFF 		bl	__aeabi_ldivmod
- 515              	.LVL36:
- 516              		.loc 1 86 4 view .LVU175
- 517 018e 0546     		mov	r5, r0
- 518              	.LVL37:
-  87:Core/Src/bmp280.c **** 	var1_p = (((int64_t)data->dig_P9) * (p >> 13) * (p >> 13)) >> 25;
- 519              		.loc 1 87 2 is_stmt 1 view .LVU176
- 520              		.loc 1 87 26 is_stmt 0 view .LVU177
- 521 0190 B4F816E0 		ldrh	lr, [r4, #22]
- 522              		.loc 1 87 41 view .LVU178
- 523 0194 430B     		lsrs	r3, r0, #13
- 524 0196 43EAC143 		orr	r3, r3, r1, lsl #19
- 525 019a 4FEA613C 		asr	ip, r1, #13
- 526              		.loc 1 87 36 view .LVU179
- 527 019e AEFB0302 		umull	r0, r2, lr, r3
- 528              	.LVL38:
- 529              		.loc 1 87 36 view .LVU180
- 530 01a2 0EFB0C22 		mla	r2, lr, ip, r2
- 531              		.loc 1 87 48 view .LVU181
- 532 01a6 03FB02F2 		mul	r2, r3, r2
- 533 01aa 00FB0C22 		mla	r2, r0, ip, r2
- 534 01ae A3FB0030 		umull	r3, r0, r3, r0
- 535 01b2 0244     		add	r2, r2, r0
- 536              		.loc 1 87 9 view .LVU182
- 537 01b4 5B0E     		lsrs	r3, r3, #25
- 538 01b6 43EAC213 		orr	r3, r3, r2, lsl #7
- 539              	.LVL39:
-  88:Core/Src/bmp280.c **** 	var2_p = (((int64_t)data->dig_P8) * p) >> 19;
-ARM GAS  /tmp/nix-shell.Eer9wP/ccx9gBin.s 			page 12
-
-
- 540              		.loc 1 88 2 is_stmt 1 view .LVU183
- 541              		.loc 1 88 26 is_stmt 0 view .LVU184
- 542 01ba B4F814C0 		ldrh	ip, [r4, #20]
- 543              		.loc 1 88 36 view .LVU185
- 544 01be ACFB05E0 		umull	lr, r0, ip, r5
- 545 01c2 0CFB010C 		mla	ip, ip, r1, r0
- 546              		.loc 1 88 9 view .LVU186
- 547 01c6 4FEADE4E 		lsr	lr, lr, #19
- 548 01ca 4EEA4C3E 		orr	lr, lr, ip, lsl #13
- 549              	.LVL40:
-  89:Core/Src/bmp280.c **** 	p = ((p + var1_p + var2_p) >> 8) + (((int64_t)data->dig_P7) << 4);
- 550              		.loc 1 89 2 is_stmt 1 view .LVU187
- 551              		.loc 1 89 10 is_stmt 0 view .LVU188
- 552 01ce E818     		adds	r0, r5, r3
- 553 01d0 41EB6261 		adc	r1, r1, r2, asr #25
- 554              	.LVL41:
- 555              		.loc 1 89 19 view .LVU189
- 556 01d4 10EB0E00 		adds	r0, r0, lr
- 557 01d8 41EBEC41 		adc	r1, r1, ip, asr #19
- 558              		.loc 1 89 29 view .LVU190
- 559 01dc 000A     		lsrs	r0, r0, #8
- 560 01de 40EA0160 		orr	r0, r0, r1, lsl #24
- 561 01e2 0912     		asrs	r1, r1, #8
- 562              		.loc 1 89 52 view .LVU191
- 563 01e4 638A     		ldrh	r3, [r4, #18]
- 564              	.LVL42:
- 565              		.loc 1 89 62 view .LVU192
- 566 01e6 1B01     		lsls	r3, r3, #4
- 567              		.loc 1 89 4 view .LVU193
- 568 01e8 C018     		adds	r0, r0, r3
- 569              	.LVL43:
+  88:Core/Src/bmp280.c **** 
+  89:Core/Src/bmp280.c **** static bool read_calibration_data(BMP280_HandleTypedef *dev) {
   90:Core/Src/bmp280.c **** 
-  91:Core/Src/bmp280.c **** 	data->pressure = (float)p / 256.0f; // wynik w Pa
- 570              		.loc 1 91 2 is_stmt 1 view .LVU194
- 571              		.loc 1 91 19 is_stmt 0 view .LVU195
- 572 01ea 41F10001 		adc	r1, r1, #0
- 573              	.LVL44:
- 574              		.loc 1 91 19 view .LVU196
- 575 01ee FFF7FEFF 		bl	__aeabi_l2f
- 576              	.LVL45:
- 577              		.loc 1 91 19 view .LVU197
- 578 01f2 07EE900A 		vmov	s15, r0
- 579              		.loc 1 91 28 view .LVU198
- 580 01f6 9FED167A 		vldr.32	s14, .L14+8
- 581 01fa 67EE877A 		vmul.f32	s15, s15, s14
- 582              		.loc 1 91 17 view .LVU199
- 583 01fe C4ED077A 		vstr.32	s15, [r4, #28]
-  92:Core/Src/bmp280.c **** 	
-  93:Core/Src/bmp280.c **** 	// Obliczanie wysokości dla przyjętego ciśnienia na poziomie 1013.25 hPa
-  94:Core/Src/bmp280.c **** 	data->alt = 44330.0f * (1.0f - powf((data->pressure) / data->base_pressure, 0.1903f));
- 584              		.loc 1 94 2 is_stmt 1 view .LVU200
- 585              		.loc 1 94 61 is_stmt 0 view .LVU201
- 586 0202 94ED090A 		vldr.32	s0, [r4, #36]
- 587              		.loc 1 94 33 view .LVU202
- 588 0206 DFED130A 		vldr.32	s1, .L14+12
- 589 020a 87EE800A 		vdiv.f32	s0, s15, s0
- 590 020e FFF7FEFF 		bl	powf
-ARM GAS  /tmp/nix-shell.Eer9wP/ccx9gBin.s 			page 13
+  91:Core/Src/bmp280.c **** 	if (read_register16(dev, 0x88, &dev->dig_T1)
+  92:Core/Src/bmp280.c **** 			&& read_register16(dev, 0x8a, (uint16_t *) &dev->dig_T2)
+  93:Core/Src/bmp280.c **** 			&& read_register16(dev, 0x8c, (uint16_t *) &dev->dig_T3)
+  94:Core/Src/bmp280.c **** 			&& read_register16(dev, 0x8e, &dev->dig_P1)
+  95:Core/Src/bmp280.c **** 			&& read_register16(dev, 0x90, (uint16_t *) &dev->dig_P2)
+  96:Core/Src/bmp280.c **** 			&& read_register16(dev, 0x92, (uint16_t *) &dev->dig_P3)
+  97:Core/Src/bmp280.c **** 			&& read_register16(dev, 0x94, (uint16_t *) &dev->dig_P4)
+  98:Core/Src/bmp280.c **** 			&& read_register16(dev, 0x96, (uint16_t *) &dev->dig_P5)
+  99:Core/Src/bmp280.c **** 			&& read_register16(dev, 0x98, (uint16_t *) &dev->dig_P6)
+ 100:Core/Src/bmp280.c **** 			&& read_register16(dev, 0x9a, (uint16_t *) &dev->dig_P7)
+ 101:Core/Src/bmp280.c **** 			&& read_register16(dev, 0x9c, (uint16_t *) &dev->dig_P8)
+ 102:Core/Src/bmp280.c **** 			&& read_register16(dev, 0x9e,
+ 103:Core/Src/bmp280.c **** 					(uint16_t *) &dev->dig_P9)) {
+ 104:Core/Src/bmp280.c **** 
+ 105:Core/Src/bmp280.c **** 		return true;
+ 106:Core/Src/bmp280.c **** 	}
+ 107:Core/Src/bmp280.c **** 
+ 108:Core/Src/bmp280.c **** 	return false;
+ 109:Core/Src/bmp280.c **** }
+ 110:Core/Src/bmp280.c **** 
+ 111:Core/Src/bmp280.c **** static bool read_hum_calibration_data(BMP280_HandleTypedef *dev) {
+ 112:Core/Src/bmp280.c **** 	uint16_t h4, h5;
+ 113:Core/Src/bmp280.c **** 
+ 114:Core/Src/bmp280.c **** 	if (!read_data(dev, 0xa1, &dev->dig_H1, 1)
+ 115:Core/Src/bmp280.c **** 			&& read_register16(dev, 0xe1, (uint16_t *) &dev->dig_H2)
+ 116:Core/Src/bmp280.c **** 			&& !read_data(dev, 0xe3, &dev->dig_H3, 1)
+ 117:Core/Src/bmp280.c **** 			&& read_register16(dev, 0xe4, &h4)
+ 118:Core/Src/bmp280.c **** 			&& read_register16(dev, 0xe5, &h5)
+ 119:Core/Src/bmp280.c **** 			&& !read_data(dev, 0xe7, (uint8_t *) &dev->dig_H6, 1)) {
+ 120:Core/Src/bmp280.c **** 		dev->dig_H4 = (h4 & 0x00ff) << 4 | (h4 & 0x0f00) >> 8;
+ 121:Core/Src/bmp280.c **** 		dev->dig_H5 = h5 >> 4;
+ 122:Core/Src/bmp280.c **** 
+ 123:Core/Src/bmp280.c **** 		return true;
+ 124:Core/Src/bmp280.c **** 	}
+ 125:Core/Src/bmp280.c **** 
+ 126:Core/Src/bmp280.c **** 	return false;
+ 127:Core/Src/bmp280.c **** }
+ 128:Core/Src/bmp280.c **** 
+ 129:Core/Src/bmp280.c **** static int write_register8(BMP280_HandleTypedef *dev, uint8_t addr, uint8_t value) {
+ 130:Core/Src/bmp280.c **** 	uint16_t tx_buff;
+ 131:Core/Src/bmp280.c **** 
+ 132:Core/Src/bmp280.c **** 	tx_buff = (dev->addr << 1);
+ 133:Core/Src/bmp280.c **** 
+ 134:Core/Src/bmp280.c **** 	if (HAL_I2C_Mem_Write(dev->i2c, tx_buff, addr, 1, &value, 1, 10000) == HAL_OK)
+ 135:Core/Src/bmp280.c **** 		return false;
+ 136:Core/Src/bmp280.c **** 	else
+ 137:Core/Src/bmp280.c **** 		return true;
+ 138:Core/Src/bmp280.c **** }
+ 139:Core/Src/bmp280.c **** 
+ 140:Core/Src/bmp280.c **** bool bmp280_init(BMP280_HandleTypedef *dev, bmp280_params_t *params) {
+ 141:Core/Src/bmp280.c **** 
+ 142:Core/Src/bmp280.c **** 	if (dev->addr != BMP280_I2C_ADDRESS_0
+ 143:Core/Src/bmp280.c **** 			&& dev->addr != BMP280_I2C_ADDRESS_1) {
+ 144:Core/Src/bmp280.c **** 
+ARM GAS  /tmp/nix-shell.XhVtm4/ccBYzINN.s 			page 4
 
 
- 591              	.LVL46:
- 592              		.loc 1 94 31 discriminator 1 view .LVU203
- 593 0212 F7EE007A 		vmov.f32	s15, #1.0e+0
- 594 0216 77EEC07A 		vsub.f32	s15, s15, s0
- 595              		.loc 1 94 23 discriminator 1 view .LVU204
- 596 021a 9FED0F7A 		vldr.32	s14, .L14+16
- 597 021e 67EE877A 		vmul.f32	s15, s15, s14
- 598              		.loc 1 94 12 discriminator 1 view .LVU205
- 599 0222 C4ED087A 		vstr.32	s15, [r4, #32]
-  95:Core/Src/bmp280.c **** 
-  96:Core/Src/bmp280.c **** 	return 0;
- 600              		.loc 1 96 2 is_stmt 1 view .LVU206
- 601              	.LVL47:
- 602              	.L8:
-  97:Core/Src/bmp280.c **** }
- 603              		.loc 1 97 1 is_stmt 0 view .LVU207
- 604 0226 4046     		mov	r0, r8
- 605 0228 08B0     		add	sp, sp, #32
- 606              	.LCFI6:
- 607              		.cfi_remember_state
- 608              		.cfi_def_cfa_offset 24
- 609              		@ sp needed
- 610 022a BDE8F081 		pop	{r4, r5, r6, r7, r8, pc}
- 611              	.LVL48:
- 612              	.L9:
- 613              	.LCFI7:
- 614              		.cfi_restore_state
-  58:Core/Src/bmp280.c **** 	uint8_t raw_data[6];
- 615              		.loc 1 58 28 discriminator 3 view .LVU208
- 616 022e 0123     		movs	r3, #1
- 617 0230 9846     		mov	r8, r3
- 618 0232 F8E7     		b	.L8
- 619              	.L10:
-  58:Core/Src/bmp280.c **** 	uint8_t raw_data[6];
- 620              		.loc 1 58 28 discriminator 3 view .LVU209
- 621 0234 0123     		movs	r3, #1
- 622 0236 9846     		mov	r8, r3
- 623 0238 F5E7     		b	.L8
- 624              	.LVL49:
- 625              	.L11:
-  61:Core/Src/bmp280.c **** 
- 626              		.loc 1 61 86 discriminator 2 view .LVU210
- 627 023a 0223     		movs	r3, #2
- 628 023c 9846     		mov	r8, r3
- 629 023e F2E7     		b	.L8
- 630              	.LVL50:
- 631              	.L12:
-  83:Core/Src/bmp280.c **** 	
- 632              		.loc 1 83 26 discriminator 1 view .LVU211
- 633 0240 0323     		movs	r3, #3
- 634              	.LVL51:
-  83:Core/Src/bmp280.c **** 	
- 635              		.loc 1 83 26 discriminator 1 view .LVU212
- 636 0242 9846     		mov	r8, r3
- 637 0244 EFE7     		b	.L8
- 638              	.L15:
- 639 0246 00BF     		.align	2
-ARM GAS  /tmp/nix-shell.Eer9wP/ccx9gBin.s 			page 14
+ 145:Core/Src/bmp280.c **** 		return false;
+ 146:Core/Src/bmp280.c **** 	}
+ 147:Core/Src/bmp280.c **** 
+ 148:Core/Src/bmp280.c **** 	if (read_data(dev, BMP280_REG_ID, &dev->id, 1)) {
+ 149:Core/Src/bmp280.c **** 		return false;
+ 150:Core/Src/bmp280.c **** 	}
+ 151:Core/Src/bmp280.c **** 
+ 152:Core/Src/bmp280.c **** 	if (dev->id != BMP280_CHIP_ID && dev->id != BME280_CHIP_ID) {
+ 153:Core/Src/bmp280.c **** 
+ 154:Core/Src/bmp280.c **** 		return false;
+ 155:Core/Src/bmp280.c **** 	}
+ 156:Core/Src/bmp280.c **** 
+ 157:Core/Src/bmp280.c **** 	// Soft reset.
+ 158:Core/Src/bmp280.c **** 	if (write_register8(dev, BMP280_REG_RESET, BMP280_RESET_VALUE)) {
+ 159:Core/Src/bmp280.c **** 		return false;
+ 160:Core/Src/bmp280.c **** 	}
+ 161:Core/Src/bmp280.c **** 
+ 162:Core/Src/bmp280.c **** 	// Wait until finished copying over the NVP data.
+ 163:Core/Src/bmp280.c **** 	while (1) {
+ 164:Core/Src/bmp280.c **** 		uint8_t status;
+ 165:Core/Src/bmp280.c **** 		if (!read_data(dev, BMP280_REG_STATUS, &status, 1)
+ 166:Core/Src/bmp280.c **** 				&& (status & 1) == 0)
+ 167:Core/Src/bmp280.c **** 			break;
+ 168:Core/Src/bmp280.c **** 	}
+ 169:Core/Src/bmp280.c **** 
+ 170:Core/Src/bmp280.c **** 	if (!read_calibration_data(dev)) {
+ 171:Core/Src/bmp280.c **** 		return false;
+ 172:Core/Src/bmp280.c **** 	}
+ 173:Core/Src/bmp280.c **** 
+ 174:Core/Src/bmp280.c **** 	if (dev->id == BME280_CHIP_ID && !read_hum_calibration_data(dev)) {
+ 175:Core/Src/bmp280.c **** 		return false;
+ 176:Core/Src/bmp280.c **** 	}
+ 177:Core/Src/bmp280.c **** 
+ 178:Core/Src/bmp280.c **** 	uint8_t config = (params->standby << 5) | (params->filter << 2);
+ 179:Core/Src/bmp280.c **** 	if (write_register8(dev, BMP280_REG_CONFIG, config)) {
+ 180:Core/Src/bmp280.c **** 		return false;
+ 181:Core/Src/bmp280.c **** 	}
+ 182:Core/Src/bmp280.c **** 
+ 183:Core/Src/bmp280.c **** 	if (params->mode == BMP280_MODE_FORCED) {
+ 184:Core/Src/bmp280.c **** 		params->mode = BMP280_MODE_SLEEP;  // initial mode for forced is sleep
+ 185:Core/Src/bmp280.c **** 	}
+ 186:Core/Src/bmp280.c **** 
+ 187:Core/Src/bmp280.c **** 	uint8_t ctrl = (params->oversampling_temperature << 5)
+ 188:Core/Src/bmp280.c **** 			| (params->oversampling_pressure << 2) | (params->mode);
+ 189:Core/Src/bmp280.c **** 
+ 190:Core/Src/bmp280.c **** 	if (dev->id == BME280_CHIP_ID) {
+ 191:Core/Src/bmp280.c **** 		// Write crtl hum reg first, only active after write to BMP280_REG_CTRL.
+ 192:Core/Src/bmp280.c **** 		uint8_t ctrl_hum = params->oversampling_humidity;
+ 193:Core/Src/bmp280.c **** 		if (write_register8(dev, BMP280_REG_CTRL_HUM, ctrl_hum)) {
+ 194:Core/Src/bmp280.c **** 			return false;
+ 195:Core/Src/bmp280.c **** 		}
+ 196:Core/Src/bmp280.c **** 	}
+ 197:Core/Src/bmp280.c **** 
+ 198:Core/Src/bmp280.c **** 	if (write_register8(dev, BMP280_REG_CTRL, ctrl)) {
+ 199:Core/Src/bmp280.c **** 		return false;
+ 200:Core/Src/bmp280.c **** 	}
+ 201:Core/Src/bmp280.c **** 
+ARM GAS  /tmp/nix-shell.XhVtm4/ccBYzINN.s 			page 5
 
 
- 640              	.L14:
- 641 0248 00000000 		.word	t_fine
- 642 024c 0000C842 		.word	1120403456
- 643 0250 0000803B 		.word	998244352
- 644 0254 01DE423E 		.word	1044569601
- 645 0258 002A2D47 		.word	1194142208
- 646              		.cfi_endproc
- 647              	.LFE222:
- 649              		.section	.text.BMP280_SetBaseline,"ax",%progbits
- 650              		.align	1
- 651              		.global	BMP280_SetBaseline
- 652              		.syntax unified
- 653              		.thumb
- 654              		.thumb_func
- 656              	BMP280_SetBaseline:
- 657              	.LVL52:
- 658              	.LFB220:
-   5:Core/Src/bmp280.c **** 	if(!hi2c || !data || samples < 1) return 1;
- 659              		.loc 1 5 81 is_stmt 1 view -0
- 660              		.cfi_startproc
- 661              		@ args = 0, pretend = 0, frame = 0
- 662              		@ frame_needed = 0, uses_anonymous_args = 0
-   6:Core/Src/bmp280.c **** 
- 663              		.loc 1 6 2 view .LVU214
-   6:Core/Src/bmp280.c **** 
- 664              		.loc 1 6 4 is_stmt 0 view .LVU215
- 665 0000 0028     		cmp	r0, #0
- 666 0002 45D0     		beq	.L23
-   5:Core/Src/bmp280.c **** 	if(!hi2c || !data || samples < 1) return 1;
- 667              		.loc 1 5 81 view .LVU216
- 668 0004 2DE9F047 		push	{r4, r5, r6, r7, r8, r9, r10, lr}
- 669              	.LCFI8:
- 670              		.cfi_def_cfa_offset 32
- 671              		.cfi_offset 4, -32
- 672              		.cfi_offset 5, -28
- 673              		.cfi_offset 6, -24
- 674              		.cfi_offset 7, -20
- 675              		.cfi_offset 8, -16
- 676              		.cfi_offset 9, -12
- 677              		.cfi_offset 10, -8
- 678              		.cfi_offset 14, -4
- 679 0008 0C46     		mov	r4, r1
- 680 000a 9146     		mov	r9, r2
- 681 000c 8046     		mov	r8, r0
-   6:Core/Src/bmp280.c **** 
- 682              		.loc 1 6 11 discriminator 2 view .LVU217
- 683 000e 0029     		cmp	r1, #0
- 684 0010 40D0     		beq	.L24
-   6:Core/Src/bmp280.c **** 
- 685              		.loc 1 6 20 discriminator 4 view .LVU218
- 686 0012 002A     		cmp	r2, #0
- 687 0014 40DD     		ble	.L25
- 688              	.LBB2:
-   8:Core/Src/bmp280.c ****     BMP280_Read(hi2c, data);
- 689              		.loc 1 8 10 view .LVU219
- 690 0016 0025     		movs	r5, #0
- 691              	.LVL53:
-ARM GAS  /tmp/nix-shell.Eer9wP/ccx9gBin.s 			page 15
+ 202:Core/Src/bmp280.c **** 	return true;
+ 203:Core/Src/bmp280.c **** }
+ 204:Core/Src/bmp280.c **** 
+ 205:Core/Src/bmp280.c **** bool bmp280_force_measurement(BMP280_HandleTypedef *dev) {
+ 206:Core/Src/bmp280.c **** 	uint8_t ctrl;
+ 207:Core/Src/bmp280.c **** 	if (read_data(dev, BMP280_REG_CTRL, &ctrl, 1))
+ 208:Core/Src/bmp280.c **** 		return false;
+ 209:Core/Src/bmp280.c **** 	ctrl &= ~0b11;  // clear two lower bits
+ 210:Core/Src/bmp280.c **** 	ctrl |= BMP280_MODE_FORCED;
+ 211:Core/Src/bmp280.c **** 	if (write_register8(dev, BMP280_REG_CTRL, ctrl)) {
+ 212:Core/Src/bmp280.c **** 		return false;
+ 213:Core/Src/bmp280.c **** 	}
+ 214:Core/Src/bmp280.c **** 	return true;
+ 215:Core/Src/bmp280.c **** }
+ 216:Core/Src/bmp280.c **** 
+ 217:Core/Src/bmp280.c **** bool bmp280_is_measuring(BMP280_HandleTypedef *dev) {
+ 218:Core/Src/bmp280.c **** 	uint8_t status;
+ 219:Core/Src/bmp280.c **** 	if (read_data(dev, BMP280_REG_STATUS, &status, 1))
+ 220:Core/Src/bmp280.c **** 		return false;
+ 221:Core/Src/bmp280.c **** 	if (status & (1 << 3)) {
+ 222:Core/Src/bmp280.c **** 		return true;
+ 223:Core/Src/bmp280.c **** 	}
+ 224:Core/Src/bmp280.c **** 	return false;
+ 225:Core/Src/bmp280.c **** }
+ 226:Core/Src/bmp280.c **** 
+ 227:Core/Src/bmp280.c **** /**
+ 228:Core/Src/bmp280.c ****  * Compensation algorithm is taken from BMP280 datasheet.
+ 229:Core/Src/bmp280.c ****  *
+ 230:Core/Src/bmp280.c ****  * Return value is in degrees Celsius.
+ 231:Core/Src/bmp280.c ****  */
+ 232:Core/Src/bmp280.c **** static inline int32_t compensate_temperature(BMP280_HandleTypedef *dev, int32_t adc_temp,
+ 233:Core/Src/bmp280.c **** 		int32_t *fine_temp) {
+  29              		.loc 1 233 23 view -0
+  30              		.cfi_startproc
+  31              		@ args = 0, pretend = 0, frame = 0
+  32              		@ frame_needed = 0, uses_anonymous_args = 0
+  33              		.loc 1 233 23 is_stmt 0 view .LVU1
+  34 0000 00B5     		push	{lr}
+  35              	.LCFI0:
+  36              		.cfi_def_cfa_offset 4
+  37              		.cfi_offset 14, -4
+ 234:Core/Src/bmp280.c **** 	int32_t var1, var2;
+  38              		.loc 1 234 2 is_stmt 1 view .LVU2
+ 235:Core/Src/bmp280.c **** 
+ 236:Core/Src/bmp280.c **** 	var1 = ((((adc_temp >> 3) - ((int32_t) dev->dig_T1 << 1)))
+  39              		.loc 1 236 2 view .LVU3
+  40              		.loc 1 236 44 is_stmt 0 view .LVU4
+  41 0002 0388     		ldrh	r3, [r0]
+  42              		.loc 1 236 53 view .LVU5
+  43 0004 4FEA430C 		lsl	ip, r3, #1
+  44              		.loc 1 236 28 view .LVU6
+  45 0008 CCEBE10C 		rsb	ip, ip, r1, asr #3
+ 237:Core/Src/bmp280.c **** 			* (int32_t) dev->dig_T2) >> 11;
+  46              		.loc 1 237 19 view .LVU7
+  47 000c B0F902E0 		ldrsh	lr, [r0, #2]
+  48              		.loc 1 237 4 view .LVU8
+  49 0010 0EFB0CFC 		mul	ip, lr, ip
+ARM GAS  /tmp/nix-shell.XhVtm4/ccBYzINN.s 			page 6
 
 
- 692              	.L18:
-   8:Core/Src/bmp280.c ****     BMP280_Read(hi2c, data);
- 693              		.loc 1 8 19 is_stmt 1 discriminator 1 view .LVU220
- 694 0018 092D     		cmp	r5, #9
- 695 001a 08DC     		bgt	.L31
-   9:Core/Src/bmp280.c ****     HAL_Delay(20);
- 696              		.loc 1 9 5 view .LVU221
- 697 001c 2146     		mov	r1, r4
- 698 001e 4046     		mov	r0, r8
- 699 0020 FFF7FEFF 		bl	BMP280_Read
- 700              	.LVL54:
-  10:Core/Src/bmp280.c ****   }
- 701              		.loc 1 10 5 view .LVU222
- 702 0024 1420     		movs	r0, #20
- 703 0026 FFF7FEFF 		bl	HAL_Delay
- 704              	.LVL55:
-   8:Core/Src/bmp280.c ****     BMP280_Read(hi2c, data);
- 705              		.loc 1 8 26 discriminator 3 view .LVU223
- 706 002a 0135     		adds	r5, r5, #1
- 707              	.LVL56:
-   8:Core/Src/bmp280.c ****     BMP280_Read(hi2c, data);
- 708              		.loc 1 8 26 is_stmt 0 discriminator 3 view .LVU224
- 709 002c F4E7     		b	.L18
- 710              	.LVL57:
- 711              	.L31:
-   8:Core/Src/bmp280.c ****     BMP280_Read(hi2c, data);
- 712              		.loc 1 8 26 discriminator 3 view .LVU225
- 713              	.LBE2:
- 714              	.LBB3:
-  15:Core/Src/bmp280.c **** 		HAL_Delay(20);
- 715              		.loc 1 15 10 view .LVU226
- 716 002e 0025     		movs	r5, #0
- 717              	.LVL58:
-  15:Core/Src/bmp280.c **** 		HAL_Delay(20);
- 718              		.loc 1 15 10 view .LVU227
- 719              	.LBE3:
-  14:Core/Src/bmp280.c **** 	for(int i = 0; i < samples; i++){
- 720              		.loc 1 14 6 view .LVU228
- 721 0030 AA46     		mov	r10, r5
-  13:Core/Src/bmp280.c **** 	int valid_samples = 0;
- 722              		.loc 1 13 9 view .LVU229
- 723 0032 0026     		movs	r6, #0
- 724 0034 0027     		movs	r7, #0
- 725 0036 00E0     		b	.L20
- 726              	.LVL59:
- 727              	.L21:
- 728              	.LBB4:
-  15:Core/Src/bmp280.c **** 		HAL_Delay(20);
- 729              		.loc 1 15 31 is_stmt 1 discriminator 2 view .LVU230
- 730 0038 0135     		adds	r5, r5, #1
- 731              	.LVL60:
- 732              	.L20:
-  15:Core/Src/bmp280.c **** 		HAL_Delay(20);
- 733              		.loc 1 15 19 discriminator 1 view .LVU231
- 734 003a 4D45     		cmp	r5, r9
- 735 003c 16DA     		bge	.L32
-  16:Core/Src/bmp280.c **** 		if(BMP280_Read(hi2c, data) != 0) continue;
-ARM GAS  /tmp/nix-shell.Eer9wP/ccx9gBin.s 			page 16
+  50              	.LVL1:
+ 238:Core/Src/bmp280.c **** 	var2 = (((((adc_temp >> 4) - (int32_t) dev->dig_T1)
+  51              		.loc 1 238 2 is_stmt 1 view .LVU9
+  52              		.loc 1 238 29 is_stmt 0 view .LVU10
+  53 0014 C3EB2111 		rsb	r1, r3, r1, asr #4
+  54              	.LVL2:
+ 239:Core/Src/bmp280.c **** 			* ((adc_temp >> 4) - (int32_t) dev->dig_T1)) >> 12)
+  55              		.loc 1 239 4 view .LVU11
+  56 0018 01FB01F1 		mul	r1, r1, r1
+  57              		.loc 1 239 49 view .LVU12
+  58 001c 0913     		asrs	r1, r1, #12
+ 240:Core/Src/bmp280.c **** 			* (int32_t) dev->dig_T3) >> 14;
+  59              		.loc 1 240 19 view .LVU13
+  60 001e B0F90430 		ldrsh	r3, [r0, #4]
+  61              		.loc 1 240 4 view .LVU14
+  62 0022 03FB01F0 		mul	r0, r3, r1
+  63              	.LVL3:
+ 238:Core/Src/bmp280.c **** 	var2 = (((((adc_temp >> 4) - (int32_t) dev->dig_T1)
+  64              		.loc 1 238 7 view .LVU15
+  65 0026 8013     		asrs	r0, r0, #14
+  66              	.LVL4:
+ 241:Core/Src/bmp280.c **** 
+ 242:Core/Src/bmp280.c **** 	*fine_temp = var1 + var2;
+  67              		.loc 1 242 2 is_stmt 1 view .LVU16
+  68              		.loc 1 242 20 is_stmt 0 view .LVU17
+  69 0028 00EBEC20 		add	r0, r0, ip, asr #11
+  70              	.LVL5:
+  71              		.loc 1 242 13 view .LVU18
+  72 002c 1060     		str	r0, [r2]
+ 243:Core/Src/bmp280.c **** 	return (*fine_temp * 5 + 128) >> 8;
+  73              		.loc 1 243 2 is_stmt 1 view .LVU19
+  74              		.loc 1 243 21 is_stmt 0 view .LVU20
+  75 002e 00EB8000 		add	r0, r0, r0, lsl #2
+  76              		.loc 1 243 25 view .LVU21
+  77 0032 8030     		adds	r0, r0, #128
+ 244:Core/Src/bmp280.c **** }
+  78              		.loc 1 244 1 view .LVU22
+  79 0034 0012     		asrs	r0, r0, #8
+  80 0036 00BD     		pop	{pc}
+  81              		.cfi_endproc
+  82              	.LFE229:
+  84              		.section	.text.compensate_pressure,"ax",%progbits
+  85              		.align	1
+  86              		.syntax unified
+  87              		.thumb
+  88              		.thumb_func
+  90              	compensate_pressure:
+  91              	.LVL6:
+  92              	.LFB230:
+ 245:Core/Src/bmp280.c **** 
+ 246:Core/Src/bmp280.c **** /**
+ 247:Core/Src/bmp280.c ****  * Compensation algorithm is taken from BMP280 datasheet.
+ 248:Core/Src/bmp280.c ****  *
+ 249:Core/Src/bmp280.c ****  * Return value is in Pa, 24 integer bits and 8 fractional bits.
+ 250:Core/Src/bmp280.c ****  */
+ 251:Core/Src/bmp280.c **** static inline uint32_t compensate_pressure(BMP280_HandleTypedef *dev, int32_t adc_press,
+ 252:Core/Src/bmp280.c **** 		int32_t fine_temp) {
+ARM GAS  /tmp/nix-shell.XhVtm4/ccBYzINN.s 			page 7
 
 
- 736              		.loc 1 16 3 view .LVU232
- 737 003e 1420     		movs	r0, #20
- 738 0040 FFF7FEFF 		bl	HAL_Delay
- 739              	.LVL61:
-  17:Core/Src/bmp280.c **** 		sum += (double)data->pressure;
- 740              		.loc 1 17 3 view .LVU233
-  17:Core/Src/bmp280.c **** 		sum += (double)data->pressure;
- 741              		.loc 1 17 6 is_stmt 0 view .LVU234
- 742 0044 2146     		mov	r1, r4
- 743 0046 4046     		mov	r0, r8
- 744 0048 FFF7FEFF 		bl	BMP280_Read
- 745              	.LVL62:
-  17:Core/Src/bmp280.c **** 		sum += (double)data->pressure;
- 746              		.loc 1 17 5 discriminator 1 view .LVU235
- 747 004c 0028     		cmp	r0, #0
- 748 004e F3D1     		bne	.L21
-  18:Core/Src/bmp280.c **** 		valid_samples++;
- 749              		.loc 1 18 3 is_stmt 1 view .LVU236
-  18:Core/Src/bmp280.c **** 		valid_samples++;
- 750              		.loc 1 18 10 is_stmt 0 view .LVU237
- 751 0050 E069     		ldr	r0, [r4, #28]	@ float
- 752 0052 FFF7FEFF 		bl	__aeabi_f2d
- 753              	.LVL63:
- 754 0056 0246     		mov	r2, r0
- 755 0058 0B46     		mov	r3, r1
-  18:Core/Src/bmp280.c **** 		valid_samples++;
- 756              		.loc 1 18 7 view .LVU238
- 757 005a 3046     		mov	r0, r6
- 758 005c 3946     		mov	r1, r7
- 759 005e FFF7FEFF 		bl	__aeabi_dadd
- 760              	.LVL64:
- 761 0062 0646     		mov	r6, r0
- 762              	.LVL65:
-  18:Core/Src/bmp280.c **** 		valid_samples++;
- 763              		.loc 1 18 7 view .LVU239
- 764 0064 0F46     		mov	r7, r1
- 765              	.LVL66:
-  19:Core/Src/bmp280.c **** 	}
- 766              		.loc 1 19 3 is_stmt 1 view .LVU240
-  19:Core/Src/bmp280.c **** 	}
- 767              		.loc 1 19 16 is_stmt 0 view .LVU241
- 768 0066 0AF1010A 		add	r10, r10, #1
- 769              	.LVL67:
-  19:Core/Src/bmp280.c **** 	}
- 770              		.loc 1 19 16 view .LVU242
- 771 006a E5E7     		b	.L21
- 772              	.LVL68:
- 773              	.L32:
-  19:Core/Src/bmp280.c **** 	}
- 774              		.loc 1 19 16 view .LVU243
- 775              	.LBE4:
-  21:Core/Src/bmp280.c **** 	data->base_pressure = (float)(sum / (double)valid_samples);
- 776              		.loc 1 21 2 is_stmt 1 view .LVU244
-  21:Core/Src/bmp280.c **** 	data->base_pressure = (float)(sum / (double)valid_samples);
- 777              		.loc 1 21 4 is_stmt 0 view .LVU245
- 778 006c BAF1000F 		cmp	r10, #0
- 779 0070 14DD     		ble	.L26
-ARM GAS  /tmp/nix-shell.Eer9wP/ccx9gBin.s 			page 17
+  93              		.loc 1 252 22 is_stmt 1 view -0
+  94              		.cfi_startproc
+  95              		@ args = 0, pretend = 0, frame = 0
+  96              		@ frame_needed = 0, uses_anonymous_args = 0
+  97              		.loc 1 252 22 is_stmt 0 view .LVU24
+  98 0000 2DE9F041 		push	{r4, r5, r6, r7, r8, lr}
+  99              	.LCFI1:
+ 100              		.cfi_def_cfa_offset 24
+ 101              		.cfi_offset 4, -24
+ 102              		.cfi_offset 5, -20
+ 103              		.cfi_offset 6, -16
+ 104              		.cfi_offset 7, -12
+ 105              		.cfi_offset 8, -8
+ 106              		.cfi_offset 14, -4
+ 107 0004 0446     		mov	r4, r0
+ 253:Core/Src/bmp280.c **** 	int64_t var1, var2, p;
+ 108              		.loc 1 253 2 is_stmt 1 view .LVU25
+ 254:Core/Src/bmp280.c **** 
+ 255:Core/Src/bmp280.c **** 	var1 = (int64_t) fine_temp - 128000;
+ 109              		.loc 1 255 2 view .LVU26
+ 110              		.loc 1 255 9 is_stmt 0 view .LVU27
+ 111 0006 D317     		asrs	r3, r2, #31
+ 112              		.loc 1 255 7 view .LVU28
+ 113 0008 B2F5FA32 		subs	r2, r2, #128000
+ 114              	.LVL7:
+ 115              		.loc 1 255 7 view .LVU29
+ 116 000c 43F1FF33 		adc	r3, r3, #-1
+ 117              	.LVL8:
+ 256:Core/Src/bmp280.c **** 	var2 = var1 * var1 * (int64_t) dev->dig_P6;
+ 118              		.loc 1 256 2 is_stmt 1 view .LVU30
+ 119              		.loc 1 256 14 is_stmt 0 view .LVU31
+ 120 0010 02FB03F0 		mul	r0, r2, r3
+ 121              	.LVL9:
+ 122              		.loc 1 256 14 view .LVU32
+ 123 0014 A2FB02C6 		umull	ip, r6, r2, r2
+ 124 0018 06EB4006 		add	r6, r6, r0, lsl #1
+ 125              		.loc 1 256 36 view .LVU33
+ 126 001c B4F91000 		ldrsh	r0, [r4, #16]
+ 127              		.loc 1 256 23 view .LVU34
+ 128 0020 4FEAE07E 		asr	lr, r0, #31
+ 129              		.loc 1 256 7 view .LVU35
+ 130 0024 0CFB0EFE 		mul	lr, ip, lr
+ 131 0028 00FB06EE 		mla	lr, r0, r6, lr
+ 132 002c ACFB0070 		umull	r7, r0, ip, r0
+ 133 0030 8644     		add	lr, lr, r0
+ 134              	.LVL10:
+ 257:Core/Src/bmp280.c **** 	var2 = var2 + ((var1 * (int64_t) dev->dig_P5) << 17);
+ 135              		.loc 1 257 2 is_stmt 1 view .LVU36
+ 136              		.loc 1 257 38 is_stmt 0 view .LVU37
+ 137 0032 B4F90E00 		ldrsh	r0, [r4, #14]
+ 138              		.loc 1 257 25 view .LVU38
+ 139 0036 4FEAE078 		asr	r8, r0, #31
+ 140              		.loc 1 257 23 view .LVU39
+ 141 003a 00FB03F5 		mul	r5, r0, r3
+ 142 003e 02FB0855 		mla	r5, r2, r8, r5
+ 143 0042 A0FB0208 		umull	r0, r8, r0, r2
+ 144 0046 4544     		add	r5, r5, r8
+ARM GAS  /tmp/nix-shell.XhVtm4/ccBYzINN.s 			page 8
 
 
-  22:Core/Src/bmp280.c **** 	
- 780              		.loc 1 22 2 is_stmt 1 view .LVU246
-  22:Core/Src/bmp280.c **** 	
- 781              		.loc 1 22 38 is_stmt 0 view .LVU247
- 782 0072 5046     		mov	r0, r10
- 783 0074 FFF7FEFF 		bl	__aeabi_i2d
- 784              	.LVL69:
- 785 0078 0246     		mov	r2, r0
- 786 007a 0B46     		mov	r3, r1
-  22:Core/Src/bmp280.c **** 	
- 787              		.loc 1 22 36 view .LVU248
- 788 007c 3046     		mov	r0, r6
- 789 007e 3946     		mov	r1, r7
- 790 0080 FFF7FEFF 		bl	__aeabi_ddiv
- 791              	.LVL70:
-  22:Core/Src/bmp280.c **** 	
- 792              		.loc 1 22 24 view .LVU249
- 793 0084 FFF7FEFF 		bl	__aeabi_d2f
- 794              	.LVL71:
-  22:Core/Src/bmp280.c **** 	
- 795              		.loc 1 22 22 view .LVU250
- 796 0088 6062     		str	r0, [r4, #36]	@ float
-  24:Core/Src/bmp280.c **** }
- 797              		.loc 1 24 2 is_stmt 1 view .LVU251
-  24:Core/Src/bmp280.c **** }
- 798              		.loc 1 24 9 is_stmt 0 view .LVU252
- 799 008a 0020     		movs	r0, #0
- 800              	.LVL72:
- 801              	.L17:
-  25:Core/Src/bmp280.c **** 
- 802              		.loc 1 25 1 view .LVU253
- 803 008c BDE8F087 		pop	{r4, r5, r6, r7, r8, r9, r10, pc}
- 804              	.LVL73:
- 805              	.L23:
- 806              	.LCFI9:
- 807              		.cfi_def_cfa_offset 0
- 808              		.cfi_restore 4
- 809              		.cfi_restore 5
- 810              		.cfi_restore 6
- 811              		.cfi_restore 7
- 812              		.cfi_restore 8
- 813              		.cfi_restore 9
- 814              		.cfi_restore 10
- 815              		.cfi_restore 14
-   6:Core/Src/bmp280.c **** 
- 816              		.loc 1 6 43 discriminator 5 view .LVU254
- 817 0090 0120     		movs	r0, #1
- 818              	.LVL74:
-  25:Core/Src/bmp280.c **** 
- 819              		.loc 1 25 1 view .LVU255
- 820 0092 7047     		bx	lr
- 821              	.LVL75:
- 822              	.L24:
- 823              	.LCFI10:
- 824              		.cfi_def_cfa_offset 32
- 825              		.cfi_offset 4, -32
- 826              		.cfi_offset 5, -28
-ARM GAS  /tmp/nix-shell.Eer9wP/ccx9gBin.s 			page 18
+ 145              		.loc 1 257 48 view .LVU40
+ 146 0048 6D04     		lsls	r5, r5, #17
+ 147 004a 45EAD035 		orr	r5, r5, r0, lsr #15
+ 148 004e 4004     		lsls	r0, r0, #17
+ 149              		.loc 1 257 7 view .LVU41
+ 150 0050 C019     		adds	r0, r0, r7
+ 151 0052 4EEB050E 		adc	lr, lr, r5
+ 152              	.LVL11:
+ 258:Core/Src/bmp280.c **** 	var2 = var2 + (((int64_t) dev->dig_P4) << 35);
+ 153              		.loc 1 258 2 is_stmt 1 view .LVU42
+ 154              		.loc 1 258 31 is_stmt 0 view .LVU43
+ 155 0056 B4F90C50 		ldrsh	r5, [r4, #12]
+ 156              		.loc 1 258 7 view .LVU44
+ 157 005a 0EEBC50E 		add	lr, lr, r5, lsl #3
+ 158              	.LVL12:
+ 259:Core/Src/bmp280.c **** 	var1 = ((var1 * var1 * (int64_t) dev->dig_P3) >> 8)
+ 159              		.loc 1 259 2 is_stmt 1 view .LVU45
+ 160              		.loc 1 259 38 is_stmt 0 view .LVU46
+ 161 005e B4F90A50 		ldrsh	r5, [r4, #10]
+ 162              		.loc 1 259 25 view .LVU47
+ 163 0062 EF17     		asrs	r7, r5, #31
+ 164              		.loc 1 259 23 view .LVU48
+ 165 0064 0CFB07F7 		mul	r7, ip, r7
+ 166 0068 05FB0676 		mla	r6, r5, r6, r7
+ 167 006c ACFB05C5 		umull	ip, r5, ip, r5
+ 168 0070 2E44     		add	r6, r6, r5
+ 169              		.loc 1 259 48 view .LVU49
+ 170 0072 4FEA1C2C 		lsr	ip, ip, #8
+ 171 0076 4CEA066C 		orr	ip, ip, r6, lsl #24
+ 260:Core/Src/bmp280.c **** 			+ ((var1 * (int64_t) dev->dig_P2) << 12);
+ 172              		.loc 1 260 28 view .LVU50
+ 173 007a B4F90850 		ldrsh	r5, [r4, #8]
+ 174              		.loc 1 260 15 view .LVU51
+ 175 007e EF17     		asrs	r7, r5, #31
+ 176              		.loc 1 260 13 view .LVU52
+ 177 0080 05FB03F3 		mul	r3, r5, r3
+ 178              	.LVL13:
+ 179              		.loc 1 260 13 view .LVU53
+ 180 0084 02FB0733 		mla	r3, r2, r7, r3
+ 181 0088 A5FB0252 		umull	r5, r2, r5, r2
+ 182              	.LVL14:
+ 183              		.loc 1 260 13 view .LVU54
+ 184 008c 1344     		add	r3, r3, r2
+ 185              		.loc 1 260 38 view .LVU55
+ 186 008e 1B03     		lsls	r3, r3, #12
+ 187 0090 43EA1553 		orr	r3, r3, r5, lsr #20
+ 188 0094 2D03     		lsls	r5, r5, #12
+ 259:Core/Src/bmp280.c **** 	var1 = ((var1 * var1 * (int64_t) dev->dig_P3) >> 8)
+ 189              		.loc 1 259 7 view .LVU56
+ 190 0096 1CEB050C 		adds	ip, ip, r5
+ 191 009a 43EB2623 		adc	r3, r3, r6, asr #8
+ 192              	.LVL15:
+ 261:Core/Src/bmp280.c **** 	var1 = (((int64_t) 1 << 47) + var1) * ((int64_t) dev->dig_P1) >> 33;
+ 193              		.loc 1 261 2 is_stmt 1 view .LVU57
+ 194              		.loc 1 261 30 is_stmt 0 view .LVU58
+ 195 009e 03F50043 		add	r3, r3, #32768
+ 196              	.LVL16:
+ARM GAS  /tmp/nix-shell.XhVtm4/ccBYzINN.s 			page 9
 
 
- 827              		.cfi_offset 6, -24
- 828              		.cfi_offset 7, -20
- 829              		.cfi_offset 8, -16
- 830              		.cfi_offset 9, -12
- 831              		.cfi_offset 10, -8
- 832              		.cfi_offset 14, -4
-   6:Core/Src/bmp280.c **** 
- 833              		.loc 1 6 43 discriminator 5 view .LVU256
- 834 0094 0120     		movs	r0, #1
- 835              	.LVL76:
-   6:Core/Src/bmp280.c **** 
- 836              		.loc 1 6 43 discriminator 5 view .LVU257
- 837 0096 F9E7     		b	.L17
- 838              	.LVL77:
- 839              	.L25:
-   6:Core/Src/bmp280.c **** 
- 840              		.loc 1 6 43 discriminator 5 view .LVU258
- 841 0098 0120     		movs	r0, #1
- 842              	.LVL78:
-   6:Core/Src/bmp280.c **** 
- 843              		.loc 1 6 43 discriminator 5 view .LVU259
- 844 009a F7E7     		b	.L17
- 845              	.LVL79:
- 846              	.L26:
-  21:Core/Src/bmp280.c **** 	data->base_pressure = (float)(sum / (double)valid_samples);
- 847              		.loc 1 21 31 discriminator 1 view .LVU260
- 848 009c 0220     		movs	r0, #2
- 849 009e F5E7     		b	.L17
- 850              		.cfi_endproc
- 851              	.LFE220:
- 853              		.global	t_fine
- 854              		.section	.bss.t_fine,"aw",%nobits
- 855              		.align	2
- 858              	t_fine:
- 859 0000 00000000 		.space	4
- 860              		.text
- 861              	.Letext0:
- 862              		.file 2 "/nix/store/3y7lyg1ykgxhlb9sa5iy0gb8hnshb302-gcc-arm-embedded-15.2.rel1/arm-none-eabi/incl
- 863              		.file 3 "/nix/store/3y7lyg1ykgxhlb9sa5iy0gb8hnshb302-gcc-arm-embedded-15.2.rel1/arm-none-eabi/incl
- 864              		.file 4 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f411xe.h"
- 865              		.file 5 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_def.h"
- 866              		.file 6 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_dma.h"
- 867              		.file 7 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_i2c.h"
- 868              		.file 8 "Core/Inc/bmp280.h"
- 869              		.file 9 "/nix/store/3y7lyg1ykgxhlb9sa5iy0gb8hnshb302-gcc-arm-embedded-15.2.rel1/arm-none-eabi/incl
- 870              		.file 10 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h"
-ARM GAS  /tmp/nix-shell.Eer9wP/ccx9gBin.s 			page 19
+ 197              		.loc 1 261 54 view .LVU59
+ 198 00a2 E288     		ldrh	r2, [r4, #6]
+ 199              		.loc 1 261 38 view .LVU60
+ 200 00a4 ACFB02C5 		umull	ip, r5, ip, r2
+ 201              	.LVL17:
+ 202              		.loc 1 261 38 view .LVU61
+ 203 00a8 02FB0355 		mla	r5, r2, r3, r5
+ 204              		.loc 1 261 7 view .LVU62
+ 205 00ac 6A10     		asrs	r2, r5, #1
+ 206 00ae EB17     		asrs	r3, r5, #31
+ 207              	.LVL18:
+ 262:Core/Src/bmp280.c **** 
+ 263:Core/Src/bmp280.c **** 	if (var1 == 0) {
+ 208              		.loc 1 263 2 is_stmt 1 view .LVU63
+ 209              		.loc 1 263 5 is_stmt 0 view .LVU64
+ 210 00b0 53EA6505 		orrs	r5, r3, r5, asr #1
+ 211 00b4 61D0     		beq	.L5
+ 264:Core/Src/bmp280.c **** 		return 0;  // avoid exception caused by division by zero
+ 265:Core/Src/bmp280.c **** 	}
+ 266:Core/Src/bmp280.c **** 
+ 267:Core/Src/bmp280.c **** 	p = 1048576 - adc_press;
+ 212              		.loc 1 267 2 is_stmt 1 view .LVU65
+ 213              		.loc 1 267 14 is_stmt 0 view .LVU66
+ 214 00b6 C1F58011 		rsb	r1, r1, #1048576
+ 215              	.LVL19:
+ 268:Core/Src/bmp280.c **** 	p = (((p << 31) - var2) * 3125) / var1;
+ 216              		.loc 1 268 2 is_stmt 1 view .LVU67
+ 217              		.loc 1 268 11 is_stmt 0 view .LVU68
+ 218 00ba 4D10     		asrs	r5, r1, #1
+ 219 00bc C907     		lsls	r1, r1, #31
+ 220              	.LVL20:
+ 221              		.loc 1 268 18 view .LVU69
+ 222 00be 091A     		subs	r1, r1, r0
+ 223 00c0 65EB0E0E 		sbc	lr, r5, lr
+ 224              	.LVL21:
+ 225              		.loc 1 268 26 view .LVU70
+ 226 00c4 11EB010C 		adds	ip, r1, r1
+ 227 00c8 4EEB0E05 		adc	r5, lr, lr
+ 228 00cc 1CEB010C 		adds	ip, ip, r1
+ 229 00d0 4EEB0505 		adc	r5, lr, r5
+ 230 00d4 A801     		lsls	r0, r5, #6
+ 231              	.LVL22:
+ 232              		.loc 1 268 26 view .LVU71
+ 233 00d6 40EA9C60 		orr	r0, r0, ip, lsr #26
+ 234 00da 4FEA8C16 		lsl	r6, ip, #6
+ 235 00de 1CEB060C 		adds	ip, ip, r6
+ 236 00e2 45EB0005 		adc	r5, r5, r0
+ 237 00e6 AD00     		lsls	r5, r5, #2
+ 238 00e8 45EA9C75 		orr	r5, r5, ip, lsr #30
+ 239 00ec 4FEA8C0C 		lsl	ip, ip, #2
+ 240 00f0 1CEB010C 		adds	ip, ip, r1
+ 241 00f4 4EEB0505 		adc	r5, lr, r5
+ 242 00f8 AD00     		lsls	r5, r5, #2
+ 243 00fa 45EA9C75 		orr	r5, r5, ip, lsr #30
+ 244 00fe 4FEA8C00 		lsl	r0, ip, #2
+ 245 0102 4018     		adds	r0, r0, r1
+ 246              		.loc 1 268 4 view .LVU72
+ARM GAS  /tmp/nix-shell.XhVtm4/ccBYzINN.s 			page 10
+
+
+ 247 0104 4EEB0501 		adc	r1, lr, r5
+ 248 0108 FFF7FEFF 		bl	__aeabi_ldivmod
+ 249              	.LVL23:
+ 250              		.loc 1 268 4 view .LVU73
+ 251 010c 0346     		mov	r3, r0
+ 252              	.LVL24:
+ 269:Core/Src/bmp280.c **** 	var1 = ((int64_t) dev->dig_P9 * (p >> 13) * (p >> 13)) >> 25;
+ 253              		.loc 1 269 2 is_stmt 1 view .LVU74
+ 254              		.loc 1 269 23 is_stmt 0 view .LVU75
+ 255 010e B4F91660 		ldrsh	r6, [r4, #22]
+ 256              		.loc 1 269 10 view .LVU76
+ 257 0112 4FEAE67C 		asr	ip, r6, #31
+ 258              		.loc 1 269 37 view .LVU77
+ 259 0116 420B     		lsrs	r2, r0, #13
+ 260 0118 42EAC142 		orr	r2, r2, r1, lsl #19
+ 261 011c 4F13     		asrs	r7, r1, #13
+ 262              		.loc 1 269 32 view .LVU78
+ 263 011e 06FB07F5 		mul	r5, r6, r7
+ 264 0122 02FB0C55 		mla	r5, r2, ip, r5
+ 265 0126 A6FB026C 		umull	r6, ip, r6, r2
+ 266 012a 6544     		add	r5, r5, ip
+ 267              		.loc 1 269 44 view .LVU79
+ 268 012c 02FB05F5 		mul	r5, r2, r5
+ 269 0130 06FB0755 		mla	r5, r6, r7, r5
+ 270 0134 A2FB0626 		umull	r2, r6, r2, r6
+ 271 0138 3544     		add	r5, r5, r6
+ 272              		.loc 1 269 7 view .LVU80
+ 273 013a 520E     		lsrs	r2, r2, #25
+ 274 013c 42EAC512 		orr	r2, r2, r5, lsl #7
+ 275              	.LVL25:
+ 270:Core/Src/bmp280.c **** 	var2 = ((int64_t) dev->dig_P8 * p) >> 19;
+ 276              		.loc 1 270 2 is_stmt 1 view .LVU81
+ 277              		.loc 1 270 23 is_stmt 0 view .LVU82
+ 278 0140 B4F91460 		ldrsh	r6, [r4, #20]
+ 279              		.loc 1 270 10 view .LVU83
+ 280 0144 4FEAE67C 		asr	ip, r6, #31
+ 281              		.loc 1 270 32 view .LVU84
+ 282 0148 06FB01F7 		mul	r7, r6, r1
+ 283 014c 0CFB0070 		mla	r0, ip, r0, r7
+ 284              	.LVL26:
+ 285              		.loc 1 270 32 view .LVU85
+ 286 0150 A6FB0367 		umull	r6, r7, r6, r3
+ 287 0154 3844     		add	r0, r0, r7
+ 288              		.loc 1 270 7 view .LVU86
+ 289 0156 F60C     		lsrs	r6, r6, #19
+ 290 0158 46EA4036 		orr	r6, r6, r0, lsl #13
+ 291              	.LVL27:
+ 271:Core/Src/bmp280.c **** 
+ 272:Core/Src/bmp280.c **** 	p = ((p + var1 + var2) >> 8) + ((int64_t) dev->dig_P7 << 4);
+ 292              		.loc 1 272 2 is_stmt 1 view .LVU87
+ 293              		.loc 1 272 10 is_stmt 0 view .LVU88
+ 294 015c 9B18     		adds	r3, r3, r2
+ 295              	.LVL28:
+ 296              		.loc 1 272 10 view .LVU89
+ 297 015e 41EB6561 		adc	r1, r1, r5, asr #25
+ 298              		.loc 1 272 17 view .LVU90
+ 299 0162 9B19     		adds	r3, r3, r6
+ARM GAS  /tmp/nix-shell.XhVtm4/ccBYzINN.s 			page 11
+
+
+ 300 0164 41EBE041 		adc	r1, r1, r0, asr #19
+ 301              		.loc 1 272 25 view .LVU91
+ 302 0168 180A     		lsrs	r0, r3, #8
+ 303              	.LVL29:
+ 304              		.loc 1 272 25 view .LVU92
+ 305 016a 40EA0160 		orr	r0, r0, r1, lsl #24
+ 306              		.loc 1 272 47 view .LVU93
+ 307 016e B4F91230 		ldrsh	r3, [r4, #18]
+ 308              	.LVL30:
+ 273:Core/Src/bmp280.c **** 	return p;
+ 309              		.loc 1 273 2 is_stmt 1 view .LVU94
+ 310              		.loc 1 273 9 is_stmt 0 view .LVU95
+ 311 0172 00EB0310 		add	r0, r0, r3, lsl #4
+ 312              	.LVL31:
+ 313              	.L3:
+ 274:Core/Src/bmp280.c **** }
+ 314              		.loc 1 274 1 view .LVU96
+ 315 0176 BDE8F081 		pop	{r4, r5, r6, r7, r8, pc}
+ 316              	.LVL32:
+ 317              	.L5:
+ 264:Core/Src/bmp280.c **** 	}
+ 318              		.loc 1 264 10 view .LVU97
+ 319 017a 0020     		movs	r0, #0
+ 320              	.LVL33:
+ 264:Core/Src/bmp280.c **** 	}
+ 321              		.loc 1 264 10 view .LVU98
+ 322 017c FBE7     		b	.L3
+ 323              		.cfi_endproc
+ 324              	.LFE230:
+ 326              		.section	.text.compensate_humidity,"ax",%progbits
+ 327              		.align	1
+ 328              		.syntax unified
+ 329              		.thumb
+ 330              		.thumb_func
+ 332              	compensate_humidity:
+ 333              	.LVL34:
+ 334              	.LFB231:
+ 275:Core/Src/bmp280.c **** 
+ 276:Core/Src/bmp280.c **** /**
+ 277:Core/Src/bmp280.c ****  * Compensation algorithm is taken from BME280 datasheet.
+ 278:Core/Src/bmp280.c ****  *
+ 279:Core/Src/bmp280.c ****  * Return value is in Pa, 24 integer bits and 8 fractional bits.
+ 280:Core/Src/bmp280.c ****  */
+ 281:Core/Src/bmp280.c **** static inline uint32_t compensate_humidity(BMP280_HandleTypedef *dev, int32_t adc_hum,
+ 282:Core/Src/bmp280.c **** 		int32_t fine_temp) {
+ 335              		.loc 1 282 22 is_stmt 1 view -0
+ 336              		.cfi_startproc
+ 337              		@ args = 0, pretend = 0, frame = 0
+ 338              		@ frame_needed = 0, uses_anonymous_args = 0
+ 339              		@ link register save eliminated.
+ 283:Core/Src/bmp280.c **** 	int32_t v_x1_u32r;
+ 340              		.loc 1 283 2 view .LVU100
+ 284:Core/Src/bmp280.c **** 
+ 285:Core/Src/bmp280.c **** 	v_x1_u32r = fine_temp - (int32_t) 76800;
+ 341              		.loc 1 285 2 view .LVU101
+ 342              		.loc 1 285 12 is_stmt 0 view .LVU102
+ 343 0000 A2F5963C 		sub	ip, r2, #76800
+ARM GAS  /tmp/nix-shell.XhVtm4/ccBYzINN.s 			page 12
+
+
+ 344              	.LVL35:
+ 286:Core/Src/bmp280.c **** 	v_x1_u32r = ((((adc_hum << 14) - ((int32_t) dev->dig_H4 << 20)
+ 345              		.loc 1 286 2 is_stmt 1 view .LVU103
+ 346              		.loc 1 286 49 is_stmt 0 view .LVU104
+ 347 0004 B0F91E30 		ldrsh	r3, [r0, #30]
+ 348              		.loc 1 286 58 view .LVU105
+ 349 0008 1B05     		lsls	r3, r3, #20
+ 350              		.loc 1 286 33 view .LVU106
+ 351 000a C3EB8133 		rsb	r3, r3, r1, lsl #14
+ 287:Core/Src/bmp280.c **** 			- ((int32_t) dev->dig_H5 * v_x1_u32r)) + (int32_t) 16384) >> 15)
+ 352              		.loc 1 287 20 view .LVU107
+ 353 000e B0F92020 		ldrsh	r2, [r0, #32]
+ 354              	.LVL36:
+ 355              		.loc 1 287 4 view .LVU108
+ 356 0012 0CFB1233 		mls	r3, ip, r2, r3
+ 357              		.loc 1 287 43 view .LVU109
+ 358 0016 03F58043 		add	r3, r3, #16384
+ 359              		.loc 1 287 62 view .LVU110
+ 360 001a D913     		asrs	r1, r3, #15
+ 361              	.LVL37:
+ 288:Core/Src/bmp280.c **** 			* (((((((v_x1_u32r * (int32_t) dev->dig_H6) >> 10)
+ 362              		.loc 1 288 38 view .LVU111
+ 363 001c 90F92230 		ldrsb	r3, [r0, #34]
+ 364              		.loc 1 288 23 view .LVU112
+ 365 0020 0CFB03F3 		mul	r3, ip, r3
+ 366              		.loc 1 288 48 view .LVU113
+ 367 0024 9B12     		asrs	r3, r3, #10
+ 289:Core/Src/bmp280.c **** 					* (((v_x1_u32r * (int32_t) dev->dig_H3) >> 11)
+ 368              		.loc 1 289 36 view .LVU114
+ 369 0026 027F     		ldrb	r2, [r0, #28]	@ zero_extendqisi2
+ 370              		.loc 1 289 21 view .LVU115
+ 371 0028 0CFB02F2 		mul	r2, ip, r2
+ 372              		.loc 1 289 46 view .LVU116
+ 373 002c D212     		asrs	r2, r2, #11
+ 290:Core/Src/bmp280.c **** 							+ (int32_t) 32768)) >> 10) + (int32_t) 2097152)
+ 374              		.loc 1 290 8 view .LVU117
+ 375 002e 02F50042 		add	r2, r2, #32768
+ 289:Core/Src/bmp280.c **** 					* (((v_x1_u32r * (int32_t) dev->dig_H3) >> 11)
+ 376              		.loc 1 289 6 view .LVU118
+ 377 0032 02FB03F3 		mul	r3, r2, r3
+ 378              		.loc 1 290 28 view .LVU119
+ 379 0036 9B12     		asrs	r3, r3, #10
+ 380              		.loc 1 290 35 view .LVU120
+ 381 0038 03F50013 		add	r3, r3, #2097152
+ 291:Core/Src/bmp280.c **** 					* (int32_t) dev->dig_H2 + 8192) >> 14);
+ 382              		.loc 1 291 21 view .LVU121
+ 383 003c B0F91A20 		ldrsh	r2, [r0, #26]
+ 384              		.loc 1 291 6 view .LVU122
+ 385 0040 02FB03F3 		mul	r3, r2, r3
+ 386              		.loc 1 291 30 view .LVU123
+ 387 0044 03F50053 		add	r3, r3, #8192
+ 388              		.loc 1 291 38 view .LVU124
+ 389 0048 9B13     		asrs	r3, r3, #14
+ 286:Core/Src/bmp280.c **** 			- ((int32_t) dev->dig_H5 * v_x1_u32r)) + (int32_t) 16384) >> 15)
+ 390              		.loc 1 286 12 view .LVU125
+ 391 004a 01FB03F3 		mul	r3, r1, r3
+ 392              	.LVL38:
+ARM GAS  /tmp/nix-shell.XhVtm4/ccBYzINN.s 			page 13
+
+
+ 292:Core/Src/bmp280.c **** 	v_x1_u32r = v_x1_u32r
+ 393              		.loc 1 292 2 is_stmt 1 view .LVU126
+ 293:Core/Src/bmp280.c **** 			- (((((v_x1_u32r >> 15) * (v_x1_u32r >> 15)) >> 7)
+ 394              		.loc 1 293 21 is_stmt 0 view .LVU127
+ 395 004e DA13     		asrs	r2, r3, #15
+ 396              		.loc 1 293 28 view .LVU128
+ 397 0050 02FB02F2 		mul	r2, r2, r2
+ 398              		.loc 1 293 49 view .LVU129
+ 399 0054 D211     		asrs	r2, r2, #7
+ 294:Core/Src/bmp280.c **** 					* (int32_t) dev->dig_H1) >> 4);
+ 400              		.loc 1 294 21 view .LVU130
+ 401 0056 017E     		ldrb	r1, [r0, #24]	@ zero_extendqisi2
+ 402              		.loc 1 294 6 view .LVU131
+ 403 0058 01FB02F2 		mul	r2, r1, r2
+ 292:Core/Src/bmp280.c **** 	v_x1_u32r = v_x1_u32r
+ 404              		.loc 1 292 12 view .LVU132
+ 405 005c A3EB2210 		sub	r0, r3, r2, asr #4
+ 406              	.LVL39:
+ 295:Core/Src/bmp280.c **** 	v_x1_u32r = v_x1_u32r < 0 ? 0 : v_x1_u32r;
+ 407              		.loc 1 295 2 is_stmt 1 view .LVU133
+ 408              		.loc 1 295 12 is_stmt 0 view .LVU134
+ 409 0060 20EAE070 		bic	r0, r0, r0, asr #31
+ 410              	.LVL40:
+ 296:Core/Src/bmp280.c **** 	v_x1_u32r = v_x1_u32r > 419430400 ? 419430400 : v_x1_u32r;
+ 411              		.loc 1 296 2 is_stmt 1 view .LVU135
+ 412              		.loc 1 296 12 is_stmt 0 view .LVU136
+ 413 0064 B0F1C85F 		cmp	r0, #419430400
+ 414 0068 A8BF     		it	ge
+ 415 006a 4FF0C850 		movge	r0, #419430400
+ 416              	.LVL41:
+ 297:Core/Src/bmp280.c **** 	return v_x1_u32r >> 12;
+ 417              		.loc 1 297 2 is_stmt 1 view .LVU137
+ 298:Core/Src/bmp280.c **** }
+ 418              		.loc 1 298 1 is_stmt 0 view .LVU138
+ 419 006e 0013     		asrs	r0, r0, #12
+ 420              	.LVL42:
+ 421              		.loc 1 298 1 view .LVU139
+ 422 0070 7047     		bx	lr
+ 423              		.cfi_endproc
+ 424              	.LFE231:
+ 426              		.section	.text.read_data,"ax",%progbits
+ 427              		.align	1
+ 428              		.syntax unified
+ 429              		.thumb
+ 430              		.thumb_func
+ 432              	read_data:
+ 433              	.LVL43:
+ 434              	.LFB222:
+  79:Core/Src/bmp280.c **** 	uint16_t tx_buff;
+ 435              		.loc 1 79 16 is_stmt 1 view -0
+ 436              		.cfi_startproc
+ 437              		@ args = 0, pretend = 0, frame = 0
+ 438              		@ frame_needed = 0, uses_anonymous_args = 0
+  79:Core/Src/bmp280.c **** 	uint16_t tx_buff;
+ 439              		.loc 1 79 16 is_stmt 0 view .LVU141
+ 440 0000 00B5     		push	{lr}
+ 441              	.LCFI2:
+ARM GAS  /tmp/nix-shell.XhVtm4/ccBYzINN.s 			page 14
+
+
+ 442              		.cfi_def_cfa_offset 4
+ 443              		.cfi_offset 14, -4
+ 444 0002 85B0     		sub	sp, sp, #20
+ 445              	.LCFI3:
+ 446              		.cfi_def_cfa_offset 24
+ 447 0004 8E46     		mov	lr, r1
+  80:Core/Src/bmp280.c **** 	tx_buff = (dev->addr << 1);
+ 448              		.loc 1 80 2 is_stmt 1 view .LVU142
+  81:Core/Src/bmp280.c **** 	if (HAL_I2C_Mem_Read(dev->i2c, tx_buff, addr, 1, value, len, 5000) == HAL_OK)
+ 449              		.loc 1 81 2 view .LVU143
+  81:Core/Src/bmp280.c **** 	if (HAL_I2C_Mem_Read(dev->i2c, tx_buff, addr, 1, value, len, 5000) == HAL_OK)
+ 450              		.loc 1 81 16 is_stmt 0 view .LVU144
+ 451 0006 B0F824C0 		ldrh	ip, [r0, #36]
+  81:Core/Src/bmp280.c **** 	if (HAL_I2C_Mem_Read(dev->i2c, tx_buff, addr, 1, value, len, 5000) == HAL_OK)
+ 452              		.loc 1 81 10 view .LVU145
+ 453 000a 4FEA4C0C 		lsl	ip, ip, #1
+ 454 000e 1FFA8CF1 		uxth	r1, ip
+ 455              	.LVL44:
+  82:Core/Src/bmp280.c **** 		return 0;
+ 456              		.loc 1 82 2 is_stmt 1 view .LVU146
+  82:Core/Src/bmp280.c **** 		return 0;
+ 457              		.loc 1 82 6 is_stmt 0 view .LVU147
+ 458 0012 41F2883C 		movw	ip, #5000
+ 459 0016 CDF808C0 		str	ip, [sp, #8]
+ 460 001a 0193     		str	r3, [sp, #4]
+ 461 001c 0092     		str	r2, [sp]
+ 462 001e 0123     		movs	r3, #1
+ 463              	.LVL45:
+  82:Core/Src/bmp280.c **** 		return 0;
+ 464              		.loc 1 82 6 view .LVU148
+ 465 0020 7246     		mov	r2, lr
+ 466              	.LVL46:
+  82:Core/Src/bmp280.c **** 		return 0;
+ 467              		.loc 1 82 6 view .LVU149
+ 468 0022 806A     		ldr	r0, [r0, #40]
+ 469              	.LVL47:
+  82:Core/Src/bmp280.c **** 		return 0;
+ 470              		.loc 1 82 6 view .LVU150
+ 471 0024 FFF7FEFF 		bl	HAL_I2C_Mem_Read
+ 472              	.LVL48:
+  82:Core/Src/bmp280.c **** 		return 0;
+ 473              		.loc 1 82 5 discriminator 1 view .LVU151
+ 474 0028 00B1     		cbz	r0, .L8
+  85:Core/Src/bmp280.c **** 
+ 475              		.loc 1 85 10 view .LVU152
+ 476 002a 0120     		movs	r0, #1
+ 477              	.L8:
+  87:Core/Src/bmp280.c **** 
+ 478              		.loc 1 87 1 view .LVU153
+ 479 002c 05B0     		add	sp, sp, #20
+ 480              	.LCFI4:
+ 481              		.cfi_def_cfa_offset 4
+ 482              		@ sp needed
+ 483 002e 00BD     		pop	{pc}
+ 484              		.cfi_endproc
+ 485              	.LFE222:
+ 487              		.section	.text.read_register16,"ax",%progbits
+ARM GAS  /tmp/nix-shell.XhVtm4/ccBYzINN.s 			page 15
+
+
+ 488              		.align	1
+ 489              		.syntax unified
+ 490              		.thumb
+ 491              		.thumb_func
+ 493              	read_register16:
+ 494              	.LVL49:
+ 495              	.LFB221:
+  64:Core/Src/bmp280.c **** 	uint16_t tx_buff;
+ 496              		.loc 1 64 87 is_stmt 1 view -0
+ 497              		.cfi_startproc
+ 498              		@ args = 0, pretend = 0, frame = 8
+ 499              		@ frame_needed = 0, uses_anonymous_args = 0
+  64:Core/Src/bmp280.c **** 	uint16_t tx_buff;
+ 500              		.loc 1 64 87 is_stmt 0 view .LVU155
+ 501 0000 10B5     		push	{r4, lr}
+ 502              	.LCFI5:
+ 503              		.cfi_def_cfa_offset 8
+ 504              		.cfi_offset 4, -8
+ 505              		.cfi_offset 14, -4
+ 506 0002 86B0     		sub	sp, sp, #24
+ 507              	.LCFI6:
+ 508              		.cfi_def_cfa_offset 32
+ 509 0004 8C46     		mov	ip, r1
+ 510 0006 1446     		mov	r4, r2
+  65:Core/Src/bmp280.c **** 	uint8_t rx_buff[2];
+ 511              		.loc 1 65 2 is_stmt 1 view .LVU156
+  66:Core/Src/bmp280.c **** 	tx_buff = (dev->addr << 1);
+ 512              		.loc 1 66 2 view .LVU157
+  67:Core/Src/bmp280.c **** 
+ 513              		.loc 1 67 2 view .LVU158
+  67:Core/Src/bmp280.c **** 
+ 514              		.loc 1 67 16 is_stmt 0 view .LVU159
+ 515 0008 838C     		ldrh	r3, [r0, #36]
+  67:Core/Src/bmp280.c **** 
+ 516              		.loc 1 67 10 view .LVU160
+ 517 000a 5B00     		lsls	r3, r3, #1
+ 518 000c 99B2     		uxth	r1, r3
+ 519              	.LVL50:
+  69:Core/Src/bmp280.c **** 			== HAL_OK) {
+ 520              		.loc 1 69 2 is_stmt 1 view .LVU161
+  69:Core/Src/bmp280.c **** 			== HAL_OK) {
+ 521              		.loc 1 69 6 is_stmt 0 view .LVU162
+ 522 000e 41F28833 		movw	r3, #5000
+ 523 0012 0293     		str	r3, [sp, #8]
+ 524 0014 0223     		movs	r3, #2
+ 525 0016 0193     		str	r3, [sp, #4]
+ 526 0018 05AB     		add	r3, sp, #20
+ 527 001a 0093     		str	r3, [sp]
+ 528 001c 0123     		movs	r3, #1
+ 529 001e 6246     		mov	r2, ip
+ 530              	.LVL51:
+  69:Core/Src/bmp280.c **** 			== HAL_OK) {
+ 531              		.loc 1 69 6 view .LVU163
+ 532 0020 806A     		ldr	r0, [r0, #40]
+ 533              	.LVL52:
+  69:Core/Src/bmp280.c **** 			== HAL_OK) {
+ 534              		.loc 1 69 6 view .LVU164
+ARM GAS  /tmp/nix-shell.XhVtm4/ccBYzINN.s 			page 16
+
+
+ 535 0022 FFF7FEFF 		bl	HAL_I2C_Mem_Read
+ 536              	.LVL53:
+  69:Core/Src/bmp280.c **** 			== HAL_OK) {
+ 537              		.loc 1 69 5 discriminator 1 view .LVU165
+ 538 0026 48B9     		cbnz	r0, .L14
+  71:Core/Src/bmp280.c **** 		return true;
+ 539              		.loc 1 71 3 is_stmt 1 view .LVU166
+  71:Core/Src/bmp280.c **** 		return true;
+ 540              		.loc 1 71 32 is_stmt 0 view .LVU167
+ 541 0028 9DF81520 		ldrb	r2, [sp, #21]	@ zero_extendqisi2
+  71:Core/Src/bmp280.c **** 		return true;
+ 542              		.loc 1 71 51 view .LVU168
+ 543 002c 9DF81430 		ldrb	r3, [sp, #20]	@ zero_extendqisi2
+  71:Core/Src/bmp280.c **** 		return true;
+ 544              		.loc 1 71 12 view .LVU169
+ 545 0030 43EA0223 		orr	r3, r3, r2, lsl #8
+  71:Core/Src/bmp280.c **** 		return true;
+ 546              		.loc 1 71 10 view .LVU170
+ 547 0034 2380     		strh	r3, [r4]	@ movhi
+  72:Core/Src/bmp280.c **** 	} else
+ 548              		.loc 1 72 3 is_stmt 1 view .LVU171
+  72:Core/Src/bmp280.c **** 	} else
+ 549              		.loc 1 72 10 is_stmt 0 view .LVU172
+ 550 0036 0120     		movs	r0, #1
+ 551              	.L13:
+  76:Core/Src/bmp280.c **** 
+ 552              		.loc 1 76 1 view .LVU173
+ 553 0038 06B0     		add	sp, sp, #24
+ 554              	.LCFI7:
+ 555              		.cfi_remember_state
+ 556              		.cfi_def_cfa_offset 8
+ 557              		@ sp needed
+ 558 003a 10BD     		pop	{r4, pc}
+ 559              	.LVL54:
+ 560              	.L14:
+ 561              	.LCFI8:
+ 562              		.cfi_restore_state
+  74:Core/Src/bmp280.c **** 
+ 563              		.loc 1 74 10 view .LVU174
+ 564 003c 0020     		movs	r0, #0
+ 565 003e FBE7     		b	.L13
+ 566              		.cfi_endproc
+ 567              	.LFE221:
+ 569              		.section	.text.read_calibration_data,"ax",%progbits
+ 570              		.align	1
+ 571              		.syntax unified
+ 572              		.thumb
+ 573              		.thumb_func
+ 575              	read_calibration_data:
+ 576              	.LVL55:
+ 577              	.LFB223:
+  89:Core/Src/bmp280.c **** 
+ 578              		.loc 1 89 62 is_stmt 1 view -0
+ 579              		.cfi_startproc
+ 580              		@ args = 0, pretend = 0, frame = 0
+ 581              		@ frame_needed = 0, uses_anonymous_args = 0
+  89:Core/Src/bmp280.c **** 
+ARM GAS  /tmp/nix-shell.XhVtm4/ccBYzINN.s 			page 17
+
+
+ 582              		.loc 1 89 62 is_stmt 0 view .LVU176
+ 583 0000 10B5     		push	{r4, lr}
+ 584              	.LCFI9:
+ 585              		.cfi_def_cfa_offset 8
+ 586              		.cfi_offset 4, -8
+ 587              		.cfi_offset 14, -4
+ 588 0002 0246     		mov	r2, r0
+ 589 0004 0446     		mov	r4, r0
+  91:Core/Src/bmp280.c **** 			&& read_register16(dev, 0x8a, (uint16_t *) &dev->dig_T2)
+ 590              		.loc 1 91 2 is_stmt 1 view .LVU177
+  91:Core/Src/bmp280.c **** 			&& read_register16(dev, 0x8a, (uint16_t *) &dev->dig_T2)
+ 591              		.loc 1 91 6 is_stmt 0 view .LVU178
+ 592 0006 8821     		movs	r1, #136
+ 593 0008 FFF7FEFF 		bl	read_register16
+ 594              	.LVL56:
+  91:Core/Src/bmp280.c **** 			&& read_register16(dev, 0x8a, (uint16_t *) &dev->dig_T2)
+ 595              		.loc 1 91 5 discriminator 1 view .LVU179
+ 596 000c 00B9     		cbnz	r0, .L19
+ 597              	.L17:
+ 109:Core/Src/bmp280.c **** 
+ 598              		.loc 1 109 1 view .LVU180
+ 599 000e 10BD     		pop	{r4, pc}
+ 600              	.LVL57:
+ 601              	.L19:
+  92:Core/Src/bmp280.c **** 			&& read_register16(dev, 0x8c, (uint16_t *) &dev->dig_T3)
+ 602              		.loc 1 92 7 view .LVU181
+ 603 0010 A21C     		adds	r2, r4, #2
+ 604 0012 8A21     		movs	r1, #138
+ 605 0014 2046     		mov	r0, r4
+ 606 0016 FFF7FEFF 		bl	read_register16
+ 607              	.LVL58:
+  92:Core/Src/bmp280.c **** 			&& read_register16(dev, 0x8c, (uint16_t *) &dev->dig_T3)
+ 608              		.loc 1 92 4 discriminator 1 view .LVU182
+ 609 001a 0028     		cmp	r0, #0
+ 610 001c F7D0     		beq	.L17
+  93:Core/Src/bmp280.c **** 			&& read_register16(dev, 0x8e, &dev->dig_P1)
+ 611              		.loc 1 93 7 view .LVU183
+ 612 001e 221D     		adds	r2, r4, #4
+ 613 0020 8C21     		movs	r1, #140
+ 614 0022 2046     		mov	r0, r4
+ 615 0024 FFF7FEFF 		bl	read_register16
+ 616              	.LVL59:
+  93:Core/Src/bmp280.c **** 			&& read_register16(dev, 0x8e, &dev->dig_P1)
+ 617              		.loc 1 93 4 discriminator 1 view .LVU184
+ 618 0028 0028     		cmp	r0, #0
+ 619 002a F0D0     		beq	.L17
+  94:Core/Src/bmp280.c **** 			&& read_register16(dev, 0x90, (uint16_t *) &dev->dig_P2)
+ 620              		.loc 1 94 7 view .LVU185
+ 621 002c A21D     		adds	r2, r4, #6
+ 622 002e 8E21     		movs	r1, #142
+ 623 0030 2046     		mov	r0, r4
+ 624 0032 FFF7FEFF 		bl	read_register16
+ 625              	.LVL60:
+  94:Core/Src/bmp280.c **** 			&& read_register16(dev, 0x90, (uint16_t *) &dev->dig_P2)
+ 626              		.loc 1 94 4 discriminator 1 view .LVU186
+ 627 0036 0028     		cmp	r0, #0
+ 628 0038 E9D0     		beq	.L17
+ARM GAS  /tmp/nix-shell.XhVtm4/ccBYzINN.s 			page 18
+
+
+  95:Core/Src/bmp280.c **** 			&& read_register16(dev, 0x92, (uint16_t *) &dev->dig_P3)
+ 629              		.loc 1 95 7 view .LVU187
+ 630 003a 04F10802 		add	r2, r4, #8
+ 631 003e 9021     		movs	r1, #144
+ 632 0040 2046     		mov	r0, r4
+ 633 0042 FFF7FEFF 		bl	read_register16
+ 634              	.LVL61:
+  95:Core/Src/bmp280.c **** 			&& read_register16(dev, 0x92, (uint16_t *) &dev->dig_P3)
+ 635              		.loc 1 95 4 discriminator 1 view .LVU188
+ 636 0046 0028     		cmp	r0, #0
+ 637 0048 E1D0     		beq	.L17
+  96:Core/Src/bmp280.c **** 			&& read_register16(dev, 0x94, (uint16_t *) &dev->dig_P4)
+ 638              		.loc 1 96 7 view .LVU189
+ 639 004a 04F10A02 		add	r2, r4, #10
+ 640 004e 9221     		movs	r1, #146
+ 641 0050 2046     		mov	r0, r4
+ 642 0052 FFF7FEFF 		bl	read_register16
+ 643              	.LVL62:
+  96:Core/Src/bmp280.c **** 			&& read_register16(dev, 0x94, (uint16_t *) &dev->dig_P4)
+ 644              		.loc 1 96 4 discriminator 1 view .LVU190
+ 645 0056 0028     		cmp	r0, #0
+ 646 0058 D9D0     		beq	.L17
+  97:Core/Src/bmp280.c **** 			&& read_register16(dev, 0x96, (uint16_t *) &dev->dig_P5)
+ 647              		.loc 1 97 7 view .LVU191
+ 648 005a 04F10C02 		add	r2, r4, #12
+ 649 005e 9421     		movs	r1, #148
+ 650 0060 2046     		mov	r0, r4
+ 651 0062 FFF7FEFF 		bl	read_register16
+ 652              	.LVL63:
+  97:Core/Src/bmp280.c **** 			&& read_register16(dev, 0x96, (uint16_t *) &dev->dig_P5)
+ 653              		.loc 1 97 4 discriminator 1 view .LVU192
+ 654 0066 0028     		cmp	r0, #0
+ 655 0068 D1D0     		beq	.L17
+  98:Core/Src/bmp280.c **** 			&& read_register16(dev, 0x98, (uint16_t *) &dev->dig_P6)
+ 656              		.loc 1 98 7 view .LVU193
+ 657 006a 04F10E02 		add	r2, r4, #14
+ 658 006e 9621     		movs	r1, #150
+ 659 0070 2046     		mov	r0, r4
+ 660 0072 FFF7FEFF 		bl	read_register16
+ 661              	.LVL64:
+  98:Core/Src/bmp280.c **** 			&& read_register16(dev, 0x98, (uint16_t *) &dev->dig_P6)
+ 662              		.loc 1 98 4 discriminator 1 view .LVU194
+ 663 0076 0028     		cmp	r0, #0
+ 664 0078 C9D0     		beq	.L17
+  99:Core/Src/bmp280.c **** 			&& read_register16(dev, 0x9a, (uint16_t *) &dev->dig_P7)
+ 665              		.loc 1 99 7 view .LVU195
+ 666 007a 04F11002 		add	r2, r4, #16
+ 667 007e 9821     		movs	r1, #152
+ 668 0080 2046     		mov	r0, r4
+ 669 0082 FFF7FEFF 		bl	read_register16
+ 670              	.LVL65:
+  99:Core/Src/bmp280.c **** 			&& read_register16(dev, 0x9a, (uint16_t *) &dev->dig_P7)
+ 671              		.loc 1 99 4 discriminator 1 view .LVU196
+ 672 0086 0028     		cmp	r0, #0
+ 673 0088 C1D0     		beq	.L17
+ 100:Core/Src/bmp280.c **** 			&& read_register16(dev, 0x9c, (uint16_t *) &dev->dig_P8)
+ 674              		.loc 1 100 7 view .LVU197
+ARM GAS  /tmp/nix-shell.XhVtm4/ccBYzINN.s 			page 19
+
+
+ 675 008a 04F11202 		add	r2, r4, #18
+ 676 008e 9A21     		movs	r1, #154
+ 677 0090 2046     		mov	r0, r4
+ 678 0092 FFF7FEFF 		bl	read_register16
+ 679              	.LVL66:
+ 100:Core/Src/bmp280.c **** 			&& read_register16(dev, 0x9c, (uint16_t *) &dev->dig_P8)
+ 680              		.loc 1 100 4 discriminator 1 view .LVU198
+ 681 0096 0028     		cmp	r0, #0
+ 682 0098 B9D0     		beq	.L17
+ 101:Core/Src/bmp280.c **** 			&& read_register16(dev, 0x9e,
+ 683              		.loc 1 101 7 view .LVU199
+ 684 009a 04F11402 		add	r2, r4, #20
+ 685 009e 9C21     		movs	r1, #156
+ 686 00a0 2046     		mov	r0, r4
+ 687 00a2 FFF7FEFF 		bl	read_register16
+ 688              	.LVL67:
+ 101:Core/Src/bmp280.c **** 			&& read_register16(dev, 0x9e,
+ 689              		.loc 1 101 4 discriminator 1 view .LVU200
+ 690 00a6 0028     		cmp	r0, #0
+ 691 00a8 B1D0     		beq	.L17
+ 102:Core/Src/bmp280.c **** 					(uint16_t *) &dev->dig_P9)) {
+ 692              		.loc 1 102 7 view .LVU201
+ 693 00aa 04F11602 		add	r2, r4, #22
+ 694 00ae 9E21     		movs	r1, #158
+ 695 00b0 2046     		mov	r0, r4
+ 696 00b2 FFF7FEFF 		bl	read_register16
+ 697              	.LVL68:
+ 698 00b6 AAE7     		b	.L17
+ 699              		.cfi_endproc
+ 700              	.LFE223:
+ 702              		.section	.text.read_hum_calibration_data,"ax",%progbits
+ 703              		.align	1
+ 704              		.syntax unified
+ 705              		.thumb
+ 706              		.thumb_func
+ 708              	read_hum_calibration_data:
+ 709              	.LVL69:
+ 710              	.LFB224:
+ 111:Core/Src/bmp280.c **** 	uint16_t h4, h5;
+ 711              		.loc 1 111 66 is_stmt 1 view -0
+ 712              		.cfi_startproc
+ 713              		@ args = 0, pretend = 0, frame = 8
+ 714              		@ frame_needed = 0, uses_anonymous_args = 0
+ 111:Core/Src/bmp280.c **** 	uint16_t h4, h5;
+ 715              		.loc 1 111 66 is_stmt 0 view .LVU203
+ 716 0000 30B5     		push	{r4, r5, lr}
+ 717              	.LCFI10:
+ 718              		.cfi_def_cfa_offset 12
+ 719              		.cfi_offset 4, -12
+ 720              		.cfi_offset 5, -8
+ 721              		.cfi_offset 14, -4
+ 722 0002 83B0     		sub	sp, sp, #12
+ 723              	.LCFI11:
+ 724              		.cfi_def_cfa_offset 24
+ 725 0004 0446     		mov	r4, r0
+ 112:Core/Src/bmp280.c **** 
+ 726              		.loc 1 112 2 is_stmt 1 view .LVU204
+ARM GAS  /tmp/nix-shell.XhVtm4/ccBYzINN.s 			page 20
+
+
+ 114:Core/Src/bmp280.c **** 			&& read_register16(dev, 0xe1, (uint16_t *) &dev->dig_H2)
+ 727              		.loc 1 114 2 view .LVU205
+ 114:Core/Src/bmp280.c **** 			&& read_register16(dev, 0xe1, (uint16_t *) &dev->dig_H2)
+ 728              		.loc 1 114 7 is_stmt 0 view .LVU206
+ 729 0006 0123     		movs	r3, #1
+ 730 0008 00F11802 		add	r2, r0, #24
+ 731 000c A121     		movs	r1, #161
+ 732 000e FFF7FEFF 		bl	read_data
+ 733              	.LVL70:
+ 114:Core/Src/bmp280.c **** 			&& read_register16(dev, 0xe1, (uint16_t *) &dev->dig_H2)
+ 734              		.loc 1 114 5 discriminator 1 view .LVU207
+ 735 0012 20B1     		cbz	r0, .L26
+ 126:Core/Src/bmp280.c **** }
+ 736              		.loc 1 126 9 view .LVU208
+ 737 0014 0023     		movs	r3, #0
+ 738 0016 1D46     		mov	r5, r3
+ 739              	.L21:
+ 127:Core/Src/bmp280.c **** 
+ 740              		.loc 1 127 1 view .LVU209
+ 741 0018 2846     		mov	r0, r5
+ 742 001a 03B0     		add	sp, sp, #12
+ 743              	.LCFI12:
+ 744              		.cfi_remember_state
+ 745              		.cfi_def_cfa_offset 12
+ 746              		@ sp needed
+ 747 001c 30BD     		pop	{r4, r5, pc}
+ 748              	.LVL71:
+ 749              	.L26:
+ 750              	.LCFI13:
+ 751              		.cfi_restore_state
+ 115:Core/Src/bmp280.c **** 			&& !read_data(dev, 0xe3, &dev->dig_H3, 1)
+ 752              		.loc 1 115 7 view .LVU210
+ 753 001e 04F11A02 		add	r2, r4, #26
+ 754 0022 E121     		movs	r1, #225
+ 755 0024 2046     		mov	r0, r4
+ 756 0026 FFF7FEFF 		bl	read_register16
+ 757              	.LVL72:
+ 115:Core/Src/bmp280.c **** 			&& !read_data(dev, 0xe3, &dev->dig_H3, 1)
+ 758              		.loc 1 115 4 discriminator 1 view .LVU211
+ 759 002a 0546     		mov	r5, r0
+ 760 002c 0028     		cmp	r0, #0
+ 761 002e F3D0     		beq	.L21
+ 116:Core/Src/bmp280.c **** 			&& read_register16(dev, 0xe4, &h4)
+ 762              		.loc 1 116 8 view .LVU212
+ 763 0030 0123     		movs	r3, #1
+ 764 0032 04F11C02 		add	r2, r4, #28
+ 765 0036 E321     		movs	r1, #227
+ 766 0038 2046     		mov	r0, r4
+ 767 003a FFF7FEFF 		bl	read_data
+ 768              	.LVL73:
+ 116:Core/Src/bmp280.c **** 			&& read_register16(dev, 0xe4, &h4)
+ 769              		.loc 1 116 4 discriminator 1 view .LVU213
+ 770 003e 10B1     		cbz	r0, .L27
+ 126:Core/Src/bmp280.c **** }
+ 771              		.loc 1 126 9 view .LVU214
+ 772 0040 0023     		movs	r3, #0
+ 773 0042 1D46     		mov	r5, r3
+ARM GAS  /tmp/nix-shell.XhVtm4/ccBYzINN.s 			page 21
+
+
+ 774 0044 E8E7     		b	.L21
+ 775              	.L27:
+ 117:Core/Src/bmp280.c **** 			&& read_register16(dev, 0xe5, &h5)
+ 776              		.loc 1 117 7 view .LVU215
+ 777 0046 0DF10602 		add	r2, sp, #6
+ 778 004a E421     		movs	r1, #228
+ 779 004c 2046     		mov	r0, r4
+ 780 004e FFF7FEFF 		bl	read_register16
+ 781              	.LVL74:
+ 117:Core/Src/bmp280.c **** 			&& read_register16(dev, 0xe5, &h5)
+ 782              		.loc 1 117 4 discriminator 1 view .LVU216
+ 783 0052 0546     		mov	r5, r0
+ 784 0054 0028     		cmp	r0, #0
+ 785 0056 DFD0     		beq	.L21
+ 118:Core/Src/bmp280.c **** 			&& !read_data(dev, 0xe7, (uint8_t *) &dev->dig_H6, 1)) {
+ 786              		.loc 1 118 7 view .LVU217
+ 787 0058 01AA     		add	r2, sp, #4
+ 788 005a E521     		movs	r1, #229
+ 789 005c 2046     		mov	r0, r4
+ 790 005e FFF7FEFF 		bl	read_register16
+ 791              	.LVL75:
+ 118:Core/Src/bmp280.c **** 			&& !read_data(dev, 0xe7, (uint8_t *) &dev->dig_H6, 1)) {
+ 792              		.loc 1 118 4 discriminator 1 view .LVU218
+ 793 0062 0546     		mov	r5, r0
+ 794 0064 0028     		cmp	r0, #0
+ 795 0066 D7D0     		beq	.L21
+ 119:Core/Src/bmp280.c **** 		dev->dig_H4 = (h4 & 0x00ff) << 4 | (h4 & 0x0f00) >> 8;
+ 796              		.loc 1 119 8 view .LVU219
+ 797 0068 0123     		movs	r3, #1
+ 798 006a 04F12202 		add	r2, r4, #34
+ 799 006e E721     		movs	r1, #231
+ 800 0070 2046     		mov	r0, r4
+ 801 0072 FFF7FEFF 		bl	read_data
+ 802              	.LVL76:
+ 119:Core/Src/bmp280.c **** 		dev->dig_H4 = (h4 & 0x00ff) << 4 | (h4 & 0x0f00) >> 8;
+ 803              		.loc 1 119 4 discriminator 1 view .LVU220
+ 804 0076 10B1     		cbz	r0, .L28
+ 126:Core/Src/bmp280.c **** }
+ 805              		.loc 1 126 9 view .LVU221
+ 806 0078 0023     		movs	r3, #0
+ 807 007a 1D46     		mov	r5, r3
+ 808 007c CCE7     		b	.L21
+ 809              	.L28:
+ 120:Core/Src/bmp280.c **** 		dev->dig_H5 = h5 >> 4;
+ 810              		.loc 1 120 3 is_stmt 1 view .LVU222
+ 120:Core/Src/bmp280.c **** 		dev->dig_H5 = h5 >> 4;
+ 811              		.loc 1 120 31 is_stmt 0 view .LVU223
+ 812 007e BDF80620 		ldrh	r2, [sp, #6]
+ 813 0082 1301     		lsls	r3, r2, #4
+ 814 0084 03F47F63 		and	r3, r3, #4080
+ 120:Core/Src/bmp280.c **** 		dev->dig_H5 = h5 >> 4;
+ 815              		.loc 1 120 52 view .LVU224
+ 816 0088 C2F30322 		ubfx	r2, r2, #8, #4
+ 120:Core/Src/bmp280.c **** 		dev->dig_H5 = h5 >> 4;
+ 817              		.loc 1 120 36 view .LVU225
+ 818 008c 1343     		orrs	r3, r3, r2
+ 120:Core/Src/bmp280.c **** 		dev->dig_H5 = h5 >> 4;
+ARM GAS  /tmp/nix-shell.XhVtm4/ccBYzINN.s 			page 22
+
+
+ 819              		.loc 1 120 15 view .LVU226
+ 820 008e E383     		strh	r3, [r4, #30]	@ movhi
+ 121:Core/Src/bmp280.c **** 
+ 821              		.loc 1 121 3 is_stmt 1 view .LVU227
+ 121:Core/Src/bmp280.c **** 
+ 822              		.loc 1 121 15 is_stmt 0 view .LVU228
+ 823 0090 BDF80430 		ldrh	r3, [sp, #4]
+ 824 0094 1B09     		lsrs	r3, r3, #4
+ 825 0096 2384     		strh	r3, [r4, #32]	@ movhi
+ 123:Core/Src/bmp280.c **** 	}
+ 826              		.loc 1 123 3 is_stmt 1 view .LVU229
+ 123:Core/Src/bmp280.c **** 	}
+ 827              		.loc 1 123 10 is_stmt 0 view .LVU230
+ 828 0098 BEE7     		b	.L21
+ 829              		.cfi_endproc
+ 830              	.LFE224:
+ 832              		.section	.text.write_register8,"ax",%progbits
+ 833              		.align	1
+ 834              		.syntax unified
+ 835              		.thumb
+ 836              		.thumb_func
+ 838              	write_register8:
+ 839              	.LVL77:
+ 840              	.LFB225:
+ 129:Core/Src/bmp280.c **** 	uint16_t tx_buff;
+ 841              		.loc 1 129 84 is_stmt 1 view -0
+ 842              		.cfi_startproc
+ 843              		@ args = 0, pretend = 0, frame = 8
+ 844              		@ frame_needed = 0, uses_anonymous_args = 0
+ 129:Core/Src/bmp280.c **** 	uint16_t tx_buff;
+ 845              		.loc 1 129 84 is_stmt 0 view .LVU232
+ 846 0000 00B5     		push	{lr}
+ 847              	.LCFI14:
+ 848              		.cfi_def_cfa_offset 4
+ 849              		.cfi_offset 14, -4
+ 850 0002 87B0     		sub	sp, sp, #28
+ 851              	.LCFI15:
+ 852              		.cfi_def_cfa_offset 32
+ 853 0004 8C46     		mov	ip, r1
+ 854 0006 8DF81720 		strb	r2, [sp, #23]
+ 130:Core/Src/bmp280.c **** 
+ 855              		.loc 1 130 2 is_stmt 1 view .LVU233
+ 132:Core/Src/bmp280.c **** 
+ 856              		.loc 1 132 2 view .LVU234
+ 132:Core/Src/bmp280.c **** 
+ 857              		.loc 1 132 16 is_stmt 0 view .LVU235
+ 858 000a 838C     		ldrh	r3, [r0, #36]
+ 132:Core/Src/bmp280.c **** 
+ 859              		.loc 1 132 10 view .LVU236
+ 860 000c 5B00     		lsls	r3, r3, #1
+ 861 000e 99B2     		uxth	r1, r3
+ 862              	.LVL78:
+ 134:Core/Src/bmp280.c **** 		return false;
+ 863              		.loc 1 134 2 is_stmt 1 view .LVU237
+ 134:Core/Src/bmp280.c **** 		return false;
+ 864              		.loc 1 134 6 is_stmt 0 view .LVU238
+ 865 0010 42F21073 		movw	r3, #10000
+ARM GAS  /tmp/nix-shell.XhVtm4/ccBYzINN.s 			page 23
+
+
+ 866 0014 0293     		str	r3, [sp, #8]
+ 867 0016 0123     		movs	r3, #1
+ 868 0018 0193     		str	r3, [sp, #4]
+ 869 001a 0DF11702 		add	r2, sp, #23
+ 870              	.LVL79:
+ 134:Core/Src/bmp280.c **** 		return false;
+ 871              		.loc 1 134 6 view .LVU239
+ 872 001e 0092     		str	r2, [sp]
+ 873 0020 6246     		mov	r2, ip
+ 874              	.LVL80:
+ 134:Core/Src/bmp280.c **** 		return false;
+ 875              		.loc 1 134 6 view .LVU240
+ 876 0022 806A     		ldr	r0, [r0, #40]
+ 877              	.LVL81:
+ 134:Core/Src/bmp280.c **** 		return false;
+ 878              		.loc 1 134 6 view .LVU241
+ 879 0024 FFF7FEFF 		bl	HAL_I2C_Mem_Write
+ 880              	.LVL82:
+ 134:Core/Src/bmp280.c **** 		return false;
+ 881              		.loc 1 134 5 discriminator 1 view .LVU242
+ 882 0028 00B1     		cbz	r0, .L29
+ 137:Core/Src/bmp280.c **** }
+ 883              		.loc 1 137 10 view .LVU243
+ 884 002a 0120     		movs	r0, #1
+ 885              	.L29:
+ 138:Core/Src/bmp280.c **** 
+ 886              		.loc 1 138 1 view .LVU244
+ 887 002c 07B0     		add	sp, sp, #28
+ 888              	.LCFI16:
+ 889              		.cfi_def_cfa_offset 4
+ 890              		@ sp needed
+ 891 002e 00BD     		pop	{pc}
+ 892              		.cfi_endproc
+ 893              	.LFE225:
+ 895              		.section	.text.bmp280_init_default_params,"ax",%progbits
+ 896              		.align	1
+ 897              		.global	bmp280_init_default_params
+ 898              		.syntax unified
+ 899              		.thumb
+ 900              		.thumb_func
+ 902              	bmp280_init_default_params:
+ 903              	.LVL83:
+ 904              	.LFB220:
+  55:Core/Src/bmp280.c **** 	params->mode = BMP280_MODE_NORMAL;
+ 905              		.loc 1 55 58 is_stmt 1 view -0
+ 906              		.cfi_startproc
+ 907              		@ args = 0, pretend = 0, frame = 0
+ 908              		@ frame_needed = 0, uses_anonymous_args = 0
+ 909              		@ link register save eliminated.
+  56:Core/Src/bmp280.c **** 	params->filter = BMP280_FILTER_OFF;
+ 910              		.loc 1 56 2 view .LVU246
+  56:Core/Src/bmp280.c **** 	params->filter = BMP280_FILTER_OFF;
+ 911              		.loc 1 56 15 is_stmt 0 view .LVU247
+ 912 0000 0323     		movs	r3, #3
+ 913 0002 0370     		strb	r3, [r0]
+  57:Core/Src/bmp280.c **** 	params->oversampling_pressure = BMP280_STANDARD;
+ 914              		.loc 1 57 2 is_stmt 1 view .LVU248
+ARM GAS  /tmp/nix-shell.XhVtm4/ccBYzINN.s 			page 24
+
+
+  57:Core/Src/bmp280.c **** 	params->oversampling_pressure = BMP280_STANDARD;
+ 915              		.loc 1 57 17 is_stmt 0 view .LVU249
+ 916 0004 0022     		movs	r2, #0
+ 917 0006 4270     		strb	r2, [r0, #1]
+  58:Core/Src/bmp280.c **** 	params->oversampling_temperature = BMP280_STANDARD;
+ 918              		.loc 1 58 2 is_stmt 1 view .LVU250
+  58:Core/Src/bmp280.c **** 	params->oversampling_temperature = BMP280_STANDARD;
+ 919              		.loc 1 58 32 is_stmt 0 view .LVU251
+ 920 0008 8370     		strb	r3, [r0, #2]
+  59:Core/Src/bmp280.c **** 	params->oversampling_humidity = BMP280_STANDARD;
+ 921              		.loc 1 59 2 is_stmt 1 view .LVU252
+  59:Core/Src/bmp280.c **** 	params->oversampling_humidity = BMP280_STANDARD;
+ 922              		.loc 1 59 35 is_stmt 0 view .LVU253
+ 923 000a C370     		strb	r3, [r0, #3]
+  60:Core/Src/bmp280.c **** 	params->standby = BMP280_STANDBY_250;
+ 924              		.loc 1 60 2 is_stmt 1 view .LVU254
+  60:Core/Src/bmp280.c **** 	params->standby = BMP280_STANDBY_250;
+ 925              		.loc 1 60 32 is_stmt 0 view .LVU255
+ 926 000c 0371     		strb	r3, [r0, #4]
+  61:Core/Src/bmp280.c **** }
+ 927              		.loc 1 61 2 is_stmt 1 view .LVU256
+  61:Core/Src/bmp280.c **** }
+ 928              		.loc 1 61 18 is_stmt 0 view .LVU257
+ 929 000e 4371     		strb	r3, [r0, #5]
+  62:Core/Src/bmp280.c **** 
+ 930              		.loc 1 62 1 view .LVU258
+ 931 0010 7047     		bx	lr
+ 932              		.cfi_endproc
+ 933              	.LFE220:
+ 935              		.section	.text.bmp280_init,"ax",%progbits
+ 936              		.align	1
+ 937              		.global	bmp280_init
+ 938              		.syntax unified
+ 939              		.thumb
+ 940              		.thumb_func
+ 942              	bmp280_init:
+ 943              	.LVL84:
+ 944              	.LFB226:
+ 140:Core/Src/bmp280.c **** 
+ 945              		.loc 1 140 70 is_stmt 1 view -0
+ 946              		.cfi_startproc
+ 947              		@ args = 0, pretend = 0, frame = 8
+ 948              		@ frame_needed = 0, uses_anonymous_args = 0
+ 140:Core/Src/bmp280.c **** 
+ 949              		.loc 1 140 70 is_stmt 0 view .LVU260
+ 950 0000 F0B5     		push	{r4, r5, r6, r7, lr}
+ 951              	.LCFI17:
+ 952              		.cfi_def_cfa_offset 20
+ 953              		.cfi_offset 4, -20
+ 954              		.cfi_offset 5, -16
+ 955              		.cfi_offset 6, -12
+ 956              		.cfi_offset 7, -8
+ 957              		.cfi_offset 14, -4
+ 958 0002 83B0     		sub	sp, sp, #12
+ 959              	.LCFI18:
+ 960              		.cfi_def_cfa_offset 32
+ 142:Core/Src/bmp280.c **** 			&& dev->addr != BMP280_I2C_ADDRESS_1) {
+ARM GAS  /tmp/nix-shell.XhVtm4/ccBYzINN.s 			page 25
+
+
+ 961              		.loc 1 142 2 is_stmt 1 view .LVU261
+ 142:Core/Src/bmp280.c **** 			&& dev->addr != BMP280_I2C_ADDRESS_1) {
+ 962              		.loc 1 142 9 is_stmt 0 view .LVU262
+ 963 0004 838C     		ldrh	r3, [r0, #36]
+ 143:Core/Src/bmp280.c **** 
+ 964              		.loc 1 143 4 view .LVU263
+ 965 0006 763B     		subs	r3, r3, #118
+ 966 0008 9BB2     		uxth	r3, r3
+ 142:Core/Src/bmp280.c **** 			&& dev->addr != BMP280_I2C_ADDRESS_1) {
+ 967              		.loc 1 142 5 view .LVU264
+ 968 000a 012B     		cmp	r3, #1
+ 969 000c 04D9     		bls	.L52
+ 145:Core/Src/bmp280.c **** 	}
+ 970              		.loc 1 145 10 view .LVU265
+ 971 000e 0023     		movs	r3, #0
+ 972 0010 1E46     		mov	r6, r3
+ 973              	.LVL85:
+ 974              	.L35:
+ 203:Core/Src/bmp280.c **** 
+ 975              		.loc 1 203 1 view .LVU266
+ 976 0012 3046     		mov	r0, r6
+ 977 0014 03B0     		add	sp, sp, #12
+ 978              	.LCFI19:
+ 979              		.cfi_remember_state
+ 980              		.cfi_def_cfa_offset 20
+ 981              		@ sp needed
+ 982 0016 F0BD     		pop	{r4, r5, r6, r7, pc}
+ 983              	.LVL86:
+ 984              	.L52:
+ 985              	.LCFI20:
+ 986              		.cfi_restore_state
+ 203:Core/Src/bmp280.c **** 
+ 987              		.loc 1 203 1 view .LVU267
+ 988 0018 0446     		mov	r4, r0
+ 989 001a 0D46     		mov	r5, r1
+ 148:Core/Src/bmp280.c **** 		return false;
+ 990              		.loc 1 148 2 is_stmt 1 view .LVU268
+ 148:Core/Src/bmp280.c **** 		return false;
+ 991              		.loc 1 148 6 is_stmt 0 view .LVU269
+ 992 001c 0123     		movs	r3, #1
+ 993 001e 00F13202 		add	r2, r0, #50
+ 994 0022 D021     		movs	r1, #208
+ 995              	.LVL87:
+ 148:Core/Src/bmp280.c **** 		return false;
+ 996              		.loc 1 148 6 view .LVU270
+ 997 0024 FFF7FEFF 		bl	read_data
+ 998              	.LVL88:
+ 148:Core/Src/bmp280.c **** 		return false;
+ 999              		.loc 1 148 5 discriminator 1 view .LVU271
+ 1000 0028 0028     		cmp	r0, #0
+ 1001 002a 5FD1     		bne	.L44
+ 152:Core/Src/bmp280.c **** 
+ 1002              		.loc 1 152 2 is_stmt 1 view .LVU272
+ 152:Core/Src/bmp280.c **** 
+ 1003              		.loc 1 152 9 is_stmt 0 view .LVU273
+ 1004 002c 94F83230 		ldrb	r3, [r4, #50]	@ zero_extendqisi2
+ 152:Core/Src/bmp280.c **** 
+ARM GAS  /tmp/nix-shell.XhVtm4/ccBYzINN.s 			page 26
+
+
+ 1005              		.loc 1 152 5 view .LVU274
+ 1006 0030 582B     		cmp	r3, #88
+ 1007 0032 01D0     		beq	.L36
+ 152:Core/Src/bmp280.c **** 
+ 1008              		.loc 1 152 32 discriminator 1 view .LVU275
+ 1009 0034 602B     		cmp	r3, #96
+ 1010 0036 5CD1     		bne	.L45
+ 1011              	.L36:
+ 158:Core/Src/bmp280.c **** 		return false;
+ 1012              		.loc 1 158 2 is_stmt 1 view .LVU276
+ 158:Core/Src/bmp280.c **** 		return false;
+ 1013              		.loc 1 158 6 is_stmt 0 view .LVU277
+ 1014 0038 B622     		movs	r2, #182
+ 1015 003a E021     		movs	r1, #224
+ 1016 003c 2046     		mov	r0, r4
+ 1017 003e FFF7FEFF 		bl	write_register8
+ 1018              	.LVL89:
+ 158:Core/Src/bmp280.c **** 		return false;
+ 1019              		.loc 1 158 5 discriminator 1 view .LVU278
+ 1020 0042 0028     		cmp	r0, #0
+ 1021 0044 58D1     		bne	.L46
+ 1022              	.L39:
+ 163:Core/Src/bmp280.c **** 		uint8_t status;
+ 1023              		.loc 1 163 2 is_stmt 1 view .LVU279
+ 1024              	.LBB2:
+ 164:Core/Src/bmp280.c **** 		if (!read_data(dev, BMP280_REG_STATUS, &status, 1)
+ 1025              		.loc 1 164 3 view .LVU280
+ 165:Core/Src/bmp280.c **** 				&& (status & 1) == 0)
+ 1026              		.loc 1 165 3 view .LVU281
+ 165:Core/Src/bmp280.c **** 				&& (status & 1) == 0)
+ 1027              		.loc 1 165 8 is_stmt 0 view .LVU282
+ 1028 0046 0123     		movs	r3, #1
+ 1029 0048 0DF10702 		add	r2, sp, #7
+ 1030 004c F321     		movs	r1, #243
+ 1031 004e 2046     		mov	r0, r4
+ 1032 0050 FFF7FEFF 		bl	read_data
+ 1033              	.LVL90:
+ 165:Core/Src/bmp280.c **** 				&& (status & 1) == 0)
+ 1034              		.loc 1 165 6 discriminator 1 view .LVU283
+ 1035 0054 0028     		cmp	r0, #0
+ 1036 0056 F6D1     		bne	.L39
+ 166:Core/Src/bmp280.c **** 			break;
+ 1037              		.loc 1 166 16 view .LVU284
+ 1038 0058 9DF80730 		ldrb	r3, [sp, #7]	@ zero_extendqisi2
+ 166:Core/Src/bmp280.c **** 			break;
+ 1039              		.loc 1 166 5 view .LVU285
+ 1040 005c 13F0010F 		tst	r3, #1
+ 1041 0060 F1D1     		bne	.L39
+ 1042              	.LBE2:
+ 170:Core/Src/bmp280.c **** 		return false;
+ 1043              		.loc 1 170 2 is_stmt 1 view .LVU286
+ 170:Core/Src/bmp280.c **** 		return false;
+ 1044              		.loc 1 170 7 is_stmt 0 view .LVU287
+ 1045 0062 2046     		mov	r0, r4
+ 1046 0064 FFF7FEFF 		bl	read_calibration_data
+ 1047              	.LVL91:
+ 170:Core/Src/bmp280.c **** 		return false;
+ARM GAS  /tmp/nix-shell.XhVtm4/ccBYzINN.s 			page 27
+
+
+ 1048              		.loc 1 170 5 discriminator 1 view .LVU288
+ 1049 0068 0646     		mov	r6, r0
+ 1050 006a 0028     		cmp	r0, #0
+ 1051 006c D1D0     		beq	.L35
+ 174:Core/Src/bmp280.c **** 		return false;
+ 1052              		.loc 1 174 2 is_stmt 1 view .LVU289
+ 174:Core/Src/bmp280.c **** 		return false;
+ 1053              		.loc 1 174 9 is_stmt 0 view .LVU290
+ 1054 006e 94F83230 		ldrb	r3, [r4, #50]	@ zero_extendqisi2
+ 174:Core/Src/bmp280.c **** 		return false;
+ 1055              		.loc 1 174 5 view .LVU291
+ 1056 0072 602B     		cmp	r3, #96
+ 1057 0074 27D0     		beq	.L53
+ 1058              	.L40:
+ 178:Core/Src/bmp280.c **** 	if (write_register8(dev, BMP280_REG_CONFIG, config)) {
+ 1059              		.loc 1 178 2 is_stmt 1 view .LVU292
+ 178:Core/Src/bmp280.c **** 	if (write_register8(dev, BMP280_REG_CONFIG, config)) {
+ 1060              		.loc 1 178 26 is_stmt 0 view .LVU293
+ 1061 0076 6B79     		ldrb	r3, [r5, #5]	@ zero_extendqisi2
+ 178:Core/Src/bmp280.c **** 	if (write_register8(dev, BMP280_REG_CONFIG, config)) {
+ 1062              		.loc 1 178 51 view .LVU294
+ 1063 0078 6A78     		ldrb	r2, [r5, #1]	@ zero_extendqisi2
+ 178:Core/Src/bmp280.c **** 	if (write_register8(dev, BMP280_REG_CONFIG, config)) {
+ 1064              		.loc 1 178 42 view .LVU295
+ 1065 007a 9200     		lsls	r2, r2, #2
+ 1066 007c 42EA4312 		orr	r2, r2, r3, lsl #5
+ 1067              	.LVL92:
+ 179:Core/Src/bmp280.c **** 		return false;
+ 1068              		.loc 1 179 2 is_stmt 1 view .LVU296
+ 179:Core/Src/bmp280.c **** 		return false;
+ 1069              		.loc 1 179 6 is_stmt 0 view .LVU297
+ 1070 0080 02F0FC02 		and	r2, r2, #252
+ 1071              	.LVL93:
+ 179:Core/Src/bmp280.c **** 		return false;
+ 1072              		.loc 1 179 6 view .LVU298
+ 1073 0084 F521     		movs	r1, #245
+ 1074 0086 2046     		mov	r0, r4
+ 1075 0088 FFF7FEFF 		bl	write_register8
+ 1076              	.LVL94:
+ 179:Core/Src/bmp280.c **** 		return false;
+ 1077              		.loc 1 179 5 discriminator 1 view .LVU299
+ 1078 008c 0028     		cmp	r0, #0
+ 1079 008e 36D1     		bne	.L48
+ 183:Core/Src/bmp280.c **** 		params->mode = BMP280_MODE_SLEEP;  // initial mode for forced is sleep
+ 1080              		.loc 1 183 2 is_stmt 1 view .LVU300
+ 183:Core/Src/bmp280.c **** 		params->mode = BMP280_MODE_SLEEP;  // initial mode for forced is sleep
+ 1081              		.loc 1 183 12 is_stmt 0 view .LVU301
+ 1082 0090 2B78     		ldrb	r3, [r5]	@ zero_extendqisi2
+ 183:Core/Src/bmp280.c **** 		params->mode = BMP280_MODE_SLEEP;  // initial mode for forced is sleep
+ 1083              		.loc 1 183 5 view .LVU302
+ 1084 0092 012B     		cmp	r3, #1
+ 1085 0094 1ED0     		beq	.L54
+ 1086              	.L41:
+ 187:Core/Src/bmp280.c **** 			| (params->oversampling_pressure << 2) | (params->mode);
+ 1087              		.loc 1 187 2 is_stmt 1 view .LVU303
+ 187:Core/Src/bmp280.c **** 			| (params->oversampling_pressure << 2) | (params->mode);
+ 1088              		.loc 1 187 24 is_stmt 0 view .LVU304
+ARM GAS  /tmp/nix-shell.XhVtm4/ccBYzINN.s 			page 28
+
+
+ 1089 0096 EA78     		ldrb	r2, [r5, #3]	@ zero_extendqisi2
+ 188:Core/Src/bmp280.c **** 
+ 1090              		.loc 1 188 13 view .LVU305
+ 1091 0098 AB78     		ldrb	r3, [r5, #2]	@ zero_extendqisi2
+ 188:Core/Src/bmp280.c **** 
+ 1092              		.loc 1 188 4 view .LVU306
+ 1093 009a 9B00     		lsls	r3, r3, #2
+ 1094 009c 43EA4213 		orr	r3, r3, r2, lsl #5
+ 1095 00a0 5BB2     		sxtb	r3, r3
+ 188:Core/Src/bmp280.c **** 
+ 1096              		.loc 1 188 52 view .LVU307
+ 1097 00a2 2A78     		ldrb	r2, [r5]	@ zero_extendqisi2
+ 187:Core/Src/bmp280.c **** 			| (params->oversampling_pressure << 2) | (params->mode);
+ 1098              		.loc 1 187 10 view .LVU308
+ 1099 00a4 1343     		orrs	r3, r3, r2
+ 1100 00a6 DBB2     		uxtb	r3, r3
+ 1101 00a8 1F46     		mov	r7, r3
+ 1102              	.LVL95:
+ 190:Core/Src/bmp280.c **** 		// Write crtl hum reg first, only active after write to BMP280_REG_CTRL.
+ 1103              		.loc 1 190 2 is_stmt 1 view .LVU309
+ 190:Core/Src/bmp280.c **** 		// Write crtl hum reg first, only active after write to BMP280_REG_CTRL.
+ 1104              		.loc 1 190 9 is_stmt 0 view .LVU310
+ 1105 00aa 94F83230 		ldrb	r3, [r4, #50]	@ zero_extendqisi2
+ 190:Core/Src/bmp280.c **** 		// Write crtl hum reg first, only active after write to BMP280_REG_CTRL.
+ 1106              		.loc 1 190 5 view .LVU311
+ 1107 00ae 602B     		cmp	r3, #96
+ 1108 00b0 12D0     		beq	.L55
+ 1109              	.L42:
+ 198:Core/Src/bmp280.c **** 		return false;
+ 1110              		.loc 1 198 2 is_stmt 1 view .LVU312
+ 198:Core/Src/bmp280.c **** 		return false;
+ 1111              		.loc 1 198 6 is_stmt 0 view .LVU313
+ 1112 00b2 3A46     		mov	r2, r7
+ 1113 00b4 F421     		movs	r1, #244
+ 1114 00b6 2046     		mov	r0, r4
+ 1115 00b8 FFF7FEFF 		bl	write_register8
+ 1116              	.LVL96:
+ 198:Core/Src/bmp280.c **** 		return false;
+ 1117              		.loc 1 198 5 discriminator 1 view .LVU314
+ 1118 00bc 0028     		cmp	r0, #0
+ 1119 00be A8D0     		beq	.L35
+ 199:Core/Src/bmp280.c **** 	}
+ 1120              		.loc 1 199 10 view .LVU315
+ 1121 00c0 0023     		movs	r3, #0
+ 1122 00c2 1E46     		mov	r6, r3
+ 1123 00c4 A5E7     		b	.L35
+ 1124              	.LVL97:
+ 1125              	.L53:
+ 174:Core/Src/bmp280.c **** 		return false;
+ 1126              		.loc 1 174 36 discriminator 1 view .LVU316
+ 1127 00c6 2046     		mov	r0, r4
+ 1128 00c8 FFF7FEFF 		bl	read_hum_calibration_data
+ 1129              	.LVL98:
+ 174:Core/Src/bmp280.c **** 		return false;
+ 1130              		.loc 1 174 32 discriminator 2 view .LVU317
+ 1131 00cc 0028     		cmp	r0, #0
+ 1132 00ce D2D1     		bne	.L40
+ARM GAS  /tmp/nix-shell.XhVtm4/ccBYzINN.s 			page 29
+
+
+ 175:Core/Src/bmp280.c **** 	}
+ 1133              		.loc 1 175 10 view .LVU318
+ 1134 00d0 0646     		mov	r6, r0
+ 1135 00d2 9EE7     		b	.L35
+ 1136              	.LVL99:
+ 1137              	.L54:
+ 184:Core/Src/bmp280.c **** 	}
+ 1138              		.loc 1 184 3 is_stmt 1 view .LVU319
+ 184:Core/Src/bmp280.c **** 	}
+ 1139              		.loc 1 184 16 is_stmt 0 view .LVU320
+ 1140 00d4 2870     		strb	r0, [r5]
+ 1141 00d6 DEE7     		b	.L41
+ 1142              	.LVL100:
+ 1143              	.L55:
+ 1144              	.LBB3:
+ 192:Core/Src/bmp280.c **** 		if (write_register8(dev, BMP280_REG_CTRL_HUM, ctrl_hum)) {
+ 1145              		.loc 1 192 3 is_stmt 1 view .LVU321
+ 193:Core/Src/bmp280.c **** 			return false;
+ 1146              		.loc 1 193 3 view .LVU322
+ 193:Core/Src/bmp280.c **** 			return false;
+ 1147              		.loc 1 193 7 is_stmt 0 view .LVU323
+ 1148 00d8 2A79     		ldrb	r2, [r5, #4]	@ zero_extendqisi2
+ 1149 00da F221     		movs	r1, #242
+ 1150 00dc 2046     		mov	r0, r4
+ 1151 00de FFF7FEFF 		bl	write_register8
+ 1152              	.LVL101:
+ 193:Core/Src/bmp280.c **** 			return false;
+ 1153              		.loc 1 193 6 discriminator 1 view .LVU324
+ 1154 00e2 0028     		cmp	r0, #0
+ 1155 00e4 E5D0     		beq	.L42
+ 194:Core/Src/bmp280.c **** 		}
+ 1156              		.loc 1 194 11 view .LVU325
+ 1157 00e6 0023     		movs	r3, #0
+ 1158 00e8 1E46     		mov	r6, r3
+ 1159 00ea 92E7     		b	.L35
+ 1160              	.LVL102:
+ 1161              	.L44:
+ 194:Core/Src/bmp280.c **** 		}
+ 1162              		.loc 1 194 11 view .LVU326
+ 1163              	.LBE3:
+ 149:Core/Src/bmp280.c **** 	}
+ 1164              		.loc 1 149 10 view .LVU327
+ 1165 00ec 0023     		movs	r3, #0
+ 1166 00ee 1E46     		mov	r6, r3
+ 1167 00f0 8FE7     		b	.L35
+ 1168              	.L45:
+ 154:Core/Src/bmp280.c **** 	}
+ 1169              		.loc 1 154 10 view .LVU328
+ 1170 00f2 0023     		movs	r3, #0
+ 1171 00f4 1E46     		mov	r6, r3
+ 1172 00f6 8CE7     		b	.L35
+ 1173              	.L46:
+ 159:Core/Src/bmp280.c **** 	}
+ 1174              		.loc 1 159 10 view .LVU329
+ 1175 00f8 0023     		movs	r3, #0
+ 1176 00fa 1E46     		mov	r6, r3
+ 1177 00fc 89E7     		b	.L35
+ARM GAS  /tmp/nix-shell.XhVtm4/ccBYzINN.s 			page 30
+
+
+ 1178              	.LVL103:
+ 1179              	.L48:
+ 180:Core/Src/bmp280.c **** 	}
+ 1180              		.loc 1 180 10 view .LVU330
+ 1181 00fe 0023     		movs	r3, #0
+ 1182 0100 1E46     		mov	r6, r3
+ 1183 0102 86E7     		b	.L35
+ 1184              		.cfi_endproc
+ 1185              	.LFE226:
+ 1187              		.section	.text.bmp280_force_measurement,"ax",%progbits
+ 1188              		.align	1
+ 1189              		.global	bmp280_force_measurement
+ 1190              		.syntax unified
+ 1191              		.thumb
+ 1192              		.thumb_func
+ 1194              	bmp280_force_measurement:
+ 1195              	.LVL104:
+ 1196              	.LFB227:
+ 205:Core/Src/bmp280.c **** 	uint8_t ctrl;
+ 1197              		.loc 1 205 58 is_stmt 1 view -0
+ 1198              		.cfi_startproc
+ 1199              		@ args = 0, pretend = 0, frame = 8
+ 1200              		@ frame_needed = 0, uses_anonymous_args = 0
+ 205:Core/Src/bmp280.c **** 	uint8_t ctrl;
+ 1201              		.loc 1 205 58 is_stmt 0 view .LVU332
+ 1202 0000 10B5     		push	{r4, lr}
+ 1203              	.LCFI21:
+ 1204              		.cfi_def_cfa_offset 8
+ 1205              		.cfi_offset 4, -8
+ 1206              		.cfi_offset 14, -4
+ 1207 0002 82B0     		sub	sp, sp, #8
+ 1208              	.LCFI22:
+ 1209              		.cfi_def_cfa_offset 16
+ 1210 0004 0446     		mov	r4, r0
+ 206:Core/Src/bmp280.c **** 	if (read_data(dev, BMP280_REG_CTRL, &ctrl, 1))
+ 1211              		.loc 1 206 2 is_stmt 1 view .LVU333
+ 207:Core/Src/bmp280.c **** 		return false;
+ 1212              		.loc 1 207 2 view .LVU334
+ 207:Core/Src/bmp280.c **** 		return false;
+ 1213              		.loc 1 207 6 is_stmt 0 view .LVU335
+ 1214 0006 0123     		movs	r3, #1
+ 1215 0008 0DF10702 		add	r2, sp, #7
+ 1216 000c F421     		movs	r1, #244
+ 1217 000e FFF7FEFF 		bl	read_data
+ 1218              	.LVL105:
+ 207:Core/Src/bmp280.c **** 		return false;
+ 1219              		.loc 1 207 5 discriminator 1 view .LVU336
+ 1220 0012 10B1     		cbz	r0, .L61
+ 208:Core/Src/bmp280.c **** 	ctrl &= ~0b11;  // clear two lower bits
+ 1221              		.loc 1 208 10 view .LVU337
+ 1222 0014 0020     		movs	r0, #0
+ 1223              	.L57:
+ 215:Core/Src/bmp280.c **** 
+ 1224              		.loc 1 215 1 view .LVU338
+ 1225 0016 02B0     		add	sp, sp, #8
+ 1226              	.LCFI23:
+ 1227              		.cfi_remember_state
+ARM GAS  /tmp/nix-shell.XhVtm4/ccBYzINN.s 			page 31
+
+
+ 1228              		.cfi_def_cfa_offset 8
+ 1229              		@ sp needed
+ 1230 0018 10BD     		pop	{r4, pc}
+ 1231              	.LVL106:
+ 1232              	.L61:
+ 1233              	.LCFI24:
+ 1234              		.cfi_restore_state
+ 209:Core/Src/bmp280.c **** 	ctrl |= BMP280_MODE_FORCED;
+ 1235              		.loc 1 209 2 is_stmt 1 view .LVU339
+ 209:Core/Src/bmp280.c **** 	ctrl |= BMP280_MODE_FORCED;
+ 1236              		.loc 1 209 7 is_stmt 0 view .LVU340
+ 1237 001a 9DF80720 		ldrb	r2, [sp, #7]	@ zero_extendqisi2
+ 1238 001e 02F0FC02 		and	r2, r2, #252
+ 1239 0022 8DF80720 		strb	r2, [sp, #7]
+ 210:Core/Src/bmp280.c **** 	if (write_register8(dev, BMP280_REG_CTRL, ctrl)) {
+ 1240              		.loc 1 210 2 is_stmt 1 view .LVU341
+ 210:Core/Src/bmp280.c **** 	if (write_register8(dev, BMP280_REG_CTRL, ctrl)) {
+ 1241              		.loc 1 210 7 is_stmt 0 view .LVU342
+ 1242 0026 42F00102 		orr	r2, r2, #1
+ 1243 002a 8DF80720 		strb	r2, [sp, #7]
+ 211:Core/Src/bmp280.c **** 		return false;
+ 1244              		.loc 1 211 2 is_stmt 1 view .LVU343
+ 211:Core/Src/bmp280.c **** 		return false;
+ 1245              		.loc 1 211 6 is_stmt 0 view .LVU344
+ 1246 002e F421     		movs	r1, #244
+ 1247 0030 2046     		mov	r0, r4
+ 1248 0032 FFF7FEFF 		bl	write_register8
+ 1249              	.LVL107:
+ 211:Core/Src/bmp280.c **** 		return false;
+ 1250              		.loc 1 211 5 discriminator 1 view .LVU345
+ 1251 0036 08B9     		cbnz	r0, .L59
+ 214:Core/Src/bmp280.c **** }
+ 1252              		.loc 1 214 9 view .LVU346
+ 1253 0038 0120     		movs	r0, #1
+ 1254 003a ECE7     		b	.L57
+ 1255              	.L59:
+ 212:Core/Src/bmp280.c **** 	}
+ 1256              		.loc 1 212 10 view .LVU347
+ 1257 003c 0020     		movs	r0, #0
+ 1258 003e EAE7     		b	.L57
+ 1259              		.cfi_endproc
+ 1260              	.LFE227:
+ 1262              		.section	.text.bmp280_is_measuring,"ax",%progbits
+ 1263              		.align	1
+ 1264              		.global	bmp280_is_measuring
+ 1265              		.syntax unified
+ 1266              		.thumb
+ 1267              		.thumb_func
+ 1269              	bmp280_is_measuring:
+ 1270              	.LVL108:
+ 1271              	.LFB228:
+ 217:Core/Src/bmp280.c **** 	uint8_t status;
+ 1272              		.loc 1 217 53 is_stmt 1 view -0
+ 1273              		.cfi_startproc
+ 1274              		@ args = 0, pretend = 0, frame = 8
+ 1275              		@ frame_needed = 0, uses_anonymous_args = 0
+ 217:Core/Src/bmp280.c **** 	uint8_t status;
+ARM GAS  /tmp/nix-shell.XhVtm4/ccBYzINN.s 			page 32
+
+
+ 1276              		.loc 1 217 53 is_stmt 0 view .LVU349
+ 1277 0000 00B5     		push	{lr}
+ 1278              	.LCFI25:
+ 1279              		.cfi_def_cfa_offset 4
+ 1280              		.cfi_offset 14, -4
+ 1281 0002 83B0     		sub	sp, sp, #12
+ 1282              	.LCFI26:
+ 1283              		.cfi_def_cfa_offset 16
+ 218:Core/Src/bmp280.c **** 	if (read_data(dev, BMP280_REG_STATUS, &status, 1))
+ 1284              		.loc 1 218 2 is_stmt 1 view .LVU350
+ 219:Core/Src/bmp280.c **** 		return false;
+ 1285              		.loc 1 219 2 view .LVU351
+ 219:Core/Src/bmp280.c **** 		return false;
+ 1286              		.loc 1 219 6 is_stmt 0 view .LVU352
+ 1287 0004 0123     		movs	r3, #1
+ 1288 0006 0DF10702 		add	r2, sp, #7
+ 1289 000a F321     		movs	r1, #243
+ 1290 000c FFF7FEFF 		bl	read_data
+ 1291              	.LVL109:
+ 219:Core/Src/bmp280.c **** 		return false;
+ 1292              		.loc 1 219 5 discriminator 1 view .LVU353
+ 1293 0010 30B9     		cbnz	r0, .L64
+ 221:Core/Src/bmp280.c **** 		return true;
+ 1294              		.loc 1 221 2 is_stmt 1 view .LVU354
+ 221:Core/Src/bmp280.c **** 		return true;
+ 1295              		.loc 1 221 13 is_stmt 0 view .LVU355
+ 1296 0012 9DF80730 		ldrb	r3, [sp, #7]	@ zero_extendqisi2
+ 221:Core/Src/bmp280.c **** 		return true;
+ 1297              		.loc 1 221 5 view .LVU356
+ 1298 0016 13F0080F 		tst	r3, #8
+ 1299 001a 03D1     		bne	.L65
+ 1300              	.L63:
+ 225:Core/Src/bmp280.c **** 
+ 1301              		.loc 1 225 1 view .LVU357
+ 1302 001c 03B0     		add	sp, sp, #12
+ 1303              	.LCFI27:
+ 1304              		.cfi_remember_state
+ 1305              		.cfi_def_cfa_offset 4
+ 1306              		@ sp needed
+ 1307 001e 00BD     		pop	{pc}
+ 1308              	.L64:
+ 1309              	.LCFI28:
+ 1310              		.cfi_restore_state
+ 220:Core/Src/bmp280.c **** 	if (status & (1 << 3)) {
+ 1311              		.loc 1 220 10 view .LVU358
+ 1312 0020 0020     		movs	r0, #0
+ 1313 0022 FBE7     		b	.L63
+ 1314              	.L65:
+ 222:Core/Src/bmp280.c **** 	}
+ 1315              		.loc 1 222 10 view .LVU359
+ 1316 0024 0120     		movs	r0, #1
+ 1317 0026 F9E7     		b	.L63
+ 1318              		.cfi_endproc
+ 1319              	.LFE228:
+ 1321              		.section	.text.bmp280_read_fixed,"ax",%progbits
+ 1322              		.align	1
+ 1323              		.global	bmp280_read_fixed
+ARM GAS  /tmp/nix-shell.XhVtm4/ccBYzINN.s 			page 33
+
+
+ 1324              		.syntax unified
+ 1325              		.thumb
+ 1326              		.thumb_func
+ 1328              	bmp280_read_fixed:
+ 1329              	.LVL110:
+ 1330              	.LFB232:
+ 299:Core/Src/bmp280.c **** 
+ 300:Core/Src/bmp280.c **** bool bmp280_read_fixed(BMP280_HandleTypedef *dev, int32_t *temperature, uint32_t *pressure,
+ 301:Core/Src/bmp280.c **** 		uint32_t *humidity) {
+ 1331              		.loc 1 301 23 is_stmt 1 view -0
+ 1332              		.cfi_startproc
+ 1333              		@ args = 0, pretend = 0, frame = 16
+ 1334              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1335              		.loc 1 301 23 is_stmt 0 view .LVU361
+ 1336 0000 2DE9F041 		push	{r4, r5, r6, r7, r8, lr}
+ 1337              	.LCFI29:
+ 1338              		.cfi_def_cfa_offset 24
+ 1339              		.cfi_offset 4, -24
+ 1340              		.cfi_offset 5, -20
+ 1341              		.cfi_offset 6, -16
+ 1342              		.cfi_offset 7, -12
+ 1343              		.cfi_offset 8, -8
+ 1344              		.cfi_offset 14, -4
+ 1345 0004 84B0     		sub	sp, sp, #16
+ 1346              	.LCFI30:
+ 1347              		.cfi_def_cfa_offset 40
+ 1348 0006 0446     		mov	r4, r0
+ 1349 0008 0F46     		mov	r7, r1
+ 1350 000a 9046     		mov	r8, r2
+ 1351 000c 1D46     		mov	r5, r3
+ 302:Core/Src/bmp280.c **** 	int32_t adc_pressure;
+ 1352              		.loc 1 302 2 is_stmt 1 view .LVU362
+ 303:Core/Src/bmp280.c **** 	int32_t adc_temp;
+ 1353              		.loc 1 303 2 view .LVU363
+ 304:Core/Src/bmp280.c **** 	uint8_t data[8];
+ 1354              		.loc 1 304 2 view .LVU364
+ 305:Core/Src/bmp280.c **** 
+ 306:Core/Src/bmp280.c **** 	// Only the BME280 supports reading the humidity.
+ 307:Core/Src/bmp280.c **** 	if (dev->id != BME280_CHIP_ID) {
+ 1355              		.loc 1 307 2 view .LVU365
+ 1356              		.loc 1 307 9 is_stmt 0 view .LVU366
+ 1357 000e 90F83230 		ldrb	r3, [r0, #50]	@ zero_extendqisi2
+ 1358              	.LVL111:
+ 1359              		.loc 1 307 5 view .LVU367
+ 1360 0012 602B     		cmp	r3, #96
+ 1361 0014 0ED0     		beq	.L68
+ 308:Core/Src/bmp280.c **** 		if (humidity)
+ 1362              		.loc 1 308 3 is_stmt 1 view .LVU368
+ 1363              		.loc 1 308 6 is_stmt 0 view .LVU369
+ 1364 0016 85B1     		cbz	r5, .L71
+ 309:Core/Src/bmp280.c **** 			*humidity = 0;
+ 1365              		.loc 1 309 4 is_stmt 1 view .LVU370
+ 1366              		.loc 1 309 14 is_stmt 0 view .LVU371
+ 1367 0018 0023     		movs	r3, #0
+ 1368 001a 2B60     		str	r3, [r5]
+ 310:Core/Src/bmp280.c **** 		humidity = NULL;
+ 1369              		.loc 1 310 12 view .LVU372
+ARM GAS  /tmp/nix-shell.XhVtm4/ccBYzINN.s 			page 34
+
+
+ 1370 001c 1D46     		mov	r5, r3
+ 1371              	.LVL112:
+ 311:Core/Src/bmp280.c **** 	}
+ 312:Core/Src/bmp280.c **** 
+ 313:Core/Src/bmp280.c **** 	// Need to read in one sequence to ensure they match.
+ 314:Core/Src/bmp280.c **** 	size_t size = humidity ? 8 : 6;
+ 1372              		.loc 1 314 9 discriminator 2 view .LVU373
+ 1373 001e 0623     		movs	r3, #6
+ 1374              	.L69:
+ 1375              	.LVL113:
+ 315:Core/Src/bmp280.c **** 	if (read_data(dev, 0xf7, data, size)) {
+ 1376              		.loc 1 315 2 is_stmt 1 view .LVU374
+ 1377              		.loc 1 315 6 is_stmt 0 view .LVU375
+ 1378 0020 02AA     		add	r2, sp, #8
+ 1379              	.LVL114:
+ 1380              		.loc 1 315 6 view .LVU376
+ 1381 0022 F721     		movs	r1, #247
+ 1382              	.LVL115:
+ 1383              		.loc 1 315 6 view .LVU377
+ 1384 0024 2046     		mov	r0, r4
+ 1385              	.LVL116:
+ 1386              		.loc 1 315 6 view .LVU378
+ 1387 0026 FFF7FEFF 		bl	read_data
+ 1388              	.LVL117:
+ 1389              		.loc 1 315 5 discriminator 1 view .LVU379
+ 1390 002a 50B1     		cbz	r0, .L76
+ 316:Core/Src/bmp280.c **** 		return false;
+ 1391              		.loc 1 316 10 view .LVU380
+ 1392 002c 0020     		movs	r0, #0
+ 1393              	.L70:
+ 317:Core/Src/bmp280.c **** 	}
+ 318:Core/Src/bmp280.c **** 
+ 319:Core/Src/bmp280.c **** 	adc_pressure = data[0] << 12 | data[1] << 4 | data[2] >> 4;
+ 320:Core/Src/bmp280.c **** 	adc_temp = data[3] << 12 | data[4] << 4 | data[5] >> 4;
+ 321:Core/Src/bmp280.c **** 
+ 322:Core/Src/bmp280.c **** 	int32_t fine_temp;
+ 323:Core/Src/bmp280.c **** 	*temperature = compensate_temperature(dev, adc_temp, &fine_temp);
+ 324:Core/Src/bmp280.c **** 	*pressure = compensate_pressure(dev, adc_pressure, fine_temp);
+ 325:Core/Src/bmp280.c **** 
+ 326:Core/Src/bmp280.c **** 	if (humidity) {
+ 327:Core/Src/bmp280.c **** 		int32_t adc_humidity = data[6] << 8 | data[7];
+ 328:Core/Src/bmp280.c **** 		*humidity = compensate_humidity(dev, adc_humidity, fine_temp);
+ 329:Core/Src/bmp280.c **** 	}
+ 330:Core/Src/bmp280.c **** 
+ 331:Core/Src/bmp280.c **** 	return true;
+ 332:Core/Src/bmp280.c **** }
+ 1394              		.loc 1 332 1 view .LVU381
+ 1395 002e 04B0     		add	sp, sp, #16
+ 1396              	.LCFI31:
+ 1397              		.cfi_remember_state
+ 1398              		.cfi_def_cfa_offset 24
+ 1399              		@ sp needed
+ 1400 0030 BDE8F081 		pop	{r4, r5, r6, r7, r8, pc}
+ 1401              	.LVL118:
+ 1402              	.L68:
+ 1403              	.LCFI32:
+ 1404              		.cfi_restore_state
+ARM GAS  /tmp/nix-shell.XhVtm4/ccBYzINN.s 			page 35
+
+
+ 314:Core/Src/bmp280.c **** 	if (read_data(dev, 0xf7, data, size)) {
+ 1405              		.loc 1 314 2 is_stmt 1 view .LVU382
+ 314:Core/Src/bmp280.c **** 	if (read_data(dev, 0xf7, data, size)) {
+ 1406              		.loc 1 314 29 is_stmt 0 view .LVU383
+ 1407 0034 1DB1     		cbz	r5, .L72
+ 314:Core/Src/bmp280.c **** 	if (read_data(dev, 0xf7, data, size)) {
+ 1408              		.loc 1 314 9 discriminator 1 view .LVU384
+ 1409 0036 0823     		movs	r3, #8
+ 1410 0038 F2E7     		b	.L69
+ 1411              	.L71:
+ 314:Core/Src/bmp280.c **** 	if (read_data(dev, 0xf7, data, size)) {
+ 1412              		.loc 1 314 9 discriminator 2 view .LVU385
+ 1413 003a 0623     		movs	r3, #6
+ 1414 003c F0E7     		b	.L69
+ 1415              	.L72:
+ 314:Core/Src/bmp280.c **** 	if (read_data(dev, 0xf7, data, size)) {
+ 1416              		.loc 1 314 9 discriminator 2 view .LVU386
+ 1417 003e 0623     		movs	r3, #6
+ 1418 0040 EEE7     		b	.L69
+ 1419              	.LVL119:
+ 1420              	.L76:
+ 319:Core/Src/bmp280.c **** 	adc_temp = data[3] << 12 | data[4] << 4 | data[5] >> 4;
+ 1421              		.loc 1 319 2 is_stmt 1 view .LVU387
+ 319:Core/Src/bmp280.c **** 	adc_temp = data[3] << 12 | data[4] << 4 | data[5] >> 4;
+ 1422              		.loc 1 319 21 is_stmt 0 view .LVU388
+ 1423 0042 9DF80820 		ldrb	r2, [sp, #8]	@ zero_extendqisi2
+ 319:Core/Src/bmp280.c **** 	adc_temp = data[3] << 12 | data[4] << 4 | data[5] >> 4;
+ 1424              		.loc 1 319 37 view .LVU389
+ 1425 0046 9DF80930 		ldrb	r3, [sp, #9]	@ zero_extendqisi2
+ 319:Core/Src/bmp280.c **** 	adc_temp = data[3] << 12 | data[4] << 4 | data[5] >> 4;
+ 1426              		.loc 1 319 41 view .LVU390
+ 1427 004a 1B01     		lsls	r3, r3, #4
+ 319:Core/Src/bmp280.c **** 	adc_temp = data[3] << 12 | data[4] << 4 | data[5] >> 4;
+ 1428              		.loc 1 319 31 view .LVU391
+ 1429 004c 43EA0233 		orr	r3, r3, r2, lsl #12
+ 319:Core/Src/bmp280.c **** 	adc_temp = data[3] << 12 | data[4] << 4 | data[5] >> 4;
+ 1430              		.loc 1 319 52 view .LVU392
+ 1431 0050 9DF80A20 		ldrb	r2, [sp, #10]	@ zero_extendqisi2
+ 319:Core/Src/bmp280.c **** 	adc_temp = data[3] << 12 | data[4] << 4 | data[5] >> 4;
+ 1432              		.loc 1 319 15 view .LVU393
+ 1433 0054 43EA1216 		orr	r6, r3, r2, lsr #4
+ 1434              	.LVL120:
+ 320:Core/Src/bmp280.c **** 
+ 1435              		.loc 1 320 2 is_stmt 1 view .LVU394
+ 320:Core/Src/bmp280.c **** 
+ 1436              		.loc 1 320 17 is_stmt 0 view .LVU395
+ 1437 0058 9DF80B20 		ldrb	r2, [sp, #11]	@ zero_extendqisi2
+ 320:Core/Src/bmp280.c **** 
+ 1438              		.loc 1 320 33 view .LVU396
+ 1439 005c 9DF80C30 		ldrb	r3, [sp, #12]	@ zero_extendqisi2
+ 320:Core/Src/bmp280.c **** 
+ 1440              		.loc 1 320 37 view .LVU397
+ 1441 0060 1B01     		lsls	r3, r3, #4
+ 320:Core/Src/bmp280.c **** 
+ 1442              		.loc 1 320 27 view .LVU398
+ 1443 0062 43EA0233 		orr	r3, r3, r2, lsl #12
+ 320:Core/Src/bmp280.c **** 
+ARM GAS  /tmp/nix-shell.XhVtm4/ccBYzINN.s 			page 36
+
+
+ 1444              		.loc 1 320 48 view .LVU399
+ 1445 0066 9DF80D10 		ldrb	r1, [sp, #13]	@ zero_extendqisi2
+ 1446              	.LVL121:
+ 322:Core/Src/bmp280.c **** 	*temperature = compensate_temperature(dev, adc_temp, &fine_temp);
+ 1447              		.loc 1 322 2 is_stmt 1 view .LVU400
+ 323:Core/Src/bmp280.c **** 	*pressure = compensate_pressure(dev, adc_pressure, fine_temp);
+ 1448              		.loc 1 323 2 view .LVU401
+ 323:Core/Src/bmp280.c **** 	*pressure = compensate_pressure(dev, adc_pressure, fine_temp);
+ 1449              		.loc 1 323 17 is_stmt 0 view .LVU402
+ 1450 006a 01AA     		add	r2, sp, #4
+ 1451 006c 43EA1111 		orr	r1, r3, r1, lsr #4
+ 1452              	.LVL122:
+ 323:Core/Src/bmp280.c **** 	*pressure = compensate_pressure(dev, adc_pressure, fine_temp);
+ 1453              		.loc 1 323 17 view .LVU403
+ 1454 0070 2046     		mov	r0, r4
+ 1455 0072 FFF7FEFF 		bl	compensate_temperature
+ 1456              	.LVL123:
+ 323:Core/Src/bmp280.c **** 	*pressure = compensate_pressure(dev, adc_pressure, fine_temp);
+ 1457              		.loc 1 323 15 discriminator 1 view .LVU404
+ 1458 0076 3860     		str	r0, [r7]
+ 324:Core/Src/bmp280.c **** 
+ 1459              		.loc 1 324 2 is_stmt 1 view .LVU405
+ 324:Core/Src/bmp280.c **** 
+ 1460              		.loc 1 324 14 is_stmt 0 view .LVU406
+ 1461 0078 019A     		ldr	r2, [sp, #4]
+ 1462 007a 3146     		mov	r1, r6
+ 1463 007c 2046     		mov	r0, r4
+ 1464 007e FFF7FEFF 		bl	compensate_pressure
+ 1465              	.LVL124:
+ 324:Core/Src/bmp280.c **** 
+ 1466              		.loc 1 324 12 discriminator 1 view .LVU407
+ 1467 0082 C8F80000 		str	r0, [r8]
+ 326:Core/Src/bmp280.c **** 		int32_t adc_humidity = data[6] << 8 | data[7];
+ 1468              		.loc 1 326 2 is_stmt 1 view .LVU408
+ 326:Core/Src/bmp280.c **** 		int32_t adc_humidity = data[6] << 8 | data[7];
+ 1469              		.loc 1 326 5 is_stmt 0 view .LVU409
+ 1470 0086 65B1     		cbz	r5, .L74
+ 1471              	.LBB4:
+ 327:Core/Src/bmp280.c **** 		*humidity = compensate_humidity(dev, adc_humidity, fine_temp);
+ 1472              		.loc 1 327 3 is_stmt 1 view .LVU410
+ 327:Core/Src/bmp280.c **** 		*humidity = compensate_humidity(dev, adc_humidity, fine_temp);
+ 1473              		.loc 1 327 30 is_stmt 0 view .LVU411
+ 1474 0088 9DF80E10 		ldrb	r1, [sp, #14]	@ zero_extendqisi2
+ 327:Core/Src/bmp280.c **** 		*humidity = compensate_humidity(dev, adc_humidity, fine_temp);
+ 1475              		.loc 1 327 45 view .LVU412
+ 1476 008c 9DF80F30 		ldrb	r3, [sp, #15]	@ zero_extendqisi2
+ 1477              	.LVL125:
+ 328:Core/Src/bmp280.c **** 	}
+ 1478              		.loc 1 328 3 is_stmt 1 view .LVU413
+ 328:Core/Src/bmp280.c **** 	}
+ 1479              		.loc 1 328 15 is_stmt 0 view .LVU414
+ 1480 0090 019A     		ldr	r2, [sp, #4]
+ 1481 0092 43EA0121 		orr	r1, r3, r1, lsl #8
+ 1482              	.LVL126:
+ 328:Core/Src/bmp280.c **** 	}
+ 1483              		.loc 1 328 15 view .LVU415
+ 1484 0096 2046     		mov	r0, r4
+ARM GAS  /tmp/nix-shell.XhVtm4/ccBYzINN.s 			page 37
+
+
+ 1485 0098 FFF7FEFF 		bl	compensate_humidity
+ 1486              	.LVL127:
+ 328:Core/Src/bmp280.c **** 	}
+ 1487              		.loc 1 328 13 discriminator 1 view .LVU416
+ 1488 009c 2860     		str	r0, [r5]
+ 1489              	.LBE4:
+ 331:Core/Src/bmp280.c **** }
+ 1490              		.loc 1 331 9 view .LVU417
+ 1491 009e 0120     		movs	r0, #1
+ 1492 00a0 C5E7     		b	.L70
+ 1493              	.LVL128:
+ 1494              	.L74:
+ 331:Core/Src/bmp280.c **** }
+ 1495              		.loc 1 331 9 view .LVU418
+ 1496 00a2 0120     		movs	r0, #1
+ 1497 00a4 C3E7     		b	.L70
+ 1498              		.cfi_endproc
+ 1499              	.LFE232:
+ 1501              		.section	.text.bmp280_read_float,"ax",%progbits
+ 1502              		.align	1
+ 1503              		.global	bmp280_read_float
+ 1504              		.syntax unified
+ 1505              		.thumb
+ 1506              		.thumb_func
+ 1508              	bmp280_read_float:
+ 1509              	.LVL129:
+ 1510              	.LFB233:
+ 333:Core/Src/bmp280.c **** 
+ 334:Core/Src/bmp280.c **** bool bmp280_read_float(BMP280_HandleTypedef *dev, float *temperature, float *pressure,
+ 335:Core/Src/bmp280.c **** 		float *humidity) {
+ 1511              		.loc 1 335 20 is_stmt 1 view -0
+ 1512              		.cfi_startproc
+ 1513              		@ args = 0, pretend = 0, frame = 16
+ 1514              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1515              		.loc 1 335 20 is_stmt 0 view .LVU420
+ 1516 0000 70B5     		push	{r4, r5, r6, lr}
+ 1517              	.LCFI33:
+ 1518              		.cfi_def_cfa_offset 16
+ 1519              		.cfi_offset 4, -16
+ 1520              		.cfi_offset 5, -12
+ 1521              		.cfi_offset 6, -8
+ 1522              		.cfi_offset 14, -4
+ 1523 0002 84B0     		sub	sp, sp, #16
+ 1524              	.LCFI34:
+ 1525              		.cfi_def_cfa_offset 32
+ 1526 0004 0D46     		mov	r5, r1
+ 1527 0006 1646     		mov	r6, r2
+ 336:Core/Src/bmp280.c **** 	int32_t fixed_temperature;
+ 1528              		.loc 1 336 2 is_stmt 1 view .LVU421
+ 337:Core/Src/bmp280.c **** 	uint32_t fixed_pressure;
+ 1529              		.loc 1 337 2 view .LVU422
+ 338:Core/Src/bmp280.c **** 	uint32_t fixed_humidity;
+ 1530              		.loc 1 338 2 view .LVU423
+ 339:Core/Src/bmp280.c **** 	if (bmp280_read_fixed(dev, &fixed_temperature, &fixed_pressure,
+ 1531              		.loc 1 339 2 view .LVU424
+ 1532              		.loc 1 339 6 is_stmt 0 view .LVU425
+ 1533 0008 1C46     		mov	r4, r3
+ARM GAS  /tmp/nix-shell.XhVtm4/ccBYzINN.s 			page 38
+
+
+ 1534 000a 03B1     		cbz	r3, .L78
+ 1535              		.loc 1 339 6 discriminator 1 view .LVU426
+ 1536 000c 01AB     		add	r3, sp, #4
+ 1537              	.LVL130:
+ 1538              	.L78:
+ 1539              		.loc 1 339 6 discriminator 4 view .LVU427
+ 1540 000e 02AA     		add	r2, sp, #8
+ 1541              	.LVL131:
+ 1542              		.loc 1 339 6 discriminator 4 view .LVU428
+ 1543 0010 03A9     		add	r1, sp, #12
+ 1544              	.LVL132:
+ 1545              		.loc 1 339 6 discriminator 4 view .LVU429
+ 1546 0012 FFF7FEFF 		bl	bmp280_read_fixed
+ 1547              	.LVL133:
+ 1548              		.loc 1 339 5 discriminator 5 view .LVU430
+ 1549 0016 08B9     		cbnz	r0, .L83
+ 1550              	.L79:
+ 340:Core/Src/bmp280.c **** 			humidity ? &fixed_humidity : NULL)) {
+ 341:Core/Src/bmp280.c **** 		*temperature = (float) fixed_temperature / 100;
+ 342:Core/Src/bmp280.c **** 		*pressure = (float) fixed_pressure / 256;
+ 343:Core/Src/bmp280.c **** 		if (humidity)
+ 344:Core/Src/bmp280.c **** 			*humidity = (float) fixed_humidity / 1024;
+ 345:Core/Src/bmp280.c **** 		return true;
+ 346:Core/Src/bmp280.c **** 	}
+ 347:Core/Src/bmp280.c **** 
+ 348:Core/Src/bmp280.c **** 	return false;
+ 349:Core/Src/bmp280.c **** }
+ 1551              		.loc 1 349 1 view .LVU431
+ 1552 0018 04B0     		add	sp, sp, #16
+ 1553              	.LCFI35:
+ 1554              		.cfi_remember_state
+ 1555              		.cfi_def_cfa_offset 16
+ 1556              		@ sp needed
+ 1557 001a 70BD     		pop	{r4, r5, r6, pc}
+ 1558              	.LVL134:
+ 1559              	.L83:
+ 1560              	.LCFI36:
+ 1561              		.cfi_restore_state
+ 341:Core/Src/bmp280.c **** 		*pressure = (float) fixed_pressure / 256;
+ 1562              		.loc 1 341 3 is_stmt 1 view .LVU432
+ 341:Core/Src/bmp280.c **** 		*pressure = (float) fixed_pressure / 256;
+ 1563              		.loc 1 341 18 is_stmt 0 view .LVU433
+ 1564 001c DDED037A 		vldr.32	s15, [sp, #12]	@ int
+ 1565 0020 F8EEE77A 		vcvt.f32.s32	s15, s15
+ 341:Core/Src/bmp280.c **** 		*pressure = (float) fixed_pressure / 256;
+ 1566              		.loc 1 341 44 view .LVU434
+ 1567 0024 DFED0E6A 		vldr.32	s13, .L84
+ 1568 0028 87EEA67A 		vdiv.f32	s14, s15, s13
+ 341:Core/Src/bmp280.c **** 		*pressure = (float) fixed_pressure / 256;
+ 1569              		.loc 1 341 16 view .LVU435
+ 1570 002c 85ED007A 		vstr.32	s14, [r5]
+ 342:Core/Src/bmp280.c **** 		if (humidity)
+ 1571              		.loc 1 342 3 is_stmt 1 view .LVU436
+ 342:Core/Src/bmp280.c **** 		if (humidity)
+ 1572              		.loc 1 342 15 is_stmt 0 view .LVU437
+ 1573 0030 DDED027A 		vldr.32	s15, [sp, #8]	@ int
+ 1574 0034 F8EE677A 		vcvt.f32.u32	s15, s15
+ARM GAS  /tmp/nix-shell.XhVtm4/ccBYzINN.s 			page 39
+
+
+ 342:Core/Src/bmp280.c **** 		if (humidity)
+ 1575              		.loc 1 342 38 view .LVU438
+ 1576 0038 9FED0A7A 		vldr.32	s14, .L84+4
+ 1577 003c 67EE877A 		vmul.f32	s15, s15, s14
+ 342:Core/Src/bmp280.c **** 		if (humidity)
+ 1578              		.loc 1 342 13 view .LVU439
+ 1579 0040 C6ED007A 		vstr.32	s15, [r6]
+ 343:Core/Src/bmp280.c **** 			*humidity = (float) fixed_humidity / 1024;
+ 1580              		.loc 1 343 3 is_stmt 1 view .LVU440
+ 343:Core/Src/bmp280.c **** 			*humidity = (float) fixed_humidity / 1024;
+ 1581              		.loc 1 343 6 is_stmt 0 view .LVU441
+ 1582 0044 002C     		cmp	r4, #0
+ 1583 0046 E7D0     		beq	.L79
+ 344:Core/Src/bmp280.c **** 		return true;
+ 1584              		.loc 1 344 4 is_stmt 1 view .LVU442
+ 344:Core/Src/bmp280.c **** 		return true;
+ 1585              		.loc 1 344 16 is_stmt 0 view .LVU443
+ 1586 0048 DDED017A 		vldr.32	s15, [sp, #4]	@ int
+ 1587 004c F8EE677A 		vcvt.f32.u32	s15, s15
+ 344:Core/Src/bmp280.c **** 		return true;
+ 1588              		.loc 1 344 39 view .LVU444
+ 1589 0050 9FED057A 		vldr.32	s14, .L84+8
+ 1590 0054 67EE877A 		vmul.f32	s15, s15, s14
+ 344:Core/Src/bmp280.c **** 		return true;
+ 1591              		.loc 1 344 14 view .LVU445
+ 1592 0058 C4ED007A 		vstr.32	s15, [r4]
+ 345:Core/Src/bmp280.c **** 	}
+ 1593              		.loc 1 345 3 is_stmt 1 view .LVU446
+ 345:Core/Src/bmp280.c **** 	}
+ 1594              		.loc 1 345 10 is_stmt 0 view .LVU447
+ 1595 005c DCE7     		b	.L79
+ 1596              	.L85:
+ 1597 005e 00BF     		.align	2
+ 1598              	.L84:
+ 1599 0060 0000C842 		.word	1120403456
+ 1600 0064 0000803B 		.word	998244352
+ 1601 0068 0000803A 		.word	981467136
+ 1602              		.cfi_endproc
+ 1603              	.LFE233:
+ 1605              		.text
+ 1606              	.Letext0:
+ 1607              		.file 2 "/nix/store/3y7lyg1ykgxhlb9sa5iy0gb8hnshb302-gcc-arm-embedded-15.2.rel1/arm-none-eabi/incl
+ 1608              		.file 3 "/nix/store/3y7lyg1ykgxhlb9sa5iy0gb8hnshb302-gcc-arm-embedded-15.2.rel1/arm-none-eabi/incl
+ 1609              		.file 4 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f411xe.h"
+ 1610              		.file 5 "/nix/store/3y7lyg1ykgxhlb9sa5iy0gb8hnshb302-gcc-arm-embedded-15.2.rel1/lib/gcc/arm-none-e
+ 1611              		.file 6 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_def.h"
+ 1612              		.file 7 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_dma.h"
+ 1613              		.file 8 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_i2c.h"
+ 1614              		.file 9 "Core/Inc/bmp280.h"
+ARM GAS  /tmp/nix-shell.XhVtm4/ccBYzINN.s 			page 40
 
 
 DEFINED SYMBOLS
                             *ABS*:00000000 bmp280.c
-/tmp/nix-shell.Eer9wP/ccx9gBin.s:21     .text.BMP280_Init:00000000 $t
-/tmp/nix-shell.Eer9wP/ccx9gBin.s:27     .text.BMP280_Init:00000000 BMP280_Init
-/tmp/nix-shell.Eer9wP/ccx9gBin.s:250    .text.BMP280_Read:00000000 $t
-/tmp/nix-shell.Eer9wP/ccx9gBin.s:256    .text.BMP280_Read:00000000 BMP280_Read
-/tmp/nix-shell.Eer9wP/ccx9gBin.s:641    .text.BMP280_Read:00000248 $d
-/tmp/nix-shell.Eer9wP/ccx9gBin.s:858    .bss.t_fine:00000000 t_fine
-/tmp/nix-shell.Eer9wP/ccx9gBin.s:650    .text.BMP280_SetBaseline:00000000 $t
-/tmp/nix-shell.Eer9wP/ccx9gBin.s:656    .text.BMP280_SetBaseline:00000000 BMP280_SetBaseline
-/tmp/nix-shell.Eer9wP/ccx9gBin.s:855    .bss.t_fine:00000000 $d
+/tmp/nix-shell.XhVtm4/ccBYzINN.s:21     .text.compensate_temperature:00000000 $t
+/tmp/nix-shell.XhVtm4/ccBYzINN.s:26     .text.compensate_temperature:00000000 compensate_temperature
+/tmp/nix-shell.XhVtm4/ccBYzINN.s:85     .text.compensate_pressure:00000000 $t
+/tmp/nix-shell.XhVtm4/ccBYzINN.s:90     .text.compensate_pressure:00000000 compensate_pressure
+/tmp/nix-shell.XhVtm4/ccBYzINN.s:327    .text.compensate_humidity:00000000 $t
+/tmp/nix-shell.XhVtm4/ccBYzINN.s:332    .text.compensate_humidity:00000000 compensate_humidity
+/tmp/nix-shell.XhVtm4/ccBYzINN.s:427    .text.read_data:00000000 $t
+/tmp/nix-shell.XhVtm4/ccBYzINN.s:432    .text.read_data:00000000 read_data
+/tmp/nix-shell.XhVtm4/ccBYzINN.s:488    .text.read_register16:00000000 $t
+/tmp/nix-shell.XhVtm4/ccBYzINN.s:493    .text.read_register16:00000000 read_register16
+/tmp/nix-shell.XhVtm4/ccBYzINN.s:570    .text.read_calibration_data:00000000 $t
+/tmp/nix-shell.XhVtm4/ccBYzINN.s:575    .text.read_calibration_data:00000000 read_calibration_data
+/tmp/nix-shell.XhVtm4/ccBYzINN.s:703    .text.read_hum_calibration_data:00000000 $t
+/tmp/nix-shell.XhVtm4/ccBYzINN.s:708    .text.read_hum_calibration_data:00000000 read_hum_calibration_data
+/tmp/nix-shell.XhVtm4/ccBYzINN.s:833    .text.write_register8:00000000 $t
+/tmp/nix-shell.XhVtm4/ccBYzINN.s:838    .text.write_register8:00000000 write_register8
+/tmp/nix-shell.XhVtm4/ccBYzINN.s:896    .text.bmp280_init_default_params:00000000 $t
+/tmp/nix-shell.XhVtm4/ccBYzINN.s:902    .text.bmp280_init_default_params:00000000 bmp280_init_default_params
+/tmp/nix-shell.XhVtm4/ccBYzINN.s:936    .text.bmp280_init:00000000 $t
+/tmp/nix-shell.XhVtm4/ccBYzINN.s:942    .text.bmp280_init:00000000 bmp280_init
+/tmp/nix-shell.XhVtm4/ccBYzINN.s:1188   .text.bmp280_force_measurement:00000000 $t
+/tmp/nix-shell.XhVtm4/ccBYzINN.s:1194   .text.bmp280_force_measurement:00000000 bmp280_force_measurement
+/tmp/nix-shell.XhVtm4/ccBYzINN.s:1263   .text.bmp280_is_measuring:00000000 $t
+/tmp/nix-shell.XhVtm4/ccBYzINN.s:1269   .text.bmp280_is_measuring:00000000 bmp280_is_measuring
+/tmp/nix-shell.XhVtm4/ccBYzINN.s:1322   .text.bmp280_read_fixed:00000000 $t
+/tmp/nix-shell.XhVtm4/ccBYzINN.s:1328   .text.bmp280_read_fixed:00000000 bmp280_read_fixed
+/tmp/nix-shell.XhVtm4/ccBYzINN.s:1502   .text.bmp280_read_float:00000000 $t
+/tmp/nix-shell.XhVtm4/ccBYzINN.s:1508   .text.bmp280_read_float:00000000 bmp280_read_float
+/tmp/nix-shell.XhVtm4/ccBYzINN.s:1599   .text.bmp280_read_float:00000060 $d
 
 UNDEFINED SYMBOLS
+__aeabi_ldivmod
 HAL_I2C_Mem_Read
 HAL_I2C_Mem_Write
-__aeabi_ldivmod
-__aeabi_l2f
-powf
-HAL_Delay
-__aeabi_f2d
-__aeabi_dadd
-__aeabi_i2d
-__aeabi_ddiv
-__aeabi_d2f
