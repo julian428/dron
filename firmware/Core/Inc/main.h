@@ -61,6 +61,10 @@ void Error_Handler(void);
 /* Private defines -----------------------------------------------------------*/
 #define STAT_LED_Pin GPIO_PIN_15
 #define STAT_LED_GPIO_Port GPIOC
+#define DEBUG_TX_Pin GPIO_PIN_2
+#define DEBUG_TX_GPIO_Port GPIOA
+#define EN_BUZZER_Pin GPIO_PIN_4
+#define EN_BUZZER_GPIO_Port GPIOA
 #define VBAT_SENSE_Pin GPIO_PIN_0
 #define VBAT_SENSE_GPIO_Port GPIOB
 #define ESC_SENSE_Pin GPIO_PIN_1
@@ -68,7 +72,7 @@ void Error_Handler(void);
 #define uSD_CD_Pin GPIO_PIN_2
 #define uSD_CD_GPIO_Port GPIOB
 #define uSD_CD_EXTI_IRQn EXTI2_IRQn
-#define uSD_SCK_Pin GPIO_PIN_10
+#define uSD_SCK_Pin GPIO_PIN_13
 #define uSD_SCK_GPIO_Port GPIOB
 #define uSD_MISO_Pin GPIO_PIN_14
 #define uSD_MISO_GPIO_Port GPIOB
