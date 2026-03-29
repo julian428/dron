@@ -1,6 +1,14 @@
+---
+title: "Harmonogram Projektu: Dron Rozpoznawczy"
+author: Julian Metzger
+date: "2026-02-26"
+geometry: margin=2cm
+lang: pl-PL
+---
+
 # Temat: Autonomiczny dron rozpoznawczy z systemem omijania przeszkód
 
-### Cel projektu: Zaprojektowanie i budowa lekkiego drona klasy „Long Range” opartego na mikrokontrolerze STM32F411, wykorzystującego macierzowe czujniki czasu lotu (ToF) do aktywnego omijania przeszkód.
+#### Cel projektu: Zaprojektowanie i budowa lekkiego drona opartego na mikrokontrolerze STM32F411, wykorzystującego macierzowe czujniki czasu lotu (ToF) do aktywnego omijania przeszkód.
 
 ## Harmonogram projektu:
 
@@ -40,15 +48,5 @@
 
 - Detekcja przeszkód: Macierz ToF 8x8 + ToF punktowy (wysokościomierz).
 
-### Główne moduły oprogramowania:
-
-- Warstwa HAL/Low-level: Konfiguracja DMA dla sygnału DShot oraz IMU, obsługa magistral I2C, SPI oraz UART dla sensorów.
-
-- Sensor Fusion: Implementacja filtru (np. Madgwick) do wyznaczania orientacji drona.
-
-- Algorytm Altitude Hold: Stabilizacja wysokości na podstawie fuzji barometru i czujnika ToF.
-
-- System omijania przeszkód: Logika analizująca 64 punkty pomiarowe z sensora VL53L5x i korygująca tor lotu.
-
-![Schemat blokowy komponentów drona](schemat_blokowy_komponentow_drona.svg)
+![Schemat blokowy komponentów drona](schemat_blokowy_komponentow_drona.png)
 > Schemat blokowy komponentów drona
