@@ -31,6 +31,7 @@
 #include "vl6180x.h"
 #include "vl53l5cx_api.h"
 #include "esc.h"
+#include "sensor_fusion.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -79,6 +80,8 @@ vl6180x_t tof1; // TOF050C
 VL53L5CX_Configuration tof2_config;
 VL53L5CX_ResultsData tof2_results;
 
+attitude_t drone_attitude;
+altitude_fusion_t drone_altitude;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -234,57 +237,67 @@ int main(void)
 	
 	printf("\r\n-- Koniec Inicjalizacji Systemu Lotu --\r\n");
 
+	sensor_fusion_init(10.0f); // 10Hz based on 100ms delay
+	printf("Kalibracja Gyro...");
+	sensor_fusion_calibrate_gyro(&mpu6050, 100);
+	printf(" OK\r\n");
+
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-		HAL_Delay(100);
+		uint32_t start_tick = HAL_GetTick();
+		
 		if (!bmp280_read_float(&bmp280, &temperature, &pressure, &humidity)) {
-			printf("Nie udało się odczytać temperatury/ciśnienia\r\n");
+			// printf("Nie udało się odczytać temperatury/ciśnienia\r\n");
 		}
-		else printf("BMP | Temperatura %d.%d C, Ciśnienie: %d.%d Pa\r\n", (int)temperature, (int)(fabs(temperature - (int)temperature) * 100), (int)pressure, (int)(fabs(pressure - (int)pressure)*100));
 
 		//QMC5883L
-		if (qmc5883l_read_data(&qmc5883l, &qmc_data)) {
-			printf("mx: %d; my: %d; mz: %d\n", qmc_data.mag_x, qmc_data.mag_y, qmc_data.mag_z);
-		}
+		qmc5883l_read_data(&qmc5883l, &qmc_data);
 
 		// mpu6050
-		if (mpu6050.data_ready) {
-			if (mpu6050_read_data(&mpu6050, &mpu_data)) {
-				printf("ax: %d; ay: %d, az: %d\r\n", mpu_data.accel_x, mpu_data.accel_y, mpu_data.accel_z);
-				printf("gx: %d; gy: %d, gz: %d\r\n\n", mpu_data.gyro_x, mpu_data.gyro_y, mpu_data.gyro_z);
-			}
+		if (mpu6050_read_data(&mpu6050, &mpu_data)) {
 		}
+
+		// Update Sensor Fusion
+		float dt = 0.1f; // Target 100ms
+		sensor_fusion_update_attitude(&mpu_data, &qmc_data, dt);
+		
+		// Altitude fusion (simple approximation of baro altitude from pressure)
+		// Standard sea level pressure 101325 Pa
+		float baro_alt = 44330.0f * (1.0f - powf(pressure / 101325.0f, 0.1903f));
+		
+		uint8_t range1 = vl6180x_read_range(&tof1);
+		
+		sensor_fusion_update_altitude(baro_alt, (float)range1, (float)mpu_data.accel_z, dt);
+
+		sensor_fusion_get_attitude(&drone_attitude);
+		sensor_fusion_get_altitude(&drone_altitude);
+
+		// Print fused data
+		printf("ATT | Roll: %d, Pitch: %d, Yaw: %d\r\n", (int)drone_attitude.roll, (int)drone_attitude.pitch, (int)drone_attitude.yaw);
+		printf("ALT | Fused: %d.%02d m, V.Vel: %d.%02d m/s\r\n", 
+			(int)drone_altitude.altitude, (int)(fabs(drone_altitude.altitude - (int)drone_altitude.altitude) * 100),
+			(int)drone_altitude.vertical_velocity, (int)(fabs(drone_altitude.vertical_velocity - (int)drone_altitude.vertical_velocity) * 100));
 
 		// GPS
 		gps_t *gps = gps_get_data();
 		if (gps->is_valid) {
-			printf("GPS | Lat: %d.%06d, Lon: %d.%06d, Alt: %d.%d m, Sats: %d\r\n",
-				(int)gps->latitude, (int)(fabs(gps->latitude - (int)gps->latitude) * 1000000),
-				(int)gps->longitude, (int)(fabs(gps->longitude - (int)gps->longitude) * 1000000),
-				(int)gps->altitude, (int)(fabs(gps->altitude - (int)gps->altitude) * 10),
-				gps->satellites);
-		} else {
-			printf("GPS | Czekam na fix... (Sats: %d)\r\n", gps->satellites);
-		}
-
-		// TOF
-		uint8_t range1 = vl6180x_read_range(&tof1);
-		printf("TOF1 | Dystans: %d mm\r\n", range1);
-
-		uint8_t tof2_ready;
-		if (vl53l5cx_check_data_ready(&tof2_config, &tof2_ready) == 0 && tof2_ready) {
-			vl53l5cx_get_ranging_data(&tof2_config, &tof2_results);
-			// Print center zone distance (zone 35 for 8x8)
-			printf("TOF2 | Dystans (Center): %ld mm\r\n", (long)tof2_results.distance_mm[35]);
+			printf("GPS | Lat: %6d, Lon: %6d, Alt: %d m\r\n", (int)(gps->latitude * 1000), (int)(gps->longitude * 1000), (int)gps->altitude);
 		}
 
 		// Current sense
 		float current = esc_read_current(&hadc1);
-		printf("ESC | Prąd: %d.%02d A\r\n\n", (int)current, (int)(fabs(current - (int)current) * 100));
+		printf("PWR | Current: %d.%02d A\r\n\n", (int)current, (int)(fabs(current - (int)current) * 100));
+
+		// Maintain 10Hz loop
+		uint32_t end_tick = HAL_GetTick();
+		uint32_t elapsed = end_tick - start_tick;
+		if (elapsed < 100) {
+			HAL_Delay(100 - elapsed);
+		}
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */

@@ -1,0 +1,1727 @@
+ARM GAS  /tmp/nix-shell.XhVtm4/ccZqXzH9.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"sensor_fusion.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.file 1 "Core/Src/sensor_fusion.c"
+  20              		.section	.text.sensor_fusion_init,"ax",%progbits
+  21              		.align	1
+  22              		.global	sensor_fusion_init
+  23              		.syntax unified
+  24              		.thumb
+  25              		.thumb_func
+  27              	sensor_fusion_init:
+  28              	.LVL0:
+  29              	.LFB220:
+   1:Core/Src/sensor_fusion.c **** #include "sensor_fusion.h"
+   2:Core/Src/sensor_fusion.c **** #include "main.h"
+   3:Core/Src/sensor_fusion.c **** #include <math.h>
+   4:Core/Src/sensor_fusion.c **** 
+   5:Core/Src/sensor_fusion.c **** #define PI 3.14159265358979323846f
+   6:Core/Src/sensor_fusion.c **** 
+   7:Core/Src/sensor_fusion.c **** // Mahony filter parameters
+   8:Core/Src/sensor_fusion.c **** #define twoKpDef (2.0f * 0.5f) // 2 * proportional gain
+   9:Core/Src/sensor_fusion.c **** #define twoKiDef (2.0f * 0.0f) // 2 * integral gain
+  10:Core/Src/sensor_fusion.c **** 
+  11:Core/Src/sensor_fusion.c **** static float q0 = 1.0f, q1 = 0.0f, q2 = 0.0f, q3 = 0.0f; // quaternion of sensor frame relative to 
+  12:Core/Src/sensor_fusion.c **** static float twoKp = twoKpDef;                          // 2 * proportional gain (Kp)
+  13:Core/Src/sensor_fusion.c **** static float twoKi = twoKiDef;                          // 2 * integral gain (Ki)
+  14:Core/Src/sensor_fusion.c **** static float integralFBx = 0.0f, integralFBy = 0.0f, integralFBz = 0.0f; // integral error terms sc
+  15:Core/Src/sensor_fusion.c **** 
+  16:Core/Src/sensor_fusion.c **** static attitude_t current_attitude;
+  17:Core/Src/sensor_fusion.c **** static altitude_fusion_t current_altitude;
+  18:Core/Src/sensor_fusion.c **** 
+  19:Core/Src/sensor_fusion.c **** static float gyro_offset_x = 0.0f, gyro_offset_y = 0.0f, gyro_offset_z = 0.0f;
+  20:Core/Src/sensor_fusion.c **** 
+  21:Core/Src/sensor_fusion.c **** // MPU6050 scales (default ±2g, ±250 deg/s)
+  22:Core/Src/sensor_fusion.c **** #define ACCEL_SCALE 16384.0f
+  23:Core/Src/sensor_fusion.c **** #define GYRO_SCALE 131.0f
+  24:Core/Src/sensor_fusion.c **** 
+  25:Core/Src/sensor_fusion.c **** void sensor_fusion_init(float sample_rate) {
+  30              		.loc 1 25 44 view -0
+  31              		.cfi_startproc
+  32              		@ args = 0, pretend = 0, frame = 0
+  33              		@ frame_needed = 0, uses_anonymous_args = 0
+ARM GAS  /tmp/nix-shell.XhVtm4/ccZqXzH9.s 			page 2
+
+
+  34              		@ link register save eliminated.
+  26:Core/Src/sensor_fusion.c ****     // Initialization code if needed
+  27:Core/Src/sensor_fusion.c ****     current_attitude.roll = 0.0f;
+  35              		.loc 1 27 5 view .LVU1
+  36              		.loc 1 27 27 is_stmt 0 view .LVU2
+  37 0000 044A     		ldr	r2, .L2
+  38 0002 0023     		movs	r3, #0
+  39 0004 1360     		str	r3, [r2]	@ float
+  28:Core/Src/sensor_fusion.c ****     current_attitude.pitch = 0.0f;
+  40              		.loc 1 28 5 is_stmt 1 view .LVU3
+  41              		.loc 1 28 28 is_stmt 0 view .LVU4
+  42 0006 5360     		str	r3, [r2, #4]	@ float
+  29:Core/Src/sensor_fusion.c ****     current_attitude.yaw = 0.0f;
+  43              		.loc 1 29 5 is_stmt 1 view .LVU5
+  44              		.loc 1 29 26 is_stmt 0 view .LVU6
+  45 0008 9360     		str	r3, [r2, #8]	@ float
+  30:Core/Src/sensor_fusion.c ****     
+  31:Core/Src/sensor_fusion.c ****     current_altitude.altitude = 0.0f;
+  46              		.loc 1 31 5 is_stmt 1 view .LVU7
+  47              		.loc 1 31 31 is_stmt 0 view .LVU8
+  48 000a 034A     		ldr	r2, .L2+4
+  49 000c 1360     		str	r3, [r2]	@ float
+  32:Core/Src/sensor_fusion.c ****     current_altitude.vertical_velocity = 0.0f;
+  50              		.loc 1 32 5 is_stmt 1 view .LVU9
+  51              		.loc 1 32 40 is_stmt 0 view .LVU10
+  52 000e 5360     		str	r3, [r2, #4]	@ float
+  33:Core/Src/sensor_fusion.c **** }
+  53              		.loc 1 33 1 view .LVU11
+  54 0010 7047     		bx	lr
+  55              	.L3:
+  56 0012 00BF     		.align	2
+  57              	.L2:
+  58 0014 00000000 		.word	current_attitude
+  59 0018 00000000 		.word	current_altitude
+  60              		.cfi_endproc
+  61              	.LFE220:
+  63              		.section	.text.sensor_fusion_calibrate_gyro,"ax",%progbits
+  64              		.align	1
+  65              		.global	sensor_fusion_calibrate_gyro
+  66              		.syntax unified
+  67              		.thumb
+  68              		.thumb_func
+  70              	sensor_fusion_calibrate_gyro:
+  71              	.LVL1:
+  72              	.LFB221:
+  34:Core/Src/sensor_fusion.c **** 
+  35:Core/Src/sensor_fusion.c **** void sensor_fusion_calibrate_gyro(mpu6050_t *mpu, uint16_t samples) {
+  73              		.loc 1 35 69 is_stmt 1 view -0
+  74              		.cfi_startproc
+  75              		@ args = 0, pretend = 0, frame = 16
+  76              		@ frame_needed = 0, uses_anonymous_args = 0
+  77              		.loc 1 35 69 is_stmt 0 view .LVU13
+  78 0000 2DE9F043 		push	{r4, r5, r6, r7, r8, r9, lr}
+  79              	.LCFI0:
+  80              		.cfi_def_cfa_offset 28
+  81              		.cfi_offset 4, -28
+  82              		.cfi_offset 5, -24
+ARM GAS  /tmp/nix-shell.XhVtm4/ccZqXzH9.s 			page 3
+
+
+  83              		.cfi_offset 6, -20
+  84              		.cfi_offset 7, -16
+  85              		.cfi_offset 8, -12
+  86              		.cfi_offset 9, -8
+  87              		.cfi_offset 14, -4
+  88 0004 85B0     		sub	sp, sp, #20
+  89              	.LCFI1:
+  90              		.cfi_def_cfa_offset 48
+  91 0006 0446     		mov	r4, r0
+  92 0008 0E46     		mov	r6, r1
+  36:Core/Src/sensor_fusion.c ****     long gx_sum = 0, gy_sum = 0, gz_sum = 0;
+  93              		.loc 1 36 5 is_stmt 1 view .LVU14
+  94              	.LVL2:
+  37:Core/Src/sensor_fusion.c ****     mpu6050_data_t data;
+  95              		.loc 1 37 5 view .LVU15
+  38:Core/Src/sensor_fusion.c **** 
+  39:Core/Src/sensor_fusion.c ****     for (int i = 0; i < samples; i++) {
+  96              		.loc 1 39 5 view .LVU16
+  97              	.LBB2:
+  98              		.loc 1 39 10 view .LVU17
+  99              		.loc 1 39 14 is_stmt 0 view .LVU18
+ 100 000a 0025     		movs	r5, #0
+ 101              	.LBE2:
+  36:Core/Src/sensor_fusion.c ****     mpu6050_data_t data;
+ 102              		.loc 1 36 34 view .LVU19
+ 103 000c 2F46     		mov	r7, r5
+  36:Core/Src/sensor_fusion.c ****     mpu6050_data_t data;
+ 104              		.loc 1 36 22 view .LVU20
+ 105 000e A846     		mov	r8, r5
+  36:Core/Src/sensor_fusion.c ****     mpu6050_data_t data;
+ 106              		.loc 1 36 10 view .LVU21
+ 107 0010 A946     		mov	r9, r5
+ 108              	.LBB3:
+ 109              		.loc 1 39 5 view .LVU22
+ 110 0012 03E0     		b	.L5
+ 111              	.LVL3:
+ 112              	.L7:
+  40:Core/Src/sensor_fusion.c ****         while (!mpu->data_ready); // Wait for new data if using interrupts
+  41:Core/Src/sensor_fusion.c ****         if (mpu6050_read_data(mpu, &data)) {
+  42:Core/Src/sensor_fusion.c ****             gx_sum += data.gyro_x;
+  43:Core/Src/sensor_fusion.c ****             gy_sum += data.gyro_y;
+  44:Core/Src/sensor_fusion.c ****             gz_sum += data.gyro_z;
+  45:Core/Src/sensor_fusion.c ****         }
+  46:Core/Src/sensor_fusion.c ****         HAL_Delay(5);
+ 113              		.loc 1 46 9 is_stmt 1 view .LVU23
+ 114 0014 0520     		movs	r0, #5
+ 115 0016 FFF7FEFF 		bl	HAL_Delay
+ 116              	.LVL4:
+  39:Core/Src/sensor_fusion.c ****         while (!mpu->data_ready); // Wait for new data if using interrupts
+ 117              		.loc 1 39 35 discriminator 2 view .LVU24
+ 118 001a 0135     		adds	r5, r5, #1
+ 119              	.LVL5:
+ 120              	.L5:
+  39:Core/Src/sensor_fusion.c ****         while (!mpu->data_ready); // Wait for new data if using interrupts
+ 121              		.loc 1 39 23 discriminator 1 view .LVU25
+ 122 001c AE42     		cmp	r6, r5
+ 123 001e 12DD     		ble	.L9
+ARM GAS  /tmp/nix-shell.XhVtm4/ccZqXzH9.s 			page 4
+
+
+ 124              	.L6:
+  40:Core/Src/sensor_fusion.c ****         while (!mpu->data_ready); // Wait for new data if using interrupts
+ 125              		.loc 1 40 16 discriminator 1 view .LVU26
+  40:Core/Src/sensor_fusion.c ****         while (!mpu->data_ready); // Wait for new data if using interrupts
+ 126              		.loc 1 40 20 is_stmt 0 discriminator 1 view .LVU27
+ 127 0020 A379     		ldrb	r3, [r4, #6]	@ zero_extendqisi2
+  40:Core/Src/sensor_fusion.c ****         while (!mpu->data_ready); // Wait for new data if using interrupts
+ 128              		.loc 1 40 16 discriminator 1 view .LVU28
+ 129 0022 002B     		cmp	r3, #0
+ 130 0024 FCD0     		beq	.L6
+  41:Core/Src/sensor_fusion.c ****             gx_sum += data.gyro_x;
+ 131              		.loc 1 41 9 is_stmt 1 view .LVU29
+  41:Core/Src/sensor_fusion.c ****             gx_sum += data.gyro_x;
+ 132              		.loc 1 41 13 is_stmt 0 view .LVU30
+ 133 0026 6946     		mov	r1, sp
+ 134 0028 2046     		mov	r0, r4
+ 135 002a FFF7FEFF 		bl	mpu6050_read_data
+ 136              	.LVL6:
+  41:Core/Src/sensor_fusion.c ****             gx_sum += data.gyro_x;
+ 137              		.loc 1 41 12 discriminator 1 view .LVU31
+ 138 002e 0028     		cmp	r0, #0
+ 139 0030 F0D0     		beq	.L7
+  42:Core/Src/sensor_fusion.c ****             gy_sum += data.gyro_y;
+ 140              		.loc 1 42 13 is_stmt 1 view .LVU32
+  42:Core/Src/sensor_fusion.c ****             gy_sum += data.gyro_y;
+ 141              		.loc 1 42 27 is_stmt 0 view .LVU33
+ 142 0032 BDF90630 		ldrsh	r3, [sp, #6]
+  42:Core/Src/sensor_fusion.c ****             gy_sum += data.gyro_y;
+ 143              		.loc 1 42 20 view .LVU34
+ 144 0036 9944     		add	r9, r9, r3
+ 145              	.LVL7:
+  43:Core/Src/sensor_fusion.c ****             gz_sum += data.gyro_z;
+ 146              		.loc 1 43 13 is_stmt 1 view .LVU35
+  43:Core/Src/sensor_fusion.c ****             gz_sum += data.gyro_z;
+ 147              		.loc 1 43 27 is_stmt 0 view .LVU36
+ 148 0038 BDF90830 		ldrsh	r3, [sp, #8]
+  43:Core/Src/sensor_fusion.c ****             gz_sum += data.gyro_z;
+ 149              		.loc 1 43 20 view .LVU37
+ 150 003c 9844     		add	r8, r8, r3
+ 151              	.LVL8:
+  44:Core/Src/sensor_fusion.c ****         }
+ 152              		.loc 1 44 13 is_stmt 1 view .LVU38
+  44:Core/Src/sensor_fusion.c ****         }
+ 153              		.loc 1 44 27 is_stmt 0 view .LVU39
+ 154 003e BDF90A30 		ldrsh	r3, [sp, #10]
+  44:Core/Src/sensor_fusion.c ****         }
+ 155              		.loc 1 44 20 view .LVU40
+ 156 0042 1F44     		add	r7, r7, r3
+ 157              	.LVL9:
+  44:Core/Src/sensor_fusion.c ****         }
+ 158              		.loc 1 44 20 view .LVU41
+ 159 0044 E6E7     		b	.L7
+ 160              	.LVL10:
+ 161              	.L9:
+  44:Core/Src/sensor_fusion.c ****         }
+ 162              		.loc 1 44 20 view .LVU42
+ 163              	.LBE3:
+ARM GAS  /tmp/nix-shell.XhVtm4/ccZqXzH9.s 			page 5
+
+
+  47:Core/Src/sensor_fusion.c ****     }
+  48:Core/Src/sensor_fusion.c ****     gyro_offset_x = (float)gx_sum / samples;
+ 164              		.loc 1 48 5 is_stmt 1 view .LVU43
+ 165              		.loc 1 48 21 is_stmt 0 view .LVU44
+ 166 0046 07EE909A 		vmov	s15, r9	@ int
+ 167 004a B8EEE77A 		vcvt.f32.s32	s14, s15
+ 168              		.loc 1 48 35 view .LVU45
+ 169 004e 07EE906A 		vmov	s15, r6	@ int
+ 170 0052 F8EEE77A 		vcvt.f32.s32	s15, s15
+ 171 0056 C7EE276A 		vdiv.f32	s13, s14, s15
+ 172              		.loc 1 48 19 view .LVU46
+ 173 005a 0C4B     		ldr	r3, .L10
+ 174 005c C3ED006A 		vstr.32	s13, [r3]
+  49:Core/Src/sensor_fusion.c ****     gyro_offset_y = (float)gy_sum / samples;
+ 175              		.loc 1 49 5 is_stmt 1 view .LVU47
+ 176              		.loc 1 49 21 is_stmt 0 view .LVU48
+ 177 0060 07EE108A 		vmov	s14, r8	@ int
+ 178 0064 B8EEC77A 		vcvt.f32.s32	s14, s14
+ 179              		.loc 1 49 35 view .LVU49
+ 180 0068 C7EE276A 		vdiv.f32	s13, s14, s15
+ 181              		.loc 1 49 19 view .LVU50
+ 182 006c 084B     		ldr	r3, .L10+4
+ 183 006e C3ED006A 		vstr.32	s13, [r3]
+  50:Core/Src/sensor_fusion.c ****     gyro_offset_z = (float)gz_sum / samples;
+ 184              		.loc 1 50 5 is_stmt 1 view .LVU51
+ 185              		.loc 1 50 21 is_stmt 0 view .LVU52
+ 186 0072 07EE107A 		vmov	s14, r7	@ int
+ 187 0076 B8EEC77A 		vcvt.f32.s32	s14, s14
+ 188              		.loc 1 50 35 view .LVU53
+ 189 007a C7EE276A 		vdiv.f32	s13, s14, s15
+ 190              		.loc 1 50 19 view .LVU54
+ 191 007e 054B     		ldr	r3, .L10+8
+ 192 0080 C3ED006A 		vstr.32	s13, [r3]
+  51:Core/Src/sensor_fusion.c **** }
+ 193              		.loc 1 51 1 view .LVU55
+ 194 0084 05B0     		add	sp, sp, #20
+ 195              	.LCFI2:
+ 196              		.cfi_def_cfa_offset 28
+ 197              		@ sp needed
+ 198 0086 BDE8F083 		pop	{r4, r5, r6, r7, r8, r9, pc}
+ 199              	.LVL11:
+ 200              	.L11:
+ 201              		.loc 1 51 1 view .LVU56
+ 202 008a 00BF     		.align	2
+ 203              	.L10:
+ 204 008c 00000000 		.word	gyro_offset_x
+ 205 0090 00000000 		.word	gyro_offset_y
+ 206 0094 00000000 		.word	gyro_offset_z
+ 207              		.cfi_endproc
+ 208              	.LFE221:
+ 210              		.section	.text.invSqrt,"ax",%progbits
+ 211              		.align	1
+ 212              		.global	invSqrt
+ 213              		.syntax unified
+ 214              		.thumb
+ 215              		.thumb_func
+ 217              	invSqrt:
+ARM GAS  /tmp/nix-shell.XhVtm4/ccZqXzH9.s 			page 6
+
+
+ 218              	.LVL12:
+ 219              	.LFB222:
+  52:Core/Src/sensor_fusion.c **** 
+  53:Core/Src/sensor_fusion.c **** // Fast inverse square root
+  54:Core/Src/sensor_fusion.c **** float invSqrt(float x) {
+ 220              		.loc 1 54 24 is_stmt 1 view -0
+ 221              		.cfi_startproc
+ 222              		@ args = 0, pretend = 0, frame = 0
+ 223              		@ frame_needed = 0, uses_anonymous_args = 0
+ 224              		.loc 1 54 24 is_stmt 0 view .LVU58
+ 225 0000 08B5     		push	{r3, lr}
+ 226              	.LCFI3:
+ 227              		.cfi_def_cfa_offset 8
+ 228              		.cfi_offset 3, -8
+ 229              		.cfi_offset 14, -4
+  55:Core/Src/sensor_fusion.c ****     return 1.0f / sqrtf(x);
+ 230              		.loc 1 55 5 is_stmt 1 view .LVU59
+ 231              		.loc 1 55 19 is_stmt 0 view .LVU60
+ 232 0002 FFF7FEFF 		bl	sqrtf
+ 233              	.LVL13:
+  56:Core/Src/sensor_fusion.c **** }
+ 234              		.loc 1 56 1 view .LVU61
+ 235 0006 F7EE007A 		vmov.f32	s15, #1.0e+0
+ 236 000a 87EE800A 		vdiv.f32	s0, s15, s0
+ 237 000e 08BD     		pop	{r3, pc}
+ 238              		.cfi_endproc
+ 239              	.LFE222:
+ 241              		.section	.text.sensor_fusion_update_attitude,"ax",%progbits
+ 242              		.align	1
+ 243              		.global	sensor_fusion_update_attitude
+ 244              		.syntax unified
+ 245              		.thumb
+ 246              		.thumb_func
+ 248              	sensor_fusion_update_attitude:
+ 249              	.LVL14:
+ 250              	.LFB223:
+  57:Core/Src/sensor_fusion.c **** 
+  58:Core/Src/sensor_fusion.c **** void sensor_fusion_update_attitude(mpu6050_data_t *imu, qmc5883l_data_t *mag, float dt) {
+ 251              		.loc 1 58 89 is_stmt 1 view -0
+ 252              		.cfi_startproc
+ 253              		@ args = 0, pretend = 0, frame = 24
+ 254              		@ frame_needed = 0, uses_anonymous_args = 0
+ 255              		.loc 1 58 89 is_stmt 0 view .LVU63
+ 256 0000 F0B5     		push	{r4, r5, r6, r7, lr}
+ 257              	.LCFI4:
+ 258              		.cfi_def_cfa_offset 20
+ 259              		.cfi_offset 4, -20
+ 260              		.cfi_offset 5, -16
+ 261              		.cfi_offset 6, -12
+ 262              		.cfi_offset 7, -8
+ 263              		.cfi_offset 14, -4
+ 264 0002 2DED108B 		vpush.64	{d8, d9, d10, d11, d12, d13, d14, d15}
+ 265              	.LCFI5:
+ 266              		.cfi_def_cfa_offset 84
+ 267              		.cfi_offset 80, -84
+ 268              		.cfi_offset 81, -80
+ 269              		.cfi_offset 82, -76
+ARM GAS  /tmp/nix-shell.XhVtm4/ccZqXzH9.s 			page 7
+
+
+ 270              		.cfi_offset 83, -72
+ 271              		.cfi_offset 84, -68
+ 272              		.cfi_offset 85, -64
+ 273              		.cfi_offset 86, -60
+ 274              		.cfi_offset 87, -56
+ 275              		.cfi_offset 88, -52
+ 276              		.cfi_offset 89, -48
+ 277              		.cfi_offset 90, -44
+ 278              		.cfi_offset 91, -40
+ 279              		.cfi_offset 92, -36
+ 280              		.cfi_offset 93, -32
+ 281              		.cfi_offset 94, -28
+ 282              		.cfi_offset 95, -24
+ 283 0006 87B0     		sub	sp, sp, #28
+ 284              	.LCFI6:
+ 285              		.cfi_def_cfa_offset 112
+ 286 0008 8DED010A 		vstr.32	s0, [sp, #4]
+  59:Core/Src/sensor_fusion.c ****     float ax = (float)imu->accel_x / ACCEL_SCALE;
+ 287              		.loc 1 59 5 is_stmt 1 view .LVU64
+ 288              		.loc 1 59 26 is_stmt 0 view .LVU65
+ 289 000c B0F90030 		ldrsh	r3, [r0]
+ 290 0010 08EE103A 		vmov	s16, r3	@ int
+ 291              		.loc 1 59 16 view .LVU66
+ 292 0014 B8EEC88A 		vcvt.f32.s32	s16, s16
+ 293              		.loc 1 59 11 view .LVU67
+ 294 0018 DFED607A 		vldr.32	s15, .L19
+ 295 001c 28EE278A 		vmul.f32	s16, s16, s15
+ 296              	.LVL15:
+  60:Core/Src/sensor_fusion.c ****     float ay = (float)imu->accel_y / ACCEL_SCALE;
+ 297              		.loc 1 60 5 is_stmt 1 view .LVU68
+ 298              		.loc 1 60 26 is_stmt 0 view .LVU69
+ 299 0020 B0F90230 		ldrsh	r3, [r0, #2]
+ 300 0024 08EE903A 		vmov	s17, r3	@ int
+ 301              		.loc 1 60 16 view .LVU70
+ 302 0028 F8EEE88A 		vcvt.f32.s32	s17, s17
+ 303              		.loc 1 60 11 view .LVU71
+ 304 002c 68EEA78A 		vmul.f32	s17, s17, s15
+ 305              	.LVL16:
+  61:Core/Src/sensor_fusion.c ****     float az = (float)imu->accel_z / ACCEL_SCALE;
+ 306              		.loc 1 61 5 is_stmt 1 view .LVU72
+ 307              		.loc 1 61 26 is_stmt 0 view .LVU73
+ 308 0030 B0F90430 		ldrsh	r3, [r0, #4]
+ 309 0034 0BEE903A 		vmov	s23, r3	@ int
+ 310              		.loc 1 61 16 view .LVU74
+ 311 0038 F8EEEBBA 		vcvt.f32.s32	s23, s23
+ 312              		.loc 1 61 11 view .LVU75
+ 313 003c 6BEEA7BA 		vmul.f32	s23, s23, s15
+ 314              	.LVL17:
+  62:Core/Src/sensor_fusion.c ****     
+  63:Core/Src/sensor_fusion.c ****     float gx = (((float)imu->gyro_x - gyro_offset_x) / GYRO_SCALE) * (PI / 180.0f);
+ 315              		.loc 1 63 5 is_stmt 1 view .LVU76
+ 316              		.loc 1 63 28 is_stmt 0 view .LVU77
+ 317 0040 B0F90630 		ldrsh	r3, [r0, #6]
+ 318 0044 07EE903A 		vmov	s15, r3	@ int
+ 319              		.loc 1 63 18 view .LVU78
+ 320 0048 F8EEE77A 		vcvt.f32.s32	s15, s15
+ 321              		.loc 1 63 37 view .LVU79
+ARM GAS  /tmp/nix-shell.XhVtm4/ccZqXzH9.s 			page 8
+
+
+ 322 004c 544B     		ldr	r3, .L19+4
+ 323 004e 93ED007A 		vldr.32	s14, [r3]
+ 324 0052 77EEC77A 		vsub.f32	s15, s15, s14
+ 325              		.loc 1 63 54 view .LVU80
+ 326 0056 DFED536A 		vldr.32	s13, .L19+8
+ 327 005a 87EEA69A 		vdiv.f32	s18, s15, s13
+ 328              		.loc 1 63 11 view .LVU81
+ 329 005e 9FED527A 		vldr.32	s14, .L19+12
+ 330 0062 29EE079A 		vmul.f32	s18, s18, s14
+ 331              	.LVL18:
+  64:Core/Src/sensor_fusion.c ****     float gy = (((float)imu->gyro_y - gyro_offset_y) / GYRO_SCALE) * (PI / 180.0f);
+ 332              		.loc 1 64 5 is_stmt 1 view .LVU82
+ 333              		.loc 1 64 28 is_stmt 0 view .LVU83
+ 334 0066 B0F90830 		ldrsh	r3, [r0, #8]
+ 335 006a 07EE903A 		vmov	s15, r3	@ int
+ 336              		.loc 1 64 18 view .LVU84
+ 337 006e F8EEE77A 		vcvt.f32.s32	s15, s15
+ 338              		.loc 1 64 37 view .LVU85
+ 339 0072 4E4B     		ldr	r3, .L19+16
+ 340 0074 93ED006A 		vldr.32	s12, [r3]
+ 341 0078 77EEC67A 		vsub.f32	s15, s15, s12
+ 342              		.loc 1 64 54 view .LVU86
+ 343 007c C7EEA69A 		vdiv.f32	s19, s15, s13
+ 344              		.loc 1 64 11 view .LVU87
+ 345 0080 69EE879A 		vmul.f32	s19, s19, s14
+ 346              	.LVL19:
+  65:Core/Src/sensor_fusion.c ****     float gz = (((float)imu->gyro_z - gyro_offset_z) / GYRO_SCALE) * (PI / 180.0f);
+ 347              		.loc 1 65 5 is_stmt 1 view .LVU88
+ 348              		.loc 1 65 28 is_stmt 0 view .LVU89
+ 349 0084 B0F90A30 		ldrsh	r3, [r0, #10]
+ 350 0088 07EE903A 		vmov	s15, r3	@ int
+ 351              		.loc 1 65 18 view .LVU90
+ 352 008c F8EEE77A 		vcvt.f32.s32	s15, s15
+ 353              		.loc 1 65 37 view .LVU91
+ 354 0090 474B     		ldr	r3, .L19+20
+ 355 0092 93ED006A 		vldr.32	s12, [r3]
+ 356 0096 77EEC67A 		vsub.f32	s15, s15, s12
+ 357              		.loc 1 65 54 view .LVU92
+ 358 009a C7EEA6DA 		vdiv.f32	s27, s15, s13
+ 359              		.loc 1 65 11 view .LVU93
+ 360 009e 6DEE87DA 		vmul.f32	s27, s27, s14
+ 361              	.LVL20:
+  66:Core/Src/sensor_fusion.c ****     
+  67:Core/Src/sensor_fusion.c ****     float mx = (float)mag->mag_x;
+ 362              		.loc 1 67 5 is_stmt 1 view .LVU94
+ 363              		.loc 1 67 26 is_stmt 0 view .LVU95
+ 364 00a2 B1F90030 		ldrsh	r3, [r1]
+ 365              		.loc 1 67 11 view .LVU96
+ 366 00a6 07EE903A 		vmov	s15, r3	@ int
+ 367 00aa B8EEE7AA 		vcvt.f32.s32	s20, s15
+ 368              	.LVL21:
+  68:Core/Src/sensor_fusion.c ****     float my = (float)mag->mag_y;
+ 369              		.loc 1 68 5 is_stmt 1 view .LVU97
+ 370              		.loc 1 68 26 is_stmt 0 view .LVU98
+ 371 00ae B1F90220 		ldrsh	r2, [r1, #2]
+ 372              		.loc 1 68 11 view .LVU99
+ 373 00b2 07EE902A 		vmov	s15, r2	@ int
+ARM GAS  /tmp/nix-shell.XhVtm4/ccZqXzH9.s 			page 9
+
+
+ 374 00b6 B8EEE7BA 		vcvt.f32.s32	s22, s15
+ 375              	.LVL22:
+  69:Core/Src/sensor_fusion.c ****     float mz = (float)mag->mag_z;
+ 376              		.loc 1 69 5 is_stmt 1 view .LVU100
+ 377              		.loc 1 69 26 is_stmt 0 view .LVU101
+ 378 00ba B1F90410 		ldrsh	r1, [r1, #4]
+ 379              	.LVL23:
+ 380              		.loc 1 69 11 view .LVU102
+ 381 00be 07EE901A 		vmov	s15, r1	@ int
+ 382 00c2 F8EEE7AA 		vcvt.f32.s32	s21, s15
+ 383              	.LVL24:
+  70:Core/Src/sensor_fusion.c **** 
+  71:Core/Src/sensor_fusion.c ****     float recipNorm;
+ 384              		.loc 1 71 5 is_stmt 1 view .LVU103
+  72:Core/Src/sensor_fusion.c ****     float q0q0, q0q1, q0q2, q0q3, q1q1, q1q2, q1q3, q2q2, q2q3, q3q3;
+ 385              		.loc 1 72 5 view .LVU104
+  73:Core/Src/sensor_fusion.c ****     float hx, hy, bx, bz;
+ 386              		.loc 1 73 5 view .LVU105
+  74:Core/Src/sensor_fusion.c ****     float halfvx, halfvy, halfvz, halfwx, halfwy, halfwz;
+ 387              		.loc 1 74 5 view .LVU106
+  75:Core/Src/sensor_fusion.c ****     float halfex, halfey, halfez;
+ 388              		.loc 1 75 5 view .LVU107
+  76:Core/Src/sensor_fusion.c ****     float qa, qb, qc;
+ 389              		.loc 1 76 5 view .LVU108
+  77:Core/Src/sensor_fusion.c **** 
+  78:Core/Src/sensor_fusion.c ****     // Use IMU algorithm if magnetometer measurement invalid (avoids NaN in magnetometer normalisat
+  79:Core/Src/sensor_fusion.c ****     if((mx == 0.0f) && (my == 0.0f) && (mz == 0.0f)) {
+ 390              		.loc 1 79 5 view .LVU109
+ 391              		.loc 1 79 7 is_stmt 0 view .LVU110
+ 392 00c6 002B     		cmp	r3, #0
+ 393 00c8 40F08280 		bne	.L15
+ 394              		.loc 1 79 21 discriminator 1 view .LVU111
+ 395 00cc 002A     		cmp	r2, #0
+ 396 00ce 7FD1     		bne	.L15
+ 397              		.loc 1 79 37 discriminator 2 view .LVU112
+ 398 00d0 0029     		cmp	r1, #0
+ 399 00d2 7DD1     		bne	.L15
+  80:Core/Src/sensor_fusion.c ****         // Mahony IMU
+  81:Core/Src/sensor_fusion.c ****         if(!((ax == 0.0f) && (ay == 0.0f) && (az == 0.0f))) {
+ 400              		.loc 1 81 9 is_stmt 1 view .LVU113
+ 401              		.loc 1 81 11 is_stmt 0 view .LVU114
+ 402 00d4 B5EE408A 		vcmp.f32	s16, #0
+ 403 00d8 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 404 00dc 0AD1     		bne	.L16
+ 405              		.loc 1 81 27 discriminator 1 view .LVU115
+ 406 00de F5EE408A 		vcmp.f32	s17, #0
+ 407 00e2 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 408 00e6 05D1     		bne	.L16
+ 409              		.loc 1 81 12 discriminator 2 view .LVU116
+ 410 00e8 F5EE40BA 		vcmp.f32	s23, #0
+ 411 00ec F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 412 00f0 00F06381 		beq	.L17
+ 413              	.L16:
+  82:Core/Src/sensor_fusion.c ****             // Normalise accelerometer
+  83:Core/Src/sensor_fusion.c ****             recipNorm = invSqrt(ax * ax + ay * ay + az * az);
+ 414              		.loc 1 83 13 is_stmt 1 view .LVU117
+ 415              		.loc 1 83 36 is_stmt 0 view .LVU118
+ARM GAS  /tmp/nix-shell.XhVtm4/ccZqXzH9.s 			page 10
+
+
+ 416 00f4 68EE087A 		vmul.f32	s15, s16, s16
+ 417              		.loc 1 83 46 view .LVU119
+ 418 00f8 28EEA87A 		vmul.f32	s14, s17, s17
+ 419              		.loc 1 83 41 view .LVU120
+ 420 00fc 77EE877A 		vadd.f32	s15, s15, s14
+ 421              		.loc 1 83 56 view .LVU121
+ 422 0100 2BEEAB0A 		vmul.f32	s0, s23, s23
+ 423              	.LVL25:
+ 424              		.loc 1 83 25 view .LVU122
+ 425 0104 37EE800A 		vadd.f32	s0, s15, s0
+ 426 0108 FFF7FEFF 		bl	invSqrt
+ 427              	.LVL26:
+  84:Core/Src/sensor_fusion.c ****             ax *= recipNorm;
+ 428              		.loc 1 84 13 is_stmt 1 view .LVU123
+ 429              		.loc 1 84 16 is_stmt 0 view .LVU124
+ 430 010c 28EE008A 		vmul.f32	s16, s16, s0
+ 431              	.LVL27:
+  85:Core/Src/sensor_fusion.c ****             ay *= recipNorm;
+ 432              		.loc 1 85 13 is_stmt 1 view .LVU125
+ 433              		.loc 1 85 16 is_stmt 0 view .LVU126
+ 434 0110 68EE808A 		vmul.f32	s17, s17, s0
+ 435              	.LVL28:
+  86:Core/Src/sensor_fusion.c ****             az *= recipNorm;
+ 436              		.loc 1 86 13 is_stmt 1 view .LVU127
+ 437              		.loc 1 86 16 is_stmt 0 view .LVU128
+ 438 0114 2BEE800A 		vmul.f32	s0, s23, s0
+ 439              	.LVL29:
+  87:Core/Src/sensor_fusion.c **** 
+  88:Core/Src/sensor_fusion.c ****             // Estimated direction of gravity and vector perpendicular to magnetic flux
+  89:Core/Src/sensor_fusion.c ****             halfvx = q1 * q3 - q0 * q2;
+ 440              		.loc 1 89 13 is_stmt 1 view .LVU129
+ 441              		.loc 1 89 25 is_stmt 0 view .LVU130
+ 442 0118 264B     		ldr	r3, .L19+24
+ 443 011a 93ED007A 		vldr.32	s14, [r3]
+ 444 011e 264B     		ldr	r3, .L19+28
+ 445 0120 D3ED006A 		vldr.32	s13, [r3]
+ 446 0124 27EE266A 		vmul.f32	s12, s14, s13
+ 447              		.loc 1 89 35 view .LVU131
+ 448 0128 244B     		ldr	r3, .L19+32
+ 449 012a D3ED007A 		vldr.32	s15, [r3]
+ 450 012e 244B     		ldr	r3, .L19+36
+ 451 0130 D3ED005A 		vldr.32	s11, [r3]
+ 452 0134 27EEA55A 		vmul.f32	s10, s15, s11
+ 453              		.loc 1 89 20 view .LVU132
+ 454 0138 36EE456A 		vsub.f32	s12, s12, s10
+ 455              	.LVL30:
+  90:Core/Src/sensor_fusion.c ****             halfvy = q0 * q1 + q2 * q3;
+ 456              		.loc 1 90 13 is_stmt 1 view .LVU133
+ 457              		.loc 1 90 25 is_stmt 0 view .LVU134
+ 458 013c 27EE277A 		vmul.f32	s14, s14, s15
+ 459              		.loc 1 90 35 view .LVU135
+ 460 0140 66EEA55A 		vmul.f32	s11, s13, s11
+ 461              		.loc 1 90 20 view .LVU136
+ 462 0144 37EE257A 		vadd.f32	s14, s14, s11
+ 463              	.LVL31:
+  91:Core/Src/sensor_fusion.c ****             halfvz = q0 * q0 - 0.5f + q3 * q3;
+ 464              		.loc 1 91 13 is_stmt 1 view .LVU137
+ARM GAS  /tmp/nix-shell.XhVtm4/ccZqXzH9.s 			page 11
+
+
+ 465              		.loc 1 91 25 is_stmt 0 view .LVU138
+ 466 0148 67EEA77A 		vmul.f32	s15, s15, s15
+ 467              		.loc 1 91 30 view .LVU139
+ 468 014c F6EE005A 		vmov.f32	s11, #5.0e-1
+ 469 0150 77EEE57A 		vsub.f32	s15, s15, s11
+ 470              		.loc 1 91 42 view .LVU140
+ 471 0154 66EEA66A 		vmul.f32	s13, s13, s13
+ 472              		.loc 1 91 20 view .LVU141
+ 473 0158 77EEA67A 		vadd.f32	s15, s15, s13
+ 474              	.LVL32:
+  92:Core/Src/sensor_fusion.c **** 
+  93:Core/Src/sensor_fusion.c ****             // Error is sum of cross product between estimated direction and measured direction of 
+  94:Core/Src/sensor_fusion.c ****             halfex = (ay * halfvz - az * halfvy);
+ 475              		.loc 1 94 13 is_stmt 1 view .LVU142
+ 476              		.loc 1 94 26 is_stmt 0 view .LVU143
+ 477 015c 68EEA76A 		vmul.f32	s13, s17, s15
+ 478              		.loc 1 94 40 view .LVU144
+ 479 0160 60EE075A 		vmul.f32	s11, s0, s14
+ 480              		.loc 1 94 20 view .LVU145
+ 481 0164 76EEE56A 		vsub.f32	s13, s13, s11
+ 482              	.LVL33:
+  95:Core/Src/sensor_fusion.c ****             halfey = (az * halfvx - ax * halfvz);
+ 483              		.loc 1 95 13 is_stmt 1 view .LVU146
+ 484              		.loc 1 95 26 is_stmt 0 view .LVU147
+ 485 0168 20EE060A 		vmul.f32	s0, s0, s12
+ 486              	.LVL34:
+ 487              		.loc 1 95 40 view .LVU148
+ 488 016c 68EE277A 		vmul.f32	s15, s16, s15
+ 489              	.LVL35:
+ 490              		.loc 1 95 20 view .LVU149
+ 491 0170 30EE670A 		vsub.f32	s0, s0, s15
+ 492              	.LVL36:
+  96:Core/Src/sensor_fusion.c ****             halfez = (ax * halfvy - ay * halfvx);
+ 493              		.loc 1 96 13 is_stmt 1 view .LVU150
+ 494              		.loc 1 96 26 is_stmt 0 view .LVU151
+ 495 0174 28EE078A 		vmul.f32	s16, s16, s14
+ 496              	.LVL37:
+ 497              		.loc 1 96 40 view .LVU152
+ 498 0178 68EE868A 		vmul.f32	s17, s17, s12
+ 499              	.LVL38:
+ 500              		.loc 1 96 20 view .LVU153
+ 501 017c 38EE688A 		vsub.f32	s16, s16, s17
+ 502              	.LVL39:
+  97:Core/Src/sensor_fusion.c **** 
+  98:Core/Src/sensor_fusion.c ****             // Compute and apply integral feedback if enabled
+  99:Core/Src/sensor_fusion.c ****             if(twoKi > 0.0f) {
+ 503              		.loc 1 99 13 is_stmt 1 view .LVU154
+ 100:Core/Src/sensor_fusion.c ****                 integralFBx += twoKi * halfex * dt;
+ 101:Core/Src/sensor_fusion.c ****                 integralFBy += twoKi * halfey * dt;
+ 102:Core/Src/sensor_fusion.c ****                 integralFBz += twoKi * halfez * dt;
+ 103:Core/Src/sensor_fusion.c ****                 gx += integralFBx;
+ 104:Core/Src/sensor_fusion.c ****                 gy += integralFBy;
+ 105:Core/Src/sensor_fusion.c ****                 gz += integralFBz;
+ 106:Core/Src/sensor_fusion.c ****             } else {
+ 107:Core/Src/sensor_fusion.c ****                 integralFBx = 0.0f;
+ 504              		.loc 1 107 17 view .LVU155
+ 505              		.loc 1 107 29 is_stmt 0 view .LVU156
+ARM GAS  /tmp/nix-shell.XhVtm4/ccZqXzH9.s 			page 12
+
+
+ 506 0180 0023     		movs	r3, #0
+ 507 0182 104A     		ldr	r2, .L19+40
+ 508 0184 1360     		str	r3, [r2]	@ float
+ 108:Core/Src/sensor_fusion.c ****                 integralFBy = 0.0f;
+ 509              		.loc 1 108 17 is_stmt 1 view .LVU157
+ 510              		.loc 1 108 29 is_stmt 0 view .LVU158
+ 511 0186 104A     		ldr	r2, .L19+44
+ 512 0188 1360     		str	r3, [r2]	@ float
+ 109:Core/Src/sensor_fusion.c ****                 integralFBz = 0.0f;
+ 513              		.loc 1 109 17 is_stmt 1 view .LVU159
+ 514              		.loc 1 109 29 is_stmt 0 view .LVU160
+ 515 018a 104A     		ldr	r2, .L19+48
+ 516 018c 1360     		str	r3, [r2]	@ float
+ 110:Core/Src/sensor_fusion.c ****             }
+ 111:Core/Src/sensor_fusion.c **** 
+ 112:Core/Src/sensor_fusion.c ****             // Apply proportional feedback
+ 113:Core/Src/sensor_fusion.c ****             gx += twoKp * halfex;
+ 517              		.loc 1 113 13 is_stmt 1 view .LVU161
+ 518              		.loc 1 113 16 is_stmt 0 view .LVU162
+ 519 018e 39EE269A 		vadd.f32	s18, s18, s13
+ 520              	.LVL40:
+ 114:Core/Src/sensor_fusion.c ****             gy += twoKp * halfey;
+ 521              		.loc 1 114 13 is_stmt 1 view .LVU163
+ 522              		.loc 1 114 16 is_stmt 0 view .LVU164
+ 523 0192 79EE809A 		vadd.f32	s19, s19, s0
+ 524              	.LVL41:
+ 115:Core/Src/sensor_fusion.c ****             gz += twoKp * halfez;
+ 525              		.loc 1 115 13 is_stmt 1 view .LVU165
+ 526              		.loc 1 115 16 is_stmt 0 view .LVU166
+ 527 0196 7DEE88DA 		vadd.f32	s27, s27, s16
+ 528              	.LVL42:
+ 529              		.loc 1 115 16 view .LVU167
+ 530 019a 0EE1     		b	.L17
+ 531              	.L20:
+ 532              		.align	2
+ 533              	.L19:
+ 534 019c 00008038 		.word	947912704
+ 535 01a0 00000000 		.word	gyro_offset_x
+ 536 01a4 00000343 		.word	1124270080
+ 537 01a8 35FA8E3C 		.word	1016003125
+ 538 01ac 00000000 		.word	gyro_offset_y
+ 539 01b0 00000000 		.word	gyro_offset_z
+ 540 01b4 00000000 		.word	q1
+ 541 01b8 00000000 		.word	q3
+ 542 01bc 00000000 		.word	q0
+ 543 01c0 00000000 		.word	q2
+ 544 01c4 00000000 		.word	integralFBx
+ 545 01c8 00000000 		.word	integralFBy
+ 546 01cc 00000000 		.word	integralFBz
+ 547              	.LVL43:
+ 548              	.L15:
+ 116:Core/Src/sensor_fusion.c ****         }
+ 117:Core/Src/sensor_fusion.c ****     } else {
+ 118:Core/Src/sensor_fusion.c ****         // Normalise accelerometer
+ 119:Core/Src/sensor_fusion.c ****         recipNorm = invSqrt(ax * ax + ay * ay + az * az);
+ 549              		.loc 1 119 9 is_stmt 1 view .LVU168
+ 550              		.loc 1 119 32 is_stmt 0 view .LVU169
+ARM GAS  /tmp/nix-shell.XhVtm4/ccZqXzH9.s 			page 13
+
+
+ 551 01d0 68EE087A 		vmul.f32	s15, s16, s16
+ 552              		.loc 1 119 42 view .LVU170
+ 553 01d4 28EEA87A 		vmul.f32	s14, s17, s17
+ 554              		.loc 1 119 37 view .LVU171
+ 555 01d8 77EE877A 		vadd.f32	s15, s15, s14
+ 556              		.loc 1 119 52 view .LVU172
+ 557 01dc 2BEEAB0A 		vmul.f32	s0, s23, s23
+ 558              	.LVL44:
+ 559              		.loc 1 119 21 view .LVU173
+ 560 01e0 37EE800A 		vadd.f32	s0, s15, s0
+ 561 01e4 FFF7FEFF 		bl	invSqrt
+ 562              	.LVL45:
+ 120:Core/Src/sensor_fusion.c ****         ax *= recipNorm;
+ 563              		.loc 1 120 9 is_stmt 1 view .LVU174
+ 564              		.loc 1 120 12 is_stmt 0 view .LVU175
+ 565 01e8 68EE005A 		vmul.f32	s11, s16, s0
+ 566 01ec CDED025A 		vstr.32	s11, [sp, #8]
+ 567              	.LVL46:
+ 121:Core/Src/sensor_fusion.c ****         ay *= recipNorm;
+ 568              		.loc 1 121 9 is_stmt 1 view .LVU176
+ 569              		.loc 1 121 12 is_stmt 0 view .LVU177
+ 570 01f0 28EE805A 		vmul.f32	s10, s17, s0
+ 571 01f4 8DED035A 		vstr.32	s10, [sp, #12]
+ 572              	.LVL47:
+ 122:Core/Src/sensor_fusion.c ****         az *= recipNorm;
+ 573              		.loc 1 122 9 is_stmt 1 view .LVU178
+ 574              		.loc 1 122 12 is_stmt 0 view .LVU179
+ 575 01f8 6BEE804A 		vmul.f32	s9, s23, s0
+ 576 01fc CDED044A 		vstr.32	s9, [sp, #16]
+ 577              	.LVL48:
+ 123:Core/Src/sensor_fusion.c **** 
+ 124:Core/Src/sensor_fusion.c ****         // Normalise magnetometer
+ 125:Core/Src/sensor_fusion.c ****         recipNorm = invSqrt(mx * mx + my * my + mz * mz);
+ 578              		.loc 1 125 9 is_stmt 1 view .LVU180
+ 579              		.loc 1 125 32 is_stmt 0 view .LVU181
+ 580 0200 6AEE0A7A 		vmul.f32	s15, s20, s20
+ 581              		.loc 1 125 42 view .LVU182
+ 582 0204 2BEE0B7A 		vmul.f32	s14, s22, s22
+ 583              		.loc 1 125 37 view .LVU183
+ 584 0208 77EE877A 		vadd.f32	s15, s15, s14
+ 585              		.loc 1 125 52 view .LVU184
+ 586 020c 2AEEAA0A 		vmul.f32	s0, s21, s21
+ 587              	.LVL49:
+ 588              		.loc 1 125 21 view .LVU185
+ 589 0210 37EE800A 		vadd.f32	s0, s15, s0
+ 590 0214 FFF7FEFF 		bl	invSqrt
+ 591              	.LVL50:
+ 126:Core/Src/sensor_fusion.c ****         mx *= recipNorm;
+ 592              		.loc 1 126 9 is_stmt 1 view .LVU186
+ 593              		.loc 1 126 12 is_stmt 0 view .LVU187
+ 594 0218 2AEE00AA 		vmul.f32	s20, s20, s0
+ 595              	.LVL51:
+ 127:Core/Src/sensor_fusion.c ****         my *= recipNorm;
+ 596              		.loc 1 127 9 is_stmt 1 view .LVU188
+ 597              		.loc 1 127 12 is_stmt 0 view .LVU189
+ 598 021c 2BEE00BA 		vmul.f32	s22, s22, s0
+ 599              	.LVL52:
+ARM GAS  /tmp/nix-shell.XhVtm4/ccZqXzH9.s 			page 14
+
+
+ 128:Core/Src/sensor_fusion.c ****         mz *= recipNorm;
+ 600              		.loc 1 128 9 is_stmt 1 view .LVU190
+ 601              		.loc 1 128 12 is_stmt 0 view .LVU191
+ 602 0220 6AEE80AA 		vmul.f32	s21, s21, s0
+ 603              	.LVL53:
+ 129:Core/Src/sensor_fusion.c **** 
+ 130:Core/Src/sensor_fusion.c ****         // Auxiliary variables to avoid repeated arithmetic
+ 131:Core/Src/sensor_fusion.c ****         q0q0 = q0 * q0;
+ 604              		.loc 1 131 9 is_stmt 1 view .LVU192
+ 605              		.loc 1 131 19 is_stmt 0 view .LVU193
+ 606 0224 BF4B     		ldr	r3, .L21
+ 607 0226 D3ED007A 		vldr.32	s15, [r3]
+ 608              		.loc 1 131 14 view .LVU194
+ 609 022a 27EEA77A 		vmul.f32	s14, s15, s15
+ 610 022e 8DED057A 		vstr.32	s14, [sp, #20]
+ 611              	.LVL54:
+ 132:Core/Src/sensor_fusion.c ****         q0q1 = q0 * q1;
+ 612              		.loc 1 132 9 is_stmt 1 view .LVU195
+ 613              		.loc 1 132 19 is_stmt 0 view .LVU196
+ 614 0232 BD4B     		ldr	r3, .L21+4
+ 615 0234 D3ED008A 		vldr.32	s17, [r3]
+ 616              		.loc 1 132 14 view .LVU197
+ 617 0238 27EEA8FA 		vmul.f32	s30, s15, s17
+ 618              	.LVL55:
+ 133:Core/Src/sensor_fusion.c ****         q0q2 = q0 * q2;
+ 619              		.loc 1 133 9 is_stmt 1 view .LVU198
+ 620              		.loc 1 133 19 is_stmt 0 view .LVU199
+ 621 023c BB4B     		ldr	r3, .L21+8
+ 622 023e 93ED008A 		vldr.32	s16, [r3]
+ 623              		.loc 1 133 14 view .LVU200
+ 624 0242 67EE88FA 		vmul.f32	s31, s15, s16
+ 625              	.LVL56:
+ 134:Core/Src/sensor_fusion.c ****         q0q3 = q0 * q3;
+ 626              		.loc 1 134 9 is_stmt 1 view .LVU201
+ 627              		.loc 1 134 19 is_stmt 0 view .LVU202
+ 628 0246 BA4B     		ldr	r3, .L21+12
+ 629 0248 D3ED00CA 		vldr.32	s25, [r3]
+ 630              		.loc 1 134 14 view .LVU203
+ 631 024c 67EEAC7A 		vmul.f32	s15, s15, s25
+ 632              	.LVL57:
+ 135:Core/Src/sensor_fusion.c ****         q1q1 = q1 * q1;
+ 633              		.loc 1 135 9 is_stmt 1 view .LVU204
+ 634              		.loc 1 135 14 is_stmt 0 view .LVU205
+ 635 0250 28EEA8CA 		vmul.f32	s24, s17, s17
+ 636              	.LVL58:
+ 136:Core/Src/sensor_fusion.c ****         q1q2 = q1 * q2;
+ 637              		.loc 1 136 9 is_stmt 1 view .LVU206
+ 638              		.loc 1 136 14 is_stmt 0 view .LVU207
+ 639 0254 68EE886A 		vmul.f32	s13, s17, s16
+ 640              	.LVL59:
+ 137:Core/Src/sensor_fusion.c ****         q1q3 = q1 * q3;
+ 641              		.loc 1 137 9 is_stmt 1 view .LVU208
+ 642              		.loc 1 137 14 is_stmt 0 view .LVU209
+ 643 0258 68EEAC8A 		vmul.f32	s17, s17, s25
+ 644              	.LVL60:
+ 138:Core/Src/sensor_fusion.c ****         q2q2 = q2 * q2;
+ 645              		.loc 1 138 9 is_stmt 1 view .LVU210
+ARM GAS  /tmp/nix-shell.XhVtm4/ccZqXzH9.s 			page 15
+
+
+ 646              		.loc 1 138 14 is_stmt 0 view .LVU211
+ 647 025c 68EE08EA 		vmul.f32	s29, s16, s16
+ 648              	.LVL61:
+ 139:Core/Src/sensor_fusion.c ****         q2q3 = q2 * q3;
+ 649              		.loc 1 139 9 is_stmt 1 view .LVU212
+ 650              		.loc 1 139 14 is_stmt 0 view .LVU213
+ 651 0260 28EE2C8A 		vmul.f32	s16, s16, s25
+ 652              	.LVL62:
+ 140:Core/Src/sensor_fusion.c ****         q3q3 = q3 * q3;
+ 653              		.loc 1 140 9 is_stmt 1 view .LVU214
+ 654              		.loc 1 140 14 is_stmt 0 view .LVU215
+ 655 0264 6CEEACCA 		vmul.f32	s25, s25, s25
+ 656              	.LVL63:
+ 141:Core/Src/sensor_fusion.c **** 
+ 142:Core/Src/sensor_fusion.c ****         // Reference direction of Earth's magnetic field
+ 143:Core/Src/sensor_fusion.c ****         hx = 2.0f * (mx * (0.5f - q2q2 - q3q3) + my * (q1q2 - q0q3) + mz * (q1q3 + q0q2));
+ 657              		.loc 1 143 9 is_stmt 1 view .LVU216
+ 658              		.loc 1 143 33 is_stmt 0 view .LVU217
+ 659 0268 B6EE00EA 		vmov.f32	s28, #5.0e-1
+ 660 026c 7EEE6EBA 		vsub.f32	s23, s28, s29
+ 661              		.loc 1 143 40 view .LVU218
+ 662 0270 7BEEECBA 		vsub.f32	s23, s23, s25
+ 663              		.loc 1 143 25 view .LVU219
+ 664 0274 2BEE8A7A 		vmul.f32	s14, s23, s20
+ 665              	.LVL64:
+ 666              		.loc 1 143 61 view .LVU220
+ 667 0278 36EEE7DA 		vsub.f32	s26, s13, s15
+ 668              		.loc 1 143 53 view .LVU221
+ 669 027c 2DEE0B6A 		vmul.f32	s12, s26, s22
+ 670              		.loc 1 143 48 view .LVU222
+ 671 0280 37EE067A 		vadd.f32	s14, s14, s12
+ 672              		.loc 1 143 82 view .LVU223
+ 673 0284 3FEEA86A 		vadd.f32	s12, s31, s17
+ 674              		.loc 1 143 74 view .LVU224
+ 675 0288 8DED006A 		vstr.32	s12, [sp]
+ 676 028c 26EE2A6A 		vmul.f32	s12, s12, s21
+ 677              		.loc 1 143 69 view .LVU225
+ 678 0290 37EE067A 		vadd.f32	s14, s14, s12
+ 679              		.loc 1 143 12 view .LVU226
+ 680 0294 37EE077A 		vadd.f32	s14, s14, s14
+ 681              	.LVL65:
+ 144:Core/Src/sensor_fusion.c ****         hy = 2.0f * (mx * (q1q2 + q0q3) + my * (0.5f - q1q1 - q3q3) + mz * (q2q3 - q0q1));
+ 682              		.loc 1 144 9 is_stmt 1 view .LVU227
+ 683              		.loc 1 144 33 is_stmt 0 view .LVU228
+ 684 0298 77EEA67A 		vadd.f32	s15, s15, s13
+ 685              	.LVL66:
+ 686              		.loc 1 144 25 view .LVU229
+ 687 029c 67EE8A7A 		vmul.f32	s15, s15, s20
+ 688              		.loc 1 144 54 view .LVU230
+ 689 02a0 3EEE4CCA 		vsub.f32	s24, s28, s24
+ 690              	.LVL67:
+ 691              		.loc 1 144 61 view .LVU231
+ 692 02a4 7CEE6C6A 		vsub.f32	s13, s24, s25
+ 693              	.LVL68:
+ 694              		.loc 1 144 46 view .LVU232
+ 695 02a8 66EE8B6A 		vmul.f32	s13, s13, s22
+ 696              		.loc 1 144 41 view .LVU233
+ARM GAS  /tmp/nix-shell.XhVtm4/ccZqXzH9.s 			page 16
+
+
+ 697 02ac 77EEA67A 		vadd.f32	s15, s15, s13
+ 698              		.loc 1 144 82 view .LVU234
+ 699 02b0 78EE4F6A 		vsub.f32	s13, s16, s30
+ 700              		.loc 1 144 74 view .LVU235
+ 701 02b4 66EEAA6A 		vmul.f32	s13, s13, s21
+ 702              		.loc 1 144 69 view .LVU236
+ 703 02b8 77EEA67A 		vadd.f32	s15, s15, s13
+ 704              		.loc 1 144 12 view .LVU237
+ 705 02bc 77EEA77A 		vadd.f32	s15, s15, s15
+ 706              	.LVL69:
+ 145:Core/Src/sensor_fusion.c ****         bx = sqrt(hx * hx + hy * hy);
+ 707              		.loc 1 145 9 is_stmt 1 view .LVU238
+ 708              		.loc 1 145 22 is_stmt 0 view .LVU239
+ 709 02c0 27EE077A 		vmul.f32	s14, s14, s14
+ 710              	.LVL70:
+ 711              		.loc 1 145 32 view .LVU240
+ 712 02c4 67EEA77A 		vmul.f32	s15, s15, s15
+ 713              	.LVL71:
+ 714              		.loc 1 145 14 view .LVU241
+ 715 02c8 77EE277A 		vadd.f32	s15, s14, s15
+ 716 02cc 17EE900A 		vmov	r0, s15
+ 717 02d0 FFF7FEFF 		bl	__aeabi_f2d
+ 718              	.LVL72:
+ 719              		.loc 1 145 14 view .LVU242
+ 720 02d4 41EC100B 		vmov	d0, r0, r1
+ 721 02d8 FFF7FEFF 		bl	sqrt
+ 722              	.LVL73:
+ 723 02dc 51EC100B 		vmov	r0, r1, d0
+ 724              		.loc 1 145 12 discriminator 1 view .LVU243
+ 725 02e0 FFF7FEFF 		bl	__aeabi_d2f
+ 726              	.LVL74:
+ 727 02e4 07EE100A 		vmov	s14, r0
+ 728              	.LVL75:
+ 146:Core/Src/sensor_fusion.c ****         bz = 2.0f * (mx * (q1q3 - q0q2) + my * (q2q3 + q0q1) + mz * (0.5f - q1q1 - q2q2));
+ 729              		.loc 1 146 9 is_stmt 1 view .LVU244
+ 730              		.loc 1 146 33 is_stmt 0 view .LVU245
+ 731 02e8 78EEEF8A 		vsub.f32	s17, s17, s31
+ 732              	.LVL76:
+ 733              		.loc 1 146 25 view .LVU246
+ 734 02ec 68EE8A7A 		vmul.f32	s15, s17, s20
+ 735              		.loc 1 146 54 view .LVU247
+ 736 02f0 3FEE088A 		vadd.f32	s16, s30, s16
+ 737              	.LVL77:
+ 738              		.loc 1 146 46 view .LVU248
+ 739 02f4 68EE0B6A 		vmul.f32	s13, s16, s22
+ 740              		.loc 1 146 41 view .LVU249
+ 741 02f8 77EEA67A 		vadd.f32	s15, s15, s13
+ 742              		.loc 1 146 82 view .LVU250
+ 743 02fc 3CEE6ECA 		vsub.f32	s24, s24, s29
+ 744              		.loc 1 146 67 view .LVU251
+ 745 0300 6CEE2A6A 		vmul.f32	s13, s24, s21
+ 746              		.loc 1 146 62 view .LVU252
+ 747 0304 77EEA67A 		vadd.f32	s15, s15, s13
+ 748              		.loc 1 146 12 view .LVU253
+ 749 0308 77EEA77A 		vadd.f32	s15, s15, s15
+ 750              	.LVL78:
+ 147:Core/Src/sensor_fusion.c **** 
+ARM GAS  /tmp/nix-shell.XhVtm4/ccZqXzH9.s 			page 17
+
+
+ 148:Core/Src/sensor_fusion.c ****         // Estimated direction of gravity and magnetic field
+ 149:Core/Src/sensor_fusion.c ****         halfvx = q1q3 - q0q2;
+ 751              		.loc 1 149 9 is_stmt 1 view .LVU254
+ 150:Core/Src/sensor_fusion.c ****         halfvy = q0q1 + q2q3;
+ 752              		.loc 1 150 9 view .LVU255
+ 151:Core/Src/sensor_fusion.c ****         halfvz = q0q0 - 0.5f + q3q3;
+ 753              		.loc 1 151 9 view .LVU256
+ 754              		.loc 1 151 23 is_stmt 0 view .LVU257
+ 755 030c DDED056A 		vldr.32	s13, [sp, #20]
+ 756 0310 76EECE6A 		vsub.f32	s13, s13, s28
+ 757              		.loc 1 151 16 view .LVU258
+ 758 0314 76EEAC6A 		vadd.f32	s13, s13, s25
+ 759              	.LVL79:
+ 152:Core/Src/sensor_fusion.c ****         halfwx = bx * (0.5f - q2q2 - q3q3) + bz * (q1q3 - q0q2);
+ 760              		.loc 1 152 9 is_stmt 1 view .LVU259
+ 761              		.loc 1 152 21 is_stmt 0 view .LVU260
+ 762 0318 6BEE87BA 		vmul.f32	s23, s23, s14
+ 763              	.LVL80:
+ 764              		.loc 1 152 49 view .LVU261
+ 765 031c 28EEA76A 		vmul.f32	s12, s17, s15
+ 766              		.loc 1 152 16 view .LVU262
+ 767 0320 7BEE86BA 		vadd.f32	s23, s23, s12
+ 768              	.LVL81:
+ 153:Core/Src/sensor_fusion.c ****         halfwy = bx * (q1q2 - q0q3) + bz * (q0q1 + q2q3);
+ 769              		.loc 1 153 9 is_stmt 1 view .LVU263
+ 770              		.loc 1 153 21 is_stmt 0 view .LVU264
+ 771 0324 2DEE07DA 		vmul.f32	s26, s26, s14
+ 772              	.LVL82:
+ 773              		.loc 1 153 42 view .LVU265
+ 774 0328 28EE276A 		vmul.f32	s12, s16, s15
+ 775              		.loc 1 153 16 view .LVU266
+ 776 032c 3DEE06DA 		vadd.f32	s26, s26, s12
+ 777              	.LVL83:
+ 154:Core/Src/sensor_fusion.c ****         halfwz = bx * (q0q2 + q1q3) + bz * (0.5f - q1q1 - q2q2);
+ 778              		.loc 1 154 9 is_stmt 1 view .LVU267
+ 779              		.loc 1 154 21 is_stmt 0 view .LVU268
+ 780 0330 9DED006A 		vldr.32	s12, [sp]
+ 781 0334 26EE077A 		vmul.f32	s14, s12, s14
+ 782              		.loc 1 154 42 view .LVU269
+ 783 0338 2CEE27CA 		vmul.f32	s24, s24, s15
+ 784              		.loc 1 154 16 view .LVU270
+ 785 033c 77EE0C7A 		vadd.f32	s15, s14, s24
+ 786              	.LVL84:
+ 155:Core/Src/sensor_fusion.c **** 
+ 156:Core/Src/sensor_fusion.c ****         // Error is sum of cross product between estimated direction and measured direction of fiel
+ 157:Core/Src/sensor_fusion.c ****         halfex = (ay * halfvz - az * halfvy) + (my * halfwz - mz * halfwy);
+ 787              		.loc 1 157 9 is_stmt 1 view .LVU271
+ 788              		.loc 1 157 22 is_stmt 0 view .LVU272
+ 789 0340 9DED035A 		vldr.32	s10, [sp, #12]
+ 790 0344 25EE266A 		vmul.f32	s12, s10, s13
+ 791              		.loc 1 157 36 view .LVU273
+ 792 0348 DDED044A 		vldr.32	s9, [sp, #16]
+ 793 034c 28EE247A 		vmul.f32	s14, s16, s9
+ 794              		.loc 1 157 31 view .LVU274
+ 795 0350 36EE476A 		vsub.f32	s12, s12, s14
+ 796              		.loc 1 157 52 view .LVU275
+ 797 0354 2BEE277A 		vmul.f32	s14, s22, s15
+ARM GAS  /tmp/nix-shell.XhVtm4/ccZqXzH9.s 			page 18
+
+
+ 798              		.loc 1 157 66 view .LVU276
+ 799 0358 6AEE8D5A 		vmul.f32	s11, s21, s26
+ 800              		.loc 1 157 61 view .LVU277
+ 801 035c 37EE657A 		vsub.f32	s14, s14, s11
+ 802              		.loc 1 157 16 view .LVU278
+ 803 0360 36EE076A 		vadd.f32	s12, s12, s14
+ 804              	.LVL85:
+ 158:Core/Src/sensor_fusion.c ****         halfey = (az * halfvx - ax * halfvz) + (mz * halfwx - mx * halfwz);
+ 805              		.loc 1 158 9 is_stmt 1 view .LVU279
+ 806              		.loc 1 158 22 is_stmt 0 view .LVU280
+ 807 0364 28EEA47A 		vmul.f32	s14, s17, s9
+ 808              		.loc 1 158 36 view .LVU281
+ 809 0368 DDED025A 		vldr.32	s11, [sp, #8]
+ 810 036c 65EEA66A 		vmul.f32	s13, s11, s13
+ 811              	.LVL86:
+ 812              		.loc 1 158 31 view .LVU282
+ 813 0370 37EE667A 		vsub.f32	s14, s14, s13
+ 814              		.loc 1 158 52 view .LVU283
+ 815 0374 6AEEABAA 		vmul.f32	s21, s21, s23
+ 816              	.LVL87:
+ 817              		.loc 1 158 66 view .LVU284
+ 818 0378 6AEE277A 		vmul.f32	s15, s20, s15
+ 819              	.LVL88:
+ 820              		.loc 1 158 61 view .LVU285
+ 821 037c 7AEEE7AA 		vsub.f32	s21, s21, s15
+ 822              		.loc 1 158 16 view .LVU286
+ 823 0380 77EE2A7A 		vadd.f32	s15, s14, s21
+ 824              	.LVL89:
+ 159:Core/Src/sensor_fusion.c ****         halfez = (ax * halfvy - ay * halfvx) + (mx * halfwy - my * halfwx);
+ 825              		.loc 1 159 9 is_stmt 1 view .LVU287
+ 826              		.loc 1 159 22 is_stmt 0 view .LVU288
+ 827 0384 28EE258A 		vmul.f32	s16, s16, s11
+ 828              	.LVL90:
+ 829              		.loc 1 159 36 view .LVU289
+ 830 0388 68EE858A 		vmul.f32	s17, s17, s10
+ 831              	.LVL91:
+ 832              		.loc 1 159 31 view .LVU290
+ 833 038c 38EE688A 		vsub.f32	s16, s16, s17
+ 834              		.loc 1 159 52 view .LVU291
+ 835 0390 2AEE0DAA 		vmul.f32	s20, s20, s26
+ 836              	.LVL92:
+ 837              		.loc 1 159 66 view .LVU292
+ 838 0394 2BEE2BBA 		vmul.f32	s22, s22, s23
+ 839              	.LVL93:
+ 840              		.loc 1 159 61 view .LVU293
+ 841 0398 3AEE4BAA 		vsub.f32	s20, s20, s22
+ 842              		.loc 1 159 16 view .LVU294
+ 843 039c 38EE0A8A 		vadd.f32	s16, s16, s20
+ 844              	.LVL94:
+ 160:Core/Src/sensor_fusion.c **** 
+ 161:Core/Src/sensor_fusion.c ****         // Compute and apply integral feedback if enabled
+ 162:Core/Src/sensor_fusion.c ****         if(twoKi > 0.0f) {
+ 845              		.loc 1 162 9 is_stmt 1 view .LVU295
+ 163:Core/Src/sensor_fusion.c ****             integralFBx += twoKi * halfex * dt;
+ 164:Core/Src/sensor_fusion.c ****             integralFBy += twoKi * halfey * dt;
+ 165:Core/Src/sensor_fusion.c ****             integralFBz += twoKi * halfez * dt;
+ 166:Core/Src/sensor_fusion.c ****             gx += integralFBx;
+ARM GAS  /tmp/nix-shell.XhVtm4/ccZqXzH9.s 			page 19
+
+
+ 167:Core/Src/sensor_fusion.c ****             gy += integralFBy;
+ 168:Core/Src/sensor_fusion.c ****             gz += integralFBz;
+ 169:Core/Src/sensor_fusion.c ****         } else {
+ 170:Core/Src/sensor_fusion.c ****             integralFBx = 0.0f;
+ 846              		.loc 1 170 13 view .LVU296
+ 847              		.loc 1 170 25 is_stmt 0 view .LVU297
+ 848 03a0 0023     		movs	r3, #0
+ 849 03a2 644A     		ldr	r2, .L21+16
+ 850 03a4 1360     		str	r3, [r2]	@ float
+ 171:Core/Src/sensor_fusion.c ****             integralFBy = 0.0f;
+ 851              		.loc 1 171 13 is_stmt 1 view .LVU298
+ 852              		.loc 1 171 25 is_stmt 0 view .LVU299
+ 853 03a6 644A     		ldr	r2, .L21+20
+ 854 03a8 1360     		str	r3, [r2]	@ float
+ 172:Core/Src/sensor_fusion.c ****             integralFBz = 0.0f;
+ 855              		.loc 1 172 13 is_stmt 1 view .LVU300
+ 856              		.loc 1 172 25 is_stmt 0 view .LVU301
+ 857 03aa 644A     		ldr	r2, .L21+24
+ 858 03ac 1360     		str	r3, [r2]	@ float
+ 173:Core/Src/sensor_fusion.c ****         }
+ 174:Core/Src/sensor_fusion.c **** 
+ 175:Core/Src/sensor_fusion.c ****         // Apply proportional feedback
+ 176:Core/Src/sensor_fusion.c ****         gx += twoKp * halfex;
+ 859              		.loc 1 176 9 is_stmt 1 view .LVU302
+ 860              		.loc 1 176 12 is_stmt 0 view .LVU303
+ 861 03ae 39EE069A 		vadd.f32	s18, s18, s12
+ 862              	.LVL95:
+ 177:Core/Src/sensor_fusion.c ****         gy += twoKp * halfey;
+ 863              		.loc 1 177 9 is_stmt 1 view .LVU304
+ 864              		.loc 1 177 12 is_stmt 0 view .LVU305
+ 865 03b2 79EEA79A 		vadd.f32	s19, s19, s15
+ 866              	.LVL96:
+ 178:Core/Src/sensor_fusion.c ****         gz += twoKp * halfez;
+ 867              		.loc 1 178 9 is_stmt 1 view .LVU306
+ 868              		.loc 1 178 12 is_stmt 0 view .LVU307
+ 869 03b6 7DEE88DA 		vadd.f32	s27, s27, s16
+ 870              	.LVL97:
+ 871              	.L17:
+ 179:Core/Src/sensor_fusion.c ****     }
+ 180:Core/Src/sensor_fusion.c **** 
+ 181:Core/Src/sensor_fusion.c ****     // Integrate rate of change of quaternion
+ 182:Core/Src/sensor_fusion.c ****     gx *= (0.5f * dt);
+ 872              		.loc 1 182 5 is_stmt 1 view .LVU308
+ 873              		.loc 1 182 17 is_stmt 0 view .LVU309
+ 874 03ba F6EE008A 		vmov.f32	s17, #5.0e-1
+ 875 03be DDED017A 		vldr.32	s15, [sp, #4]
+ 876 03c2 67EEA87A 		vmul.f32	s15, s15, s17
+ 877              		.loc 1 182 8 view .LVU310
+ 878 03c6 27EE899A 		vmul.f32	s18, s15, s18
+ 879              	.LVL98:
+ 183:Core/Src/sensor_fusion.c ****     gy *= (0.5f * dt);
+ 880              		.loc 1 183 5 is_stmt 1 view .LVU311
+ 881              		.loc 1 183 8 is_stmt 0 view .LVU312
+ 882 03ca 67EEA99A 		vmul.f32	s19, s15, s19
+ 883              	.LVL99:
+ 184:Core/Src/sensor_fusion.c ****     gz *= (0.5f * dt);
+ 884              		.loc 1 184 5 is_stmt 1 view .LVU313
+ARM GAS  /tmp/nix-shell.XhVtm4/ccZqXzH9.s 			page 20
+
+
+ 885              		.loc 1 184 8 is_stmt 0 view .LVU314
+ 886 03ce 67EEAD7A 		vmul.f32	s15, s15, s27
+ 887              	.LVL100:
+ 185:Core/Src/sensor_fusion.c ****     qa = q0;
+ 888              		.loc 1 185 5 is_stmt 1 view .LVU315
+ 889              		.loc 1 185 8 is_stmt 0 view .LVU316
+ 890 03d2 544F     		ldr	r7, .L21
+ 891 03d4 D7ED004A 		vldr.32	s9, [r7]
+ 892              	.LVL101:
+ 186:Core/Src/sensor_fusion.c ****     qb = q1;
+ 893              		.loc 1 186 5 is_stmt 1 view .LVU317
+ 894              		.loc 1 186 8 is_stmt 0 view .LVU318
+ 895 03d8 534E     		ldr	r6, .L21+4
+ 896 03da 96ED005A 		vldr.32	s10, [r6]
+ 897              	.LVL102:
+ 187:Core/Src/sensor_fusion.c ****     qc = q2;
+ 898              		.loc 1 187 5 is_stmt 1 view .LVU319
+ 899              		.loc 1 187 8 is_stmt 0 view .LVU320
+ 900 03de 534D     		ldr	r5, .L21+8
+ 901 03e0 D5ED005A 		vldr.32	s11, [r5]
+ 902              	.LVL103:
+ 188:Core/Src/sensor_fusion.c ****     q0 += (-qb * gx - qc * gy - q3 * gz);
+ 903              		.loc 1 188 5 is_stmt 1 view .LVU321
+ 904              		.loc 1 188 16 is_stmt 0 view .LVU322
+ 905 03e4 25EE497A 		vnmul.f32	s14, s10, s18
+ 906              		.loc 1 188 26 view .LVU323
+ 907 03e8 69EEA56A 		vmul.f32	s13, s19, s11
+ 908              		.loc 1 188 21 view .LVU324
+ 909 03ec 37EE667A 		vsub.f32	s14, s14, s13
+ 910              		.loc 1 188 36 view .LVU325
+ 911 03f0 4F4C     		ldr	r4, .L21+12
+ 912 03f2 94ED000A 		vldr.32	s0, [r4]
+ 913 03f6 60EE276A 		vmul.f32	s13, s0, s15
+ 914              		.loc 1 188 31 view .LVU326
+ 915 03fa 37EE667A 		vsub.f32	s14, s14, s13
+ 916              		.loc 1 188 8 view .LVU327
+ 917 03fe 37EE247A 		vadd.f32	s14, s14, s9
+ 918 0402 87ED007A 		vstr.32	s14, [r7]
+ 189:Core/Src/sensor_fusion.c ****     q1 += (qa * gx + qc * gz - q3 * gy);
+ 919              		.loc 1 189 5 is_stmt 1 view .LVU328
+ 920              		.loc 1 189 15 is_stmt 0 view .LVU329
+ 921 0406 29EE246A 		vmul.f32	s12, s18, s9
+ 922              		.loc 1 189 25 view .LVU330
+ 923 040a 67EEA56A 		vmul.f32	s13, s15, s11
+ 924              		.loc 1 189 20 view .LVU331
+ 925 040e 36EE266A 		vadd.f32	s12, s12, s13
+ 926              		.loc 1 189 35 view .LVU332
+ 927 0412 60EE296A 		vmul.f32	s13, s0, s19
+ 928              		.loc 1 189 30 view .LVU333
+ 929 0416 36EE666A 		vsub.f32	s12, s12, s13
+ 930              		.loc 1 189 8 view .LVU334
+ 931 041a 36EE056A 		vadd.f32	s12, s12, s10
+ 932 041e 86ED006A 		vstr.32	s12, [r6]
+ 190:Core/Src/sensor_fusion.c ****     q2 += (qa * gy - qb * gz + q3 * gx);
+ 933              		.loc 1 190 5 is_stmt 1 view .LVU335
+ 934              		.loc 1 190 15 is_stmt 0 view .LVU336
+ 935 0422 69EEA46A 		vmul.f32	s13, s19, s9
+ARM GAS  /tmp/nix-shell.XhVtm4/ccZqXzH9.s 			page 21
+
+
+ 936              		.loc 1 190 25 view .LVU337
+ 937 0426 27EE854A 		vmul.f32	s8, s15, s10
+ 938              		.loc 1 190 20 view .LVU338
+ 939 042a 76EEC46A 		vsub.f32	s13, s13, s8
+ 940              		.loc 1 190 35 view .LVU339
+ 941 042e 20EE094A 		vmul.f32	s8, s0, s18
+ 942              		.loc 1 190 30 view .LVU340
+ 943 0432 76EE846A 		vadd.f32	s13, s13, s8
+ 944              		.loc 1 190 8 view .LVU341
+ 945 0436 76EEA56A 		vadd.f32	s13, s13, s11
+ 946 043a C5ED006A 		vstr.32	s13, [r5]
+ 191:Core/Src/sensor_fusion.c ****     q3 += (qa * gz + qb * gy - qc * gx);
+ 947              		.loc 1 191 5 is_stmt 1 view .LVU342
+ 948              		.loc 1 191 15 is_stmt 0 view .LVU343
+ 949 043e 67EEA47A 		vmul.f32	s15, s15, s9
+ 950              	.LVL104:
+ 951              		.loc 1 191 25 view .LVU344
+ 952 0442 69EE859A 		vmul.f32	s19, s19, s10
+ 953              	.LVL105:
+ 954              		.loc 1 191 20 view .LVU345
+ 955 0446 77EEA97A 		vadd.f32	s15, s15, s19
+ 956              		.loc 1 191 35 view .LVU346
+ 957 044a 29EE259A 		vmul.f32	s18, s18, s11
+ 958              	.LVL106:
+ 959              		.loc 1 191 30 view .LVU347
+ 960 044e 77EEC97A 		vsub.f32	s15, s15, s18
+ 961              		.loc 1 191 8 view .LVU348
+ 962 0452 30EE270A 		vadd.f32	s0, s0, s15
+ 963 0456 84ED000A 		vstr.32	s0, [r4]
+ 192:Core/Src/sensor_fusion.c **** 
+ 193:Core/Src/sensor_fusion.c ****     // Normalise quaternion
+ 194:Core/Src/sensor_fusion.c ****     recipNorm = invSqrt(q0 * q0 + q1 * q1 + q2 * q2 + q3 * q3);
+ 964              		.loc 1 194 5 is_stmt 1 view .LVU349
+ 965              		.loc 1 194 28 is_stmt 0 view .LVU350
+ 966 045a 27EE077A 		vmul.f32	s14, s14, s14
+ 967              		.loc 1 194 38 view .LVU351
+ 968 045e 26EE066A 		vmul.f32	s12, s12, s12
+ 969              		.loc 1 194 33 view .LVU352
+ 970 0462 37EE067A 		vadd.f32	s14, s14, s12
+ 971              		.loc 1 194 48 view .LVU353
+ 972 0466 66EEA66A 		vmul.f32	s13, s13, s13
+ 973              		.loc 1 194 43 view .LVU354
+ 974 046a 37EE267A 		vadd.f32	s14, s14, s13
+ 975              		.loc 1 194 58 view .LVU355
+ 976 046e 20EE000A 		vmul.f32	s0, s0, s0
+ 977              		.loc 1 194 17 view .LVU356
+ 978 0472 37EE000A 		vadd.f32	s0, s14, s0
+ 979 0476 FFF7FEFF 		bl	invSqrt
+ 980              	.LVL107:
+ 195:Core/Src/sensor_fusion.c ****     q0 *= recipNorm;
+ 981              		.loc 1 195 5 is_stmt 1 view .LVU357
+ 982              		.loc 1 195 8 is_stmt 0 view .LVU358
+ 983 047a D7ED009A 		vldr.32	s19, [r7]
+ 984 047e 60EE299A 		vmul.f32	s19, s0, s19
+ 985 0482 C7ED009A 		vstr.32	s19, [r7]
+ 196:Core/Src/sensor_fusion.c ****     q1 *= recipNorm;
+ 986              		.loc 1 196 5 is_stmt 1 view .LVU359
+ARM GAS  /tmp/nix-shell.XhVtm4/ccZqXzH9.s 			page 22
+
+
+ 987              		.loc 1 196 8 is_stmt 0 view .LVU360
+ 988 0486 96ED009A 		vldr.32	s18, [r6]
+ 989 048a 20EE099A 		vmul.f32	s18, s0, s18
+ 990 048e 86ED009A 		vstr.32	s18, [r6]
+ 197:Core/Src/sensor_fusion.c ****     q2 *= recipNorm;
+ 991              		.loc 1 197 5 is_stmt 1 view .LVU361
+ 992              		.loc 1 197 8 is_stmt 0 view .LVU362
+ 993 0492 95ED00AA 		vldr.32	s20, [r5]
+ 994 0496 20EE0AAA 		vmul.f32	s20, s0, s20
+ 995 049a 85ED00AA 		vstr.32	s20, [r5]
+ 198:Core/Src/sensor_fusion.c ****     q3 *= recipNorm;
+ 996              		.loc 1 198 5 is_stmt 1 view .LVU363
+ 997              		.loc 1 198 8 is_stmt 0 view .LVU364
+ 998 049e D4ED007A 		vldr.32	s15, [r4]
+ 999 04a2 20EE278A 		vmul.f32	s16, s0, s15
+ 1000 04a6 84ED008A 		vstr.32	s16, [r4]
+ 199:Core/Src/sensor_fusion.c **** 
+ 200:Core/Src/sensor_fusion.c ****     // Convert to Euler angles
+ 201:Core/Src/sensor_fusion.c ****     current_attitude.roll = atan2f(q0*q1 + q2*q3, 0.5f - q1*q1 - q2*q2) * (180.0f / PI);
+ 1001              		.loc 1 201 5 is_stmt 1 view .LVU365
+ 1002              		.loc 1 201 38 is_stmt 0 view .LVU366
+ 1003 04aa 29EE890A 		vmul.f32	s0, s19, s18
+ 1004              	.LVL108:
+ 1005              		.loc 1 201 46 view .LVU367
+ 1006 04ae 6AEE087A 		vmul.f32	s15, s20, s16
+ 1007              		.loc 1 201 60 view .LVU368
+ 1008 04b2 69EE090A 		vmul.f32	s1, s18, s18
+ 1009              		.loc 1 201 56 view .LVU369
+ 1010 04b6 78EEE00A 		vsub.f32	s1, s17, s1
+ 1011              		.loc 1 201 68 view .LVU370
+ 1012 04ba 2AEE0ABA 		vmul.f32	s22, s20, s20
+ 1013              		.loc 1 201 29 view .LVU371
+ 1014 04be 70EECB0A 		vsub.f32	s1, s1, s22
+ 1015 04c2 30EE270A 		vadd.f32	s0, s0, s15
+ 1016 04c6 FFF7FEFF 		bl	atan2f
+ 1017              	.LVL109:
+ 1018              		.loc 1 201 73 discriminator 1 view .LVU372
+ 1019 04ca DFED1DAA 		vldr.32	s21, .L21+28
+ 1020 04ce 20EE2A0A 		vmul.f32	s0, s0, s21
+ 1021              		.loc 1 201 27 discriminator 1 view .LVU373
+ 1022 04d2 1C4C     		ldr	r4, .L21+32
+ 1023 04d4 84ED000A 		vstr.32	s0, [r4]
+ 202:Core/Src/sensor_fusion.c ****     current_attitude.pitch = asinf(-2.0f * (q1*q3 - q0*q2)) * (180.0f / PI);
+ 1024              		.loc 1 202 5 is_stmt 1 view .LVU374
+ 1025              		.loc 1 202 47 is_stmt 0 view .LVU375
+ 1026 04d8 69EE087A 		vmul.f32	s15, s18, s16
+ 1027              		.loc 1 202 55 view .LVU376
+ 1028 04dc 29EE8A7A 		vmul.f32	s14, s19, s20
+ 1029              		.loc 1 202 51 view .LVU377
+ 1030 04e0 77EEC77A 		vsub.f32	s15, s15, s14
+ 1031              		.loc 1 202 30 view .LVU378
+ 1032 04e4 B8EE000A 		vmov.f32	s0, #-2.0e+0
+ 1033 04e8 27EE800A 		vmul.f32	s0, s15, s0
+ 1034 04ec FFF7FEFF 		bl	asinf
+ 1035              	.LVL110:
+ 1036              		.loc 1 202 61 discriminator 1 view .LVU379
+ 1037 04f0 20EE2A0A 		vmul.f32	s0, s0, s21
+ARM GAS  /tmp/nix-shell.XhVtm4/ccZqXzH9.s 			page 23
+
+
+ 1038              		.loc 1 202 28 discriminator 1 view .LVU380
+ 1039 04f4 84ED010A 		vstr.32	s0, [r4, #4]
+ 203:Core/Src/sensor_fusion.c ****     current_attitude.yaw = atan2f(q1*q2 + q0*q3, 0.5f - q2*q2 - q3*q3) * (180.0f / PI);
+ 1040              		.loc 1 203 5 is_stmt 1 view .LVU381
+ 1041              		.loc 1 203 37 is_stmt 0 view .LVU382
+ 1042 04f8 29EE0A9A 		vmul.f32	s18, s18, s20
+ 1043              		.loc 1 203 45 view .LVU383
+ 1044 04fc 29EE880A 		vmul.f32	s0, s19, s16
+ 1045              		.loc 1 203 55 view .LVU384
+ 1046 0500 78EECB0A 		vsub.f32	s1, s17, s22
+ 1047              		.loc 1 203 67 view .LVU385
+ 1048 0504 28EE088A 		vmul.f32	s16, s16, s16
+ 1049              		.loc 1 203 28 view .LVU386
+ 1050 0508 70EEC80A 		vsub.f32	s1, s1, s16
+ 1051 050c 39EE000A 		vadd.f32	s0, s18, s0
+ 1052 0510 FFF7FEFF 		bl	atan2f
+ 1053              	.LVL111:
+ 1054              		.loc 1 203 72 discriminator 1 view .LVU387
+ 1055 0514 20EE2A0A 		vmul.f32	s0, s0, s21
+ 1056              		.loc 1 203 26 discriminator 1 view .LVU388
+ 1057 0518 84ED020A 		vstr.32	s0, [r4, #8]
+ 204:Core/Src/sensor_fusion.c **** }
+ 1058              		.loc 1 204 1 view .LVU389
+ 1059 051c 07B0     		add	sp, sp, #28
+ 1060              	.LCFI7:
+ 1061              		.cfi_def_cfa_offset 84
+ 1062              		@ sp needed
+ 1063 051e BDEC108B 		vldm	sp!, {d8-d15}
+ 1064              	.LCFI8:
+ 1065              		.cfi_restore 94
+ 1066              		.cfi_restore 95
+ 1067              		.cfi_restore 92
+ 1068              		.cfi_restore 93
+ 1069              		.cfi_restore 90
+ 1070              		.cfi_restore 91
+ 1071              		.cfi_restore 88
+ 1072              		.cfi_restore 89
+ 1073              		.cfi_restore 86
+ 1074              		.cfi_restore 87
+ 1075              		.cfi_restore 84
+ 1076              		.cfi_restore 85
+ 1077              		.cfi_restore 82
+ 1078              		.cfi_restore 83
+ 1079              		.cfi_restore 80
+ 1080              		.cfi_restore 81
+ 1081              		.cfi_def_cfa_offset 20
+ 1082 0522 F0BD     		pop	{r4, r5, r6, r7, pc}
+ 1083              	.LVL112:
+ 1084              	.L22:
+ 1085              		.loc 1 204 1 view .LVU390
+ 1086              		.align	2
+ 1087              	.L21:
+ 1088 0524 00000000 		.word	q0
+ 1089 0528 00000000 		.word	q1
+ 1090 052c 00000000 		.word	q2
+ 1091 0530 00000000 		.word	q3
+ 1092 0534 00000000 		.word	integralFBx
+ARM GAS  /tmp/nix-shell.XhVtm4/ccZqXzH9.s 			page 24
+
+
+ 1093 0538 00000000 		.word	integralFBy
+ 1094 053c 00000000 		.word	integralFBz
+ 1095 0540 E02E6542 		.word	1113927392
+ 1096 0544 00000000 		.word	current_attitude
+ 1097              		.cfi_endproc
+ 1098              	.LFE223:
+ 1100              		.section	.text.sensor_fusion_get_attitude,"ax",%progbits
+ 1101              		.align	1
+ 1102              		.global	sensor_fusion_get_attitude
+ 1103              		.syntax unified
+ 1104              		.thumb
+ 1105              		.thumb_func
+ 1107              	sensor_fusion_get_attitude:
+ 1108              	.LVL113:
+ 1109              	.LFB224:
+ 205:Core/Src/sensor_fusion.c **** 
+ 206:Core/Src/sensor_fusion.c **** void sensor_fusion_get_attitude(attitude_t *attitude) {
+ 1110              		.loc 1 206 55 is_stmt 1 view -0
+ 1111              		.cfi_startproc
+ 1112              		@ args = 0, pretend = 0, frame = 0
+ 1113              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1114              		@ link register save eliminated.
+ 1115              		.loc 1 206 55 is_stmt 0 view .LVU392
+ 1116 0000 0346     		mov	r3, r0
+ 207:Core/Src/sensor_fusion.c ****     *attitude = current_attitude;
+ 1117              		.loc 1 207 5 is_stmt 1 view .LVU393
+ 1118              		.loc 1 207 15 is_stmt 0 view .LVU394
+ 1119 0002 024A     		ldr	r2, .L24
+ 1120 0004 07CA     		ldm	r2, {r0, r1, r2}
+ 1121              	.LVL114:
+ 1122              		.loc 1 207 15 view .LVU395
+ 1123 0006 83E80700 		stm	r3, {r0, r1, r2}
+ 208:Core/Src/sensor_fusion.c **** }
+ 1124              		.loc 1 208 1 view .LVU396
+ 1125 000a 7047     		bx	lr
+ 1126              	.L25:
+ 1127              		.align	2
+ 1128              	.L24:
+ 1129 000c 00000000 		.word	current_attitude
+ 1130              		.cfi_endproc
+ 1131              	.LFE224:
+ 1133              		.section	.text.sensor_fusion_update_altitude,"ax",%progbits
+ 1134              		.align	1
+ 1135              		.global	sensor_fusion_update_altitude
+ 1136              		.syntax unified
+ 1137              		.thumb
+ 1138              		.thumb_func
+ 1140              	sensor_fusion_update_altitude:
+ 1141              	.LVL115:
+ 1142              	.LFB225:
+ 209:Core/Src/sensor_fusion.c **** 
+ 210:Core/Src/sensor_fusion.c **** // Simple complementary filter for altitude
+ 211:Core/Src/sensor_fusion.c **** void sensor_fusion_update_altitude(float baro_alt, float tof_dist, float acc_z, float dt) {
+ 1143              		.loc 1 211 91 is_stmt 1 view -0
+ 1144              		.cfi_startproc
+ 1145              		@ args = 0, pretend = 0, frame = 0
+ 1146              		@ frame_needed = 0, uses_anonymous_args = 0
+ARM GAS  /tmp/nix-shell.XhVtm4/ccZqXzH9.s 			page 25
+
+
+ 1147              		@ link register save eliminated.
+ 212:Core/Src/sensor_fusion.c ****     // Basic implementation: trust TOF at low altitudes, Baro at high altitudes
+ 213:Core/Src/sensor_fusion.c ****     // and use accelerometer for vertical velocity
+ 214:Core/Src/sensor_fusion.c ****     
+ 215:Core/Src/sensor_fusion.c ****     float alpha = 0.98f; // Trust integrated velocity
+ 1148              		.loc 1 215 5 view .LVU398
+ 216:Core/Src/sensor_fusion.c ****     float beta = 0.01f;  // Trust TOF/Baro
+ 1149              		.loc 1 216 5 view .LVU399
+ 217:Core/Src/sensor_fusion.c **** 
+ 218:Core/Src/sensor_fusion.c ****     // Calculate vertical acceleration (removing gravity)
+ 219:Core/Src/sensor_fusion.c ****     // Needs proper orientation rotation, but for simplicity we assume upright
+ 220:Core/Src/sensor_fusion.c ****     float vertical_acc = (acc_z / ACCEL_SCALE - 1.0f) * 9.81f;
+ 1150              		.loc 1 220 5 view .LVU400
+ 1151              		.loc 1 220 33 is_stmt 0 view .LVU401
+ 1152 0000 DFED207A 		vldr.32	s15, .L32
+ 1153 0004 21EE271A 		vmul.f32	s2, s2, s15
+ 1154              	.LVL116:
+ 1155              		.loc 1 220 47 view .LVU402
+ 1156 0008 F7EE007A 		vmov.f32	s15, #1.0e+0
+ 1157 000c 31EE671A 		vsub.f32	s2, s2, s15
+ 1158              		.loc 1 220 11 view .LVU403
+ 1159 0010 DFED1D7A 		vldr.32	s15, .L32+4
+ 1160 0014 21EE271A 		vmul.f32	s2, s2, s15
+ 1161              	.LVL117:
+ 221:Core/Src/sensor_fusion.c **** 
+ 222:Core/Src/sensor_fusion.c ****     // TOF is much more accurate but limited in range
+ 223:Core/Src/sensor_fusion.c ****     float measured_alt;
+ 1162              		.loc 1 223 5 is_stmt 1 view .LVU404
+ 224:Core/Src/sensor_fusion.c ****     if (tof_dist > 0 && tof_dist < 2000.0f) { // TOF valid up to 2m
+ 1163              		.loc 1 224 5 view .LVU405
+ 1164              		.loc 1 224 8 is_stmt 0 view .LVU406
+ 1165 0018 F5EEC00A 		vcmpe.f32	s1, #0
+ 1166 001c F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 1167 0020 0ADD     		ble	.L27
+ 1168              		.loc 1 224 22 discriminator 1 view .LVU407
+ 1169 0022 DFED1A7A 		vldr.32	s15, .L32+8
+ 1170 0026 F4EEE70A 		vcmpe.f32	s1, s15
+ 1171 002a F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 1172 002e 03D5     		bpl	.L27
+ 225:Core/Src/sensor_fusion.c ****         measured_alt = tof_dist / 1000.0f; // mm to m
+ 1173              		.loc 1 225 9 is_stmt 1 view .LVU408
+ 1174              		.loc 1 225 22 is_stmt 0 view .LVU409
+ 1175 0030 DFED177A 		vldr.32	s15, .L32+12
+ 1176 0034 80EEA70A 		vdiv.f32	s0, s1, s15
+ 1177              	.LVL118:
+ 1178              	.L27:
+ 226:Core/Src/sensor_fusion.c ****     } else {
+ 227:Core/Src/sensor_fusion.c ****         measured_alt = baro_alt;
+ 228:Core/Src/sensor_fusion.c ****     }
+ 229:Core/Src/sensor_fusion.c **** 
+ 230:Core/Src/sensor_fusion.c ****     // Integrate vertical velocity
+ 231:Core/Src/sensor_fusion.c ****     current_altitude.vertical_velocity += vertical_acc * dt;
+ 1179              		.loc 1 231 5 is_stmt 1 view .LVU410
+ 1180              		.loc 1 231 21 is_stmt 0 view .LVU411
+ 1181 0038 164B     		ldr	r3, .L32+16
+ 1182 003a 93ED017A 		vldr.32	s14, [r3, #4]
+ 1183              		.loc 1 231 56 view .LVU412
+ARM GAS  /tmp/nix-shell.XhVtm4/ccZqXzH9.s 			page 26
+
+
+ 1184 003e 21EE211A 		vmul.f32	s2, s2, s3
+ 1185              	.LVL119:
+ 1186              		.loc 1 231 40 view .LVU413
+ 1187 0042 37EE017A 		vadd.f32	s14, s14, s2
+ 1188 0046 83ED017A 		vstr.32	s14, [r3, #4]
+ 232:Core/Src/sensor_fusion.c ****     
+ 233:Core/Src/sensor_fusion.c ****     // Fuse altitude
+ 234:Core/Src/sensor_fusion.c ****     current_altitude.altitude = alpha * (current_altitude.altitude + current_altitude.vertical_velo
+ 1189              		.loc 1 234 5 is_stmt 1 view .LVU414
+ 1190              		.loc 1 234 58 is_stmt 0 view .LVU415
+ 1191 004a D3ED007A 		vldr.32	s15, [r3]
+ 1192              		.loc 1 234 105 view .LVU416
+ 1193 004e 67EE211A 		vmul.f32	s3, s14, s3
+ 1194              	.LVL120:
+ 1195              		.loc 1 234 68 view .LVU417
+ 1196 0052 77EEA17A 		vadd.f32	s15, s15, s3
+ 1197              		.loc 1 234 39 view .LVU418
+ 1198 0056 DFED106A 		vldr.32	s13, .L32+20
+ 1199 005a 67EEA67A 		vmul.f32	s15, s15, s13
+ 1200              		.loc 1 234 128 view .LVU419
+ 1201 005e DFED0F6A 		vldr.32	s13, .L32+24
+ 1202 0062 60EE266A 		vmul.f32	s13, s0, s13
+ 1203              		.loc 1 234 111 view .LVU420
+ 1204 0066 77EEA67A 		vadd.f32	s15, s15, s13
+ 1205              		.loc 1 234 31 view .LVU421
+ 1206 006a C3ED007A 		vstr.32	s15, [r3]
+ 235:Core/Src/sensor_fusion.c ****     
+ 236:Core/Src/sensor_fusion.c ****     // Correct velocity (optional but good for stability)
+ 237:Core/Src/sensor_fusion.c ****     current_altitude.vertical_velocity += beta * (measured_alt - current_altitude.altitude);
+ 1207              		.loc 1 237 5 is_stmt 1 view .LVU422
+ 1208              		.loc 1 237 64 is_stmt 0 view .LVU423
+ 1209 006e 30EE670A 		vsub.f32	s0, s0, s15
+ 1210              	.LVL121:
+ 1211              		.loc 1 237 48 view .LVU424
+ 1212 0072 DFED0B7A 		vldr.32	s15, .L32+28
+ 1213 0076 20EE270A 		vmul.f32	s0, s0, s15
+ 1214              		.loc 1 237 40 view .LVU425
+ 1215 007a 37EE007A 		vadd.f32	s14, s14, s0
+ 1216 007e 83ED017A 		vstr.32	s14, [r3, #4]
+ 238:Core/Src/sensor_fusion.c **** }
+ 1217              		.loc 1 238 1 view .LVU426
+ 1218 0082 7047     		bx	lr
+ 1219              	.L33:
+ 1220              		.align	2
+ 1221              	.L32:
+ 1222 0084 00008038 		.word	947912704
+ 1223 0088 C3F51C41 		.word	1092416963
+ 1224 008c 0000FA44 		.word	1157234688
+ 1225 0090 00007A44 		.word	1148846080
+ 1226 0094 00000000 		.word	current_altitude
+ 1227 0098 48E17A3F 		.word	1065017672
+ 1228 009c 00D7A33C 		.word	1017370368
+ 1229 00a0 0AD7233C 		.word	1008981770
+ 1230              		.cfi_endproc
+ 1231              	.LFE225:
+ 1233              		.section	.text.sensor_fusion_get_altitude,"ax",%progbits
+ 1234              		.align	1
+ARM GAS  /tmp/nix-shell.XhVtm4/ccZqXzH9.s 			page 27
+
+
+ 1235              		.global	sensor_fusion_get_altitude
+ 1236              		.syntax unified
+ 1237              		.thumb
+ 1238              		.thumb_func
+ 1240              	sensor_fusion_get_altitude:
+ 1241              	.LVL122:
+ 1242              	.LFB226:
+ 239:Core/Src/sensor_fusion.c **** 
+ 240:Core/Src/sensor_fusion.c **** void sensor_fusion_get_altitude(altitude_fusion_t *alt) {
+ 1243              		.loc 1 240 57 is_stmt 1 view -0
+ 1244              		.cfi_startproc
+ 1245              		@ args = 0, pretend = 0, frame = 0
+ 1246              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1247              		@ link register save eliminated.
+ 1248              		.loc 1 240 57 is_stmt 0 view .LVU428
+ 1249 0000 0346     		mov	r3, r0
+ 241:Core/Src/sensor_fusion.c ****     *alt = current_altitude;
+ 1250              		.loc 1 241 5 is_stmt 1 view .LVU429
+ 1251              		.loc 1 241 10 is_stmt 0 view .LVU430
+ 1252 0002 034A     		ldr	r2, .L35
+ 1253 0004 92E80300 		ldm	r2, {r0, r1}
+ 1254              	.LVL123:
+ 1255              		.loc 1 241 10 view .LVU431
+ 1256 0008 83E80300 		stm	r3, {r0, r1}
+ 242:Core/Src/sensor_fusion.c **** }
+ 1257              		.loc 1 242 1 view .LVU432
+ 1258 000c 7047     		bx	lr
+ 1259              	.L36:
+ 1260 000e 00BF     		.align	2
+ 1261              	.L35:
+ 1262 0010 00000000 		.word	current_altitude
+ 1263              		.cfi_endproc
+ 1264              	.LFE226:
+ 1266              		.section	.bss.gyro_offset_z,"aw",%nobits
+ 1267              		.align	2
+ 1270              	gyro_offset_z:
+ 1271 0000 00000000 		.space	4
+ 1272              		.section	.bss.gyro_offset_y,"aw",%nobits
+ 1273              		.align	2
+ 1276              	gyro_offset_y:
+ 1277 0000 00000000 		.space	4
+ 1278              		.section	.bss.gyro_offset_x,"aw",%nobits
+ 1279              		.align	2
+ 1282              	gyro_offset_x:
+ 1283 0000 00000000 		.space	4
+ 1284              		.section	.bss.current_altitude,"aw",%nobits
+ 1285              		.align	2
+ 1288              	current_altitude:
+ 1289 0000 00000000 		.space	8
+ 1289      00000000 
+ 1290              		.section	.bss.current_attitude,"aw",%nobits
+ 1291              		.align	2
+ 1294              	current_attitude:
+ 1295 0000 00000000 		.space	12
+ 1295      00000000 
+ 1295      00000000 
+ 1296              		.section	.bss.integralFBz,"aw",%nobits
+ARM GAS  /tmp/nix-shell.XhVtm4/ccZqXzH9.s 			page 28
+
+
+ 1297              		.align	2
+ 1300              	integralFBz:
+ 1301 0000 00000000 		.space	4
+ 1302              		.section	.bss.integralFBy,"aw",%nobits
+ 1303              		.align	2
+ 1306              	integralFBy:
+ 1307 0000 00000000 		.space	4
+ 1308              		.section	.bss.integralFBx,"aw",%nobits
+ 1309              		.align	2
+ 1312              	integralFBx:
+ 1313 0000 00000000 		.space	4
+ 1314              		.section	.bss.q3,"aw",%nobits
+ 1315              		.align	2
+ 1318              	q3:
+ 1319 0000 00000000 		.space	4
+ 1320              		.section	.bss.q2,"aw",%nobits
+ 1321              		.align	2
+ 1324              	q2:
+ 1325 0000 00000000 		.space	4
+ 1326              		.section	.bss.q1,"aw",%nobits
+ 1327              		.align	2
+ 1330              	q1:
+ 1331 0000 00000000 		.space	4
+ 1332              		.section	.data.q0,"aw"
+ 1333              		.align	2
+ 1336              	q0:
+ 1337 0000 0000803F 		.word	1065353216
+ 1338              		.text
+ 1339              	.Letext0:
+ 1340              		.file 2 "/nix/store/3y7lyg1ykgxhlb9sa5iy0gb8hnshb302-gcc-arm-embedded-15.2.rel1/arm-none-eabi/incl
+ 1341              		.file 3 "/nix/store/3y7lyg1ykgxhlb9sa5iy0gb8hnshb302-gcc-arm-embedded-15.2.rel1/arm-none-eabi/incl
+ 1342              		.file 4 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f411xe.h"
+ 1343              		.file 5 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_def.h"
+ 1344              		.file 6 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_dma.h"
+ 1345              		.file 7 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_i2c.h"
+ 1346              		.file 8 "Core/Inc/mpu6050.h"
+ 1347              		.file 9 "Core/Inc/qmc5883l.h"
+ 1348              		.file 10 "Core/Inc/sensor_fusion.h"
+ 1349              		.file 11 "/nix/store/3y7lyg1ykgxhlb9sa5iy0gb8hnshb302-gcc-arm-embedded-15.2.rel1/arm-none-eabi/inc
+ 1350              		.file 12 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h"
+ARM GAS  /tmp/nix-shell.XhVtm4/ccZqXzH9.s 			page 29
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 sensor_fusion.c
+/tmp/nix-shell.XhVtm4/ccZqXzH9.s:21     .text.sensor_fusion_init:00000000 $t
+/tmp/nix-shell.XhVtm4/ccZqXzH9.s:27     .text.sensor_fusion_init:00000000 sensor_fusion_init
+/tmp/nix-shell.XhVtm4/ccZqXzH9.s:58     .text.sensor_fusion_init:00000014 $d
+/tmp/nix-shell.XhVtm4/ccZqXzH9.s:1294   .bss.current_attitude:00000000 current_attitude
+/tmp/nix-shell.XhVtm4/ccZqXzH9.s:1288   .bss.current_altitude:00000000 current_altitude
+/tmp/nix-shell.XhVtm4/ccZqXzH9.s:64     .text.sensor_fusion_calibrate_gyro:00000000 $t
+/tmp/nix-shell.XhVtm4/ccZqXzH9.s:70     .text.sensor_fusion_calibrate_gyro:00000000 sensor_fusion_calibrate_gyro
+/tmp/nix-shell.XhVtm4/ccZqXzH9.s:204    .text.sensor_fusion_calibrate_gyro:0000008c $d
+/tmp/nix-shell.XhVtm4/ccZqXzH9.s:1282   .bss.gyro_offset_x:00000000 gyro_offset_x
+/tmp/nix-shell.XhVtm4/ccZqXzH9.s:1276   .bss.gyro_offset_y:00000000 gyro_offset_y
+/tmp/nix-shell.XhVtm4/ccZqXzH9.s:1270   .bss.gyro_offset_z:00000000 gyro_offset_z
+/tmp/nix-shell.XhVtm4/ccZqXzH9.s:211    .text.invSqrt:00000000 $t
+/tmp/nix-shell.XhVtm4/ccZqXzH9.s:217    .text.invSqrt:00000000 invSqrt
+/tmp/nix-shell.XhVtm4/ccZqXzH9.s:242    .text.sensor_fusion_update_attitude:00000000 $t
+/tmp/nix-shell.XhVtm4/ccZqXzH9.s:248    .text.sensor_fusion_update_attitude:00000000 sensor_fusion_update_attitude
+/tmp/nix-shell.XhVtm4/ccZqXzH9.s:534    .text.sensor_fusion_update_attitude:0000019c $d
+/tmp/nix-shell.XhVtm4/ccZqXzH9.s:1330   .bss.q1:00000000 q1
+/tmp/nix-shell.XhVtm4/ccZqXzH9.s:1318   .bss.q3:00000000 q3
+/tmp/nix-shell.XhVtm4/ccZqXzH9.s:1336   .data.q0:00000000 q0
+/tmp/nix-shell.XhVtm4/ccZqXzH9.s:1324   .bss.q2:00000000 q2
+/tmp/nix-shell.XhVtm4/ccZqXzH9.s:1312   .bss.integralFBx:00000000 integralFBx
+/tmp/nix-shell.XhVtm4/ccZqXzH9.s:1306   .bss.integralFBy:00000000 integralFBy
+/tmp/nix-shell.XhVtm4/ccZqXzH9.s:1300   .bss.integralFBz:00000000 integralFBz
+/tmp/nix-shell.XhVtm4/ccZqXzH9.s:551    .text.sensor_fusion_update_attitude:000001d0 $t
+/tmp/nix-shell.XhVtm4/ccZqXzH9.s:1088   .text.sensor_fusion_update_attitude:00000524 $d
+/tmp/nix-shell.XhVtm4/ccZqXzH9.s:1101   .text.sensor_fusion_get_attitude:00000000 $t
+/tmp/nix-shell.XhVtm4/ccZqXzH9.s:1107   .text.sensor_fusion_get_attitude:00000000 sensor_fusion_get_attitude
+/tmp/nix-shell.XhVtm4/ccZqXzH9.s:1129   .text.sensor_fusion_get_attitude:0000000c $d
+/tmp/nix-shell.XhVtm4/ccZqXzH9.s:1134   .text.sensor_fusion_update_altitude:00000000 $t
+/tmp/nix-shell.XhVtm4/ccZqXzH9.s:1140   .text.sensor_fusion_update_altitude:00000000 sensor_fusion_update_altitude
+/tmp/nix-shell.XhVtm4/ccZqXzH9.s:1222   .text.sensor_fusion_update_altitude:00000084 $d
+/tmp/nix-shell.XhVtm4/ccZqXzH9.s:1234   .text.sensor_fusion_get_altitude:00000000 $t
+/tmp/nix-shell.XhVtm4/ccZqXzH9.s:1240   .text.sensor_fusion_get_altitude:00000000 sensor_fusion_get_altitude
+/tmp/nix-shell.XhVtm4/ccZqXzH9.s:1262   .text.sensor_fusion_get_altitude:00000010 $d
+/tmp/nix-shell.XhVtm4/ccZqXzH9.s:1267   .bss.gyro_offset_z:00000000 $d
+/tmp/nix-shell.XhVtm4/ccZqXzH9.s:1273   .bss.gyro_offset_y:00000000 $d
+/tmp/nix-shell.XhVtm4/ccZqXzH9.s:1279   .bss.gyro_offset_x:00000000 $d
+/tmp/nix-shell.XhVtm4/ccZqXzH9.s:1285   .bss.current_altitude:00000000 $d
+/tmp/nix-shell.XhVtm4/ccZqXzH9.s:1291   .bss.current_attitude:00000000 $d
+/tmp/nix-shell.XhVtm4/ccZqXzH9.s:1297   .bss.integralFBz:00000000 $d
+/tmp/nix-shell.XhVtm4/ccZqXzH9.s:1303   .bss.integralFBy:00000000 $d
+/tmp/nix-shell.XhVtm4/ccZqXzH9.s:1309   .bss.integralFBx:00000000 $d
+/tmp/nix-shell.XhVtm4/ccZqXzH9.s:1315   .bss.q3:00000000 $d
+/tmp/nix-shell.XhVtm4/ccZqXzH9.s:1321   .bss.q2:00000000 $d
+/tmp/nix-shell.XhVtm4/ccZqXzH9.s:1327   .bss.q1:00000000 $d
+/tmp/nix-shell.XhVtm4/ccZqXzH9.s:1333   .data.q0:00000000 $d
+
+UNDEFINED SYMBOLS
+HAL_Delay
+mpu6050_read_data
+sqrtf
+__aeabi_f2d
+sqrt
+__aeabi_d2f
+atan2f
+ARM GAS  /tmp/nix-shell.XhVtm4/ccZqXzH9.s 			page 30
+
+
+asinf

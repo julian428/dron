@@ -1,4 +1,4 @@
-ARM GAS  /tmp/nix-shell.XhVtm4/ccgzLY8O.s 			page 1
+ARM GAS  /tmp/nix-shell.XhVtm4/ccPjp9HU.s 			page 1
 
 
    1              		.cpu cortex-m4
@@ -58,7 +58,7 @@ ARM GAS  /tmp/nix-shell.XhVtm4/ccgzLY8O.s 			page 1
   28:Core/Src/gps.c ****     }
   29:Core/Src/gps.c **** }
   30:Core/Src/gps.c **** 
-ARM GAS  /tmp/nix-shell.XhVtm4/ccgzLY8O.s 			page 2
+ARM GAS  /tmp/nix-shell.XhVtm4/ccPjp9HU.s 			page 2
 
 
   31:Core/Src/gps.c **** static float nmea_to_decimal(float nmea_coord, char direction) {
@@ -118,7 +118,7 @@ ARM GAS  /tmp/nix-shell.XhVtm4/ccgzLY8O.s 			page 1
   80 003a FFF7FEFF 		bl	__aeabi_d2f
   81              	.LVL8:
   34:Core/Src/gps.c ****     float decimal = degrees + (minutes / 60.0);
-ARM GAS  /tmp/nix-shell.XhVtm4/ccgzLY8O.s 			page 3
+ARM GAS  /tmp/nix-shell.XhVtm4/ccPjp9HU.s 			page 3
 
 
   82              		.loc 1 34 5 is_stmt 1 view .LVU12
@@ -178,7 +178,7 @@ ARM GAS  /tmp/nix-shell.XhVtm4/ccgzLY8O.s 			page 1
  132              		.syntax unified
  133              		.thumb
  134              		.thumb_func
-ARM GAS  /tmp/nix-shell.XhVtm4/ccgzLY8O.s 			page 4
+ARM GAS  /tmp/nix-shell.XhVtm4/ccPjp9HU.s 			page 4
 
 
  136              	get_field:
@@ -238,7 +238,7 @@ ARM GAS  /tmp/nix-shell.XhVtm4/ccgzLY8O.s 			page 1
  176 0010 07DA     		bge	.L15
   48:Core/Src/gps.c ****         start = strchr(start, ',');
  177              		.loc 1 48 9 view .LVU39
-ARM GAS  /tmp/nix-shell.XhVtm4/ccgzLY8O.s 			page 5
+ARM GAS  /tmp/nix-shell.XhVtm4/ccPjp9HU.s 			page 5
 
 
   48:Core/Src/gps.c ****         start = strchr(start, ',');
@@ -298,7 +298,7 @@ ARM GAS  /tmp/nix-shell.XhVtm4/ccgzLY8O.s 			page 1
  217              	.L12:
   64:Core/Src/gps.c ****         strncpy(field_buffer, start, length);
  218              		.loc 1 64 9 is_stmt 1 view .LVU53
-ARM GAS  /tmp/nix-shell.XhVtm4/ccgzLY8O.s 			page 6
+ARM GAS  /tmp/nix-shell.XhVtm4/ccPjp9HU.s 			page 6
 
 
  219 0036 0C4E     		ldr	r6, .L18
@@ -358,7 +358,7 @@ ARM GAS  /tmp/nix-shell.XhVtm4/ccgzLY8O.s 			page 1
  261              	.LVL35:
   68:Core/Src/gps.c **** }
  262              		.loc 1 68 12 view .LVU66
-ARM GAS  /tmp/nix-shell.XhVtm4/ccgzLY8O.s 			page 7
+ARM GAS  /tmp/nix-shell.XhVtm4/ccPjp9HU.s 			page 7
 
 
  263 0064 2C46     		mov	r4, r5
@@ -418,7 +418,7 @@ ARM GAS  /tmp/nix-shell.XhVtm4/ccgzLY8O.s 			page 1
  313              		.loc 1 72 8 discriminator 1 view .LVU72
  314 000e 40B1     		cbz	r0, .L30
   73:Core/Src/gps.c ****         char *lat_str = get_field(line, 2);
-ARM GAS  /tmp/nix-shell.XhVtm4/ccgzLY8O.s 			page 8
+ARM GAS  /tmp/nix-shell.XhVtm4/ccPjp9HU.s 			page 8
 
 
   74:Core/Src/gps.c ****         char *lat_dir = get_field(line, 3);
@@ -478,7 +478,7 @@ ARM GAS  /tmp/nix-shell.XhVtm4/ccgzLY8O.s 			page 1
  331              	.LBB3:
   73:Core/Src/gps.c ****         char *lat_str = get_field(line, 2);
  332              		.loc 1 73 9 is_stmt 1 view .LVU77
-ARM GAS  /tmp/nix-shell.XhVtm4/ccgzLY8O.s 			page 9
+ARM GAS  /tmp/nix-shell.XhVtm4/ccPjp9HU.s 			page 9
 
 
   73:Core/Src/gps.c ****         char *lat_str = get_field(line, 2);
@@ -538,7 +538,7 @@ ARM GAS  /tmp/nix-shell.XhVtm4/ccgzLY8O.s 			page 1
   77:Core/Src/gps.c ****         char *sat_str = get_field(line, 7);
  375              		.loc 1 77 25 view .LVU90
  376 004e FFF7FEFF 		bl	get_field
-ARM GAS  /tmp/nix-shell.XhVtm4/ccgzLY8O.s 			page 10
+ARM GAS  /tmp/nix-shell.XhVtm4/ccPjp9HU.s 			page 10
 
 
  377              	.LVL54:
@@ -598,7 +598,7 @@ ARM GAS  /tmp/nix-shell.XhVtm4/ccgzLY8O.s 			page 1
  416              		.loc 1 84 12 is_stmt 0 view .LVU105
  417 0074 4B46     		mov	r3, r9
  418 0076 3BB1     		cbz	r3, .L23
-ARM GAS  /tmp/nix-shell.XhVtm4/ccgzLY8O.s 			page 11
+ARM GAS  /tmp/nix-shell.XhVtm4/ccPjp9HU.s 			page 11
 
 
  419              	.LVL63:
@@ -658,7 +658,7 @@ ARM GAS  /tmp/nix-shell.XhVtm4/ccgzLY8O.s 			page 1
  458 009c 002C     		cmp	r4, #0
  459 009e BED0     		beq	.L20
   93:Core/Src/gps.c ****             gps_data.altitude = atof(alt_str);
-ARM GAS  /tmp/nix-shell.XhVtm4/ccgzLY8O.s 			page 12
+ARM GAS  /tmp/nix-shell.XhVtm4/ccPjp9HU.s 			page 12
 
 
  460              		.loc 1 93 24 discriminator 1 view .LVU121
@@ -718,7 +718,7 @@ ARM GAS  /tmp/nix-shell.XhVtm4/ccgzLY8O.s 			page 1
   85:Core/Src/gps.c ****         }
  503              		.loc 1 85 13 is_stmt 1 view .LVU133
   85:Core/Src/gps.c ****         }
-ARM GAS  /tmp/nix-shell.XhVtm4/ccgzLY8O.s 			page 13
+ARM GAS  /tmp/nix-shell.XhVtm4/ccPjp9HU.s 			page 13
 
 
  504              		.loc 1 85 50 is_stmt 0 view .LVU134
@@ -778,7 +778,7 @@ ARM GAS  /tmp/nix-shell.XhVtm4/ccgzLY8O.s 			page 1
  547              		.loc 1 97 24 is_stmt 0 view .LVU145
  548 0118 0221     		movs	r1, #2
  549 011a 2046     		mov	r0, r4
-ARM GAS  /tmp/nix-shell.XhVtm4/ccgzLY8O.s 			page 14
+ARM GAS  /tmp/nix-shell.XhVtm4/ccPjp9HU.s 			page 14
 
 
  550 011c FFF7FEFF 		bl	get_field
@@ -838,7 +838,7 @@ ARM GAS  /tmp/nix-shell.XhVtm4/ccgzLY8O.s 			page 1
  590              		.loc 1 104 12 is_stmt 0 view .LVU159
  591 0146 0EB1     		cbz	r6, .L28
  104:Core/Src/gps.c ****             gps_data.speed = atof(speed) * 1.852f;
-ARM GAS  /tmp/nix-shell.XhVtm4/ccgzLY8O.s 			page 15
+ARM GAS  /tmp/nix-shell.XhVtm4/ccPjp9HU.s 			page 15
 
 
  592              		.loc 1 104 22 discriminator 1 view .LVU160
@@ -898,7 +898,7 @@ ARM GAS  /tmp/nix-shell.XhVtm4/ccgzLY8O.s 			page 1
  633              		.loc 1 105 42 discriminator 1 view .LVU174
  634 0178 05A3     		adr	r3, .L37
  635 017a D3E90023 		ldrd	r2, [r3]
-ARM GAS  /tmp/nix-shell.XhVtm4/ccgzLY8O.s 			page 16
+ARM GAS  /tmp/nix-shell.XhVtm4/ccPjp9HU.s 			page 16
 
 
  636 017e FFF7FEFF 		bl	__aeabi_dmul
@@ -958,7 +958,7 @@ ARM GAS  /tmp/nix-shell.XhVtm4/ccgzLY8O.s 			page 1
   16:Core/Src/gps.c ****     HAL_UART_Receive_IT(gps_huart, &rx_byte, 1);
  686              		.loc 1 16 5 is_stmt 0 view .LVU181
  687 000e FFF7FEFF 		bl	memset
-ARM GAS  /tmp/nix-shell.XhVtm4/ccgzLY8O.s 			page 17
+ARM GAS  /tmp/nix-shell.XhVtm4/ccPjp9HU.s 			page 17
 
 
  688              	.LVL101:
@@ -1018,7 +1018,7 @@ ARM GAS  /tmp/nix-shell.XhVtm4/ccgzLY8O.s 			page 1
  740              	gps_decode:
  741              	.LVL104:
  742              	.LFB229:
-ARM GAS  /tmp/nix-shell.XhVtm4/ccgzLY8O.s 			page 18
+ARM GAS  /tmp/nix-shell.XhVtm4/ccPjp9HU.s 			page 18
 
 
  112:Core/Src/gps.c **** 
@@ -1078,7 +1078,7 @@ ARM GAS  /tmp/nix-shell.XhVtm4/ccgzLY8O.s 			page 1
  782              		.cfi_def_cfa_offset 8
  783              		.cfi_offset 4, -8
  784              		.cfi_offset 14, -4
-ARM GAS  /tmp/nix-shell.XhVtm4/ccgzLY8O.s 			page 19
+ARM GAS  /tmp/nix-shell.XhVtm4/ccPjp9HU.s 			page 19
 
 
  116:Core/Src/gps.c ****             gps_parse_line((char*)gps_buffer);
@@ -1138,7 +1138,7 @@ ARM GAS  /tmp/nix-shell.XhVtm4/ccgzLY8O.s 			page 1
  827              		.thumb_func
  829              	HAL_UART_RxCpltCallback:
  830              	.LVL108:
-ARM GAS  /tmp/nix-shell.XhVtm4/ccgzLY8O.s 			page 20
+ARM GAS  /tmp/nix-shell.XhVtm4/ccPjp9HU.s 			page 20
 
 
  831              	.LFB225:
@@ -1198,7 +1198,7 @@ ARM GAS  /tmp/nix-shell.XhVtm4/ccgzLY8O.s 			page 1
  874              	.L63:
  875 0026 00BF     		.align	2
  876              	.L62:
-ARM GAS  /tmp/nix-shell.XhVtm4/ccgzLY8O.s 			page 21
+ARM GAS  /tmp/nix-shell.XhVtm4/ccPjp9HU.s 			page 21
 
 
  877 0028 00000000 		.word	gps_huart
@@ -1251,45 +1251,45 @@ ARM GAS  /tmp/nix-shell.XhVtm4/ccgzLY8O.s 			page 1
  925              		.file 9 "/nix/store/3y7lyg1ykgxhlb9sa5iy0gb8hnshb302-gcc-arm-embedded-15.2.rel1/arm-none-eabi/incl
  926              		.file 10 "/nix/store/3y7lyg1ykgxhlb9sa5iy0gb8hnshb302-gcc-arm-embedded-15.2.rel1/arm-none-eabi/inc
  927              		.file 11 "<built-in>"
-ARM GAS  /tmp/nix-shell.XhVtm4/ccgzLY8O.s 			page 22
+ARM GAS  /tmp/nix-shell.XhVtm4/ccPjp9HU.s 			page 22
 
 
 DEFINED SYMBOLS
                             *ABS*:00000000 gps.c
-/tmp/nix-shell.XhVtm4/ccgzLY8O.s:21     .text.nmea_to_decimal:00000000 $t
-/tmp/nix-shell.XhVtm4/ccgzLY8O.s:26     .text.nmea_to_decimal:00000000 nmea_to_decimal
-/tmp/nix-shell.XhVtm4/ccgzLY8O.s:125    .text.nmea_to_decimal:00000070 $d
-/tmp/nix-shell.XhVtm4/ccgzLY8O.s:131    .text.get_field:00000000 $t
-/tmp/nix-shell.XhVtm4/ccgzLY8O.s:136    .text.get_field:00000000 get_field
-/tmp/nix-shell.XhVtm4/ccgzLY8O.s:270    .text.get_field:00000068 $d
-/tmp/nix-shell.XhVtm4/ccgzLY8O.s:886    .bss.field_buffer.0:00000000 field_buffer.0
-/tmp/nix-shell.XhVtm4/ccgzLY8O.s:275    .rodata.gps_parse_line.str1.4:00000000 $d
-/tmp/nix-shell.XhVtm4/ccgzLY8O.s:282    .text.gps_parse_line:00000000 $t
-/tmp/nix-shell.XhVtm4/ccgzLY8O.s:287    .text.gps_parse_line:00000000 gps_parse_line
-/tmp/nix-shell.XhVtm4/ccgzLY8O.s:647    .text.gps_parse_line:00000190 $d
-/tmp/nix-shell.XhVtm4/ccgzLY8O.s:914    .bss.gps_data:00000000 gps_data
-/tmp/nix-shell.XhVtm4/ccgzLY8O.s:657    .text.gps_init:00000000 $t
-/tmp/nix-shell.XhVtm4/ccgzLY8O.s:663    .text.gps_init:00000000 gps_init
-/tmp/nix-shell.XhVtm4/ccgzLY8O.s:702    .text.gps_init:00000020 $d
-/tmp/nix-shell.XhVtm4/ccgzLY8O.s:897    .bss.gps_huart:00000000 gps_huart
-/tmp/nix-shell.XhVtm4/ccgzLY8O.s:891    .bss.rx_byte:00000000 rx_byte
-/tmp/nix-shell.XhVtm4/ccgzLY8O.s:709    .text.gps_get_data:00000000 $t
-/tmp/nix-shell.XhVtm4/ccgzLY8O.s:715    .text.gps_get_data:00000000 gps_get_data
-/tmp/nix-shell.XhVtm4/ccgzLY8O.s:729    .text.gps_get_data:00000004 $d
-/tmp/nix-shell.XhVtm4/ccgzLY8O.s:734    .text.gps_decode:00000000 $t
-/tmp/nix-shell.XhVtm4/ccgzLY8O.s:740    .text.gps_decode:00000000 gps_decode
-/tmp/nix-shell.XhVtm4/ccgzLY8O.s:817    .text.gps_decode:00000040 $d
-/tmp/nix-shell.XhVtm4/ccgzLY8O.s:902    .bss.gps_buf_idx:00000000 gps_buf_idx
-/tmp/nix-shell.XhVtm4/ccgzLY8O.s:908    .bss.gps_buffer:00000000 gps_buffer
-/tmp/nix-shell.XhVtm4/ccgzLY8O.s:823    .text.HAL_UART_RxCpltCallback:00000000 $t
-/tmp/nix-shell.XhVtm4/ccgzLY8O.s:829    .text.HAL_UART_RxCpltCallback:00000000 HAL_UART_RxCpltCallback
-/tmp/nix-shell.XhVtm4/ccgzLY8O.s:877    .text.HAL_UART_RxCpltCallback:00000028 $d
-/tmp/nix-shell.XhVtm4/ccgzLY8O.s:883    .bss.field_buffer.0:00000000 $d
-/tmp/nix-shell.XhVtm4/ccgzLY8O.s:892    .bss.rx_byte:00000000 $d
-/tmp/nix-shell.XhVtm4/ccgzLY8O.s:894    .bss.gps_huart:00000000 $d
-/tmp/nix-shell.XhVtm4/ccgzLY8O.s:903    .bss.gps_buf_idx:00000000 $d
-/tmp/nix-shell.XhVtm4/ccgzLY8O.s:905    .bss.gps_buffer:00000000 $d
-/tmp/nix-shell.XhVtm4/ccgzLY8O.s:911    .bss.gps_data:00000000 $d
+/tmp/nix-shell.XhVtm4/ccPjp9HU.s:21     .text.nmea_to_decimal:00000000 $t
+/tmp/nix-shell.XhVtm4/ccPjp9HU.s:26     .text.nmea_to_decimal:00000000 nmea_to_decimal
+/tmp/nix-shell.XhVtm4/ccPjp9HU.s:125    .text.nmea_to_decimal:00000070 $d
+/tmp/nix-shell.XhVtm4/ccPjp9HU.s:131    .text.get_field:00000000 $t
+/tmp/nix-shell.XhVtm4/ccPjp9HU.s:136    .text.get_field:00000000 get_field
+/tmp/nix-shell.XhVtm4/ccPjp9HU.s:270    .text.get_field:00000068 $d
+/tmp/nix-shell.XhVtm4/ccPjp9HU.s:886    .bss.field_buffer.0:00000000 field_buffer.0
+/tmp/nix-shell.XhVtm4/ccPjp9HU.s:275    .rodata.gps_parse_line.str1.4:00000000 $d
+/tmp/nix-shell.XhVtm4/ccPjp9HU.s:282    .text.gps_parse_line:00000000 $t
+/tmp/nix-shell.XhVtm4/ccPjp9HU.s:287    .text.gps_parse_line:00000000 gps_parse_line
+/tmp/nix-shell.XhVtm4/ccPjp9HU.s:647    .text.gps_parse_line:00000190 $d
+/tmp/nix-shell.XhVtm4/ccPjp9HU.s:914    .bss.gps_data:00000000 gps_data
+/tmp/nix-shell.XhVtm4/ccPjp9HU.s:657    .text.gps_init:00000000 $t
+/tmp/nix-shell.XhVtm4/ccPjp9HU.s:663    .text.gps_init:00000000 gps_init
+/tmp/nix-shell.XhVtm4/ccPjp9HU.s:702    .text.gps_init:00000020 $d
+/tmp/nix-shell.XhVtm4/ccPjp9HU.s:897    .bss.gps_huart:00000000 gps_huart
+/tmp/nix-shell.XhVtm4/ccPjp9HU.s:891    .bss.rx_byte:00000000 rx_byte
+/tmp/nix-shell.XhVtm4/ccPjp9HU.s:709    .text.gps_get_data:00000000 $t
+/tmp/nix-shell.XhVtm4/ccPjp9HU.s:715    .text.gps_get_data:00000000 gps_get_data
+/tmp/nix-shell.XhVtm4/ccPjp9HU.s:729    .text.gps_get_data:00000004 $d
+/tmp/nix-shell.XhVtm4/ccPjp9HU.s:734    .text.gps_decode:00000000 $t
+/tmp/nix-shell.XhVtm4/ccPjp9HU.s:740    .text.gps_decode:00000000 gps_decode
+/tmp/nix-shell.XhVtm4/ccPjp9HU.s:817    .text.gps_decode:00000040 $d
+/tmp/nix-shell.XhVtm4/ccPjp9HU.s:902    .bss.gps_buf_idx:00000000 gps_buf_idx
+/tmp/nix-shell.XhVtm4/ccPjp9HU.s:908    .bss.gps_buffer:00000000 gps_buffer
+/tmp/nix-shell.XhVtm4/ccPjp9HU.s:823    .text.HAL_UART_RxCpltCallback:00000000 $t
+/tmp/nix-shell.XhVtm4/ccPjp9HU.s:829    .text.HAL_UART_RxCpltCallback:00000000 HAL_UART_RxCpltCallback
+/tmp/nix-shell.XhVtm4/ccPjp9HU.s:877    .text.HAL_UART_RxCpltCallback:00000028 $d
+/tmp/nix-shell.XhVtm4/ccPjp9HU.s:883    .bss.field_buffer.0:00000000 $d
+/tmp/nix-shell.XhVtm4/ccPjp9HU.s:892    .bss.rx_byte:00000000 $d
+/tmp/nix-shell.XhVtm4/ccPjp9HU.s:894    .bss.gps_huart:00000000 $d
+/tmp/nix-shell.XhVtm4/ccPjp9HU.s:903    .bss.gps_buf_idx:00000000 $d
+/tmp/nix-shell.XhVtm4/ccPjp9HU.s:905    .bss.gps_buffer:00000000 $d
+/tmp/nix-shell.XhVtm4/ccPjp9HU.s:911    .bss.gps_data:00000000 $d
 
 UNDEFINED SYMBOLS
 __aeabi_f2d

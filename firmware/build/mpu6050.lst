@@ -1,4 +1,4 @@
-ARM GAS  /tmp/nix-shell.XhVtm4/ccENt3tm.s 			page 1
+ARM GAS  /tmp/nix-shell.XhVtm4/cciOMoN1.s 			page 1
 
 
    1              		.cpu cortex-m4
@@ -58,7 +58,7 @@ ARM GAS  /tmp/nix-shell.XhVtm4/ccENt3tm.s 			page 1
   46 0006 0023     		movs	r3, #0
   47 0008 8DF81730 		strb	r3, [sp, #23]
   11:Core/Src/mpu6050.c ****     // Wake up
-ARM GAS  /tmp/nix-shell.XhVtm4/ccENt3tm.s 			page 2
+ARM GAS  /tmp/nix-shell.XhVtm4/cciOMoN1.s 			page 2
 
 
   12:Core/Src/mpu6050.c ****     if (HAL_I2C_Mem_Write(dev->i2c, (dev->addr << 1), MPU6050_PWR_MGMT_1, 1, &data, 1, 100) != HAL_
@@ -118,7 +118,7 @@ ARM GAS  /tmp/nix-shell.XhVtm4/ccENt3tm.s 			page 1
   86              		.loc 1 18 5 is_stmt 1 view .LVU13
   18:Core/Src/mpu6050.c ****         return false;
   87              		.loc 1 18 41 is_stmt 0 view .LVU14
-ARM GAS  /tmp/nix-shell.XhVtm4/ccENt3tm.s 			page 3
+ARM GAS  /tmp/nix-shell.XhVtm4/cciOMoN1.s 			page 3
 
 
   88 0036 A188     		ldrh	r1, [r4, #4]
@@ -178,7 +178,7 @@ ARM GAS  /tmp/nix-shell.XhVtm4/ccENt3tm.s 			page 1
  135              		.cfi_offset 4, -12
  136              		.cfi_offset 5, -8
  137              		.cfi_offset 14, -4
-ARM GAS  /tmp/nix-shell.XhVtm4/ccENt3tm.s 			page 4
+ARM GAS  /tmp/nix-shell.XhVtm4/cciOMoN1.s 			page 4
 
 
  138 0002 89B0     		sub	sp, sp, #36
@@ -238,7 +238,7 @@ ARM GAS  /tmp/nix-shell.XhVtm4/ccENt3tm.s 			page 1
   34:Core/Src/mpu6050.c ****     data->accel_z = (int16_t)((mpu_buf[4] << 8) | mpu_buf[5]);
  185              		.loc 1 34 5 is_stmt 1 view .LVU40
  186              		.loc 1 34 39 is_stmt 0 view .LVU41
-ARM GAS  /tmp/nix-shell.XhVtm4/ccENt3tm.s 			page 5
+ARM GAS  /tmp/nix-shell.XhVtm4/cciOMoN1.s 			page 5
 
 
  187 0044 9DF81420 		ldrb	r2, [sp, #20]	@ zero_extendqisi2
@@ -298,7 +298,7 @@ ARM GAS  /tmp/nix-shell.XhVtm4/ccENt3tm.s 			page 1
  236 0094 E380     		strh	r3, [r4, #6]	@ movhi
   40:Core/Src/mpu6050.c ****     data->gyro_y = (int16_t)((mpu_buf[10] << 8) | mpu_buf[11]);
  237              		.loc 1 40 5 is_stmt 1 view .LVU61
-ARM GAS  /tmp/nix-shell.XhVtm4/ccENt3tm.s 			page 6
+ARM GAS  /tmp/nix-shell.XhVtm4/cciOMoN1.s 			page 6
 
 
  238              		.loc 1 40 38 is_stmt 0 view .LVU62
@@ -358,7 +358,7 @@ ARM GAS  /tmp/nix-shell.XhVtm4/ccENt3tm.s 			page 1
  287              		.section	.text.HAL_GPIO_EXTI_Callback,"ax",%progbits
  288              		.align	1
  289              		.global	HAL_GPIO_EXTI_Callback
-ARM GAS  /tmp/nix-shell.XhVtm4/ccENt3tm.s 			page 7
+ARM GAS  /tmp/nix-shell.XhVtm4/cciOMoN1.s 			page 7
 
 
  290              		.syntax unified
@@ -413,19 +413,19 @@ ARM GAS  /tmp/nix-shell.XhVtm4/ccENt3tm.s 			page 1
  330              		.file 6 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_dma.h"
  331              		.file 7 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_i2c.h"
  332              		.file 8 "Core/Inc/mpu6050.h"
-ARM GAS  /tmp/nix-shell.XhVtm4/ccENt3tm.s 			page 8
+ARM GAS  /tmp/nix-shell.XhVtm4/cciOMoN1.s 			page 8
 
 
 DEFINED SYMBOLS
                             *ABS*:00000000 mpu6050.c
-/tmp/nix-shell.XhVtm4/ccENt3tm.s:21     .text.mpu6050_init:00000000 $t
-/tmp/nix-shell.XhVtm4/ccENt3tm.s:27     .text.mpu6050_init:00000000 mpu6050_init
-/tmp/nix-shell.XhVtm4/ccENt3tm.s:118    .text.mpu6050_read_data:00000000 $t
-/tmp/nix-shell.XhVtm4/ccENt3tm.s:124    .text.mpu6050_read_data:00000000 mpu6050_read_data
-/tmp/nix-shell.XhVtm4/ccENt3tm.s:281    .text.mpu6050_read_data:000000c0 $d
-/tmp/nix-shell.XhVtm4/ccENt3tm.s:288    .text.HAL_GPIO_EXTI_Callback:00000000 $t
-/tmp/nix-shell.XhVtm4/ccENt3tm.s:294    .text.HAL_GPIO_EXTI_Callback:00000000 HAL_GPIO_EXTI_Callback
-/tmp/nix-shell.XhVtm4/ccENt3tm.s:320    .text.HAL_GPIO_EXTI_Callback:00000010 $d
+/tmp/nix-shell.XhVtm4/cciOMoN1.s:21     .text.mpu6050_init:00000000 $t
+/tmp/nix-shell.XhVtm4/cciOMoN1.s:27     .text.mpu6050_init:00000000 mpu6050_init
+/tmp/nix-shell.XhVtm4/cciOMoN1.s:118    .text.mpu6050_read_data:00000000 $t
+/tmp/nix-shell.XhVtm4/cciOMoN1.s:124    .text.mpu6050_read_data:00000000 mpu6050_read_data
+/tmp/nix-shell.XhVtm4/cciOMoN1.s:281    .text.mpu6050_read_data:000000c0 $d
+/tmp/nix-shell.XhVtm4/cciOMoN1.s:288    .text.HAL_GPIO_EXTI_Callback:00000000 $t
+/tmp/nix-shell.XhVtm4/cciOMoN1.s:294    .text.HAL_GPIO_EXTI_Callback:00000000 HAL_GPIO_EXTI_Callback
+/tmp/nix-shell.XhVtm4/cciOMoN1.s:320    .text.HAL_GPIO_EXTI_Callback:00000010 $d
 
 UNDEFINED SYMBOLS
 HAL_I2C_Mem_Write
