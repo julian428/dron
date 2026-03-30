@@ -1,0 +1,221 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[polish]{babel}
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{float}
+
+\geometry{margin=2.5cm}
+
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\scriptsize,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2
+}
+
+\lstset{style=mystyle}
+
+\title{Raport z realizacji Etapu 1 projektu: \\ Autonomiczny dron rozpoznawczy}
+\author{Julian Metzger}
+\date{30 marca 2026}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents
+\newpage
+
+\section{Wstęp}
+Niniejszy raport dokumentuje postępy prac nad projektem autonomicznego drona rozpoznawczego w ramach pierwszego etapu harmonogramu (do 30 marca 2026 r.). Etap ten koncentrował się na fundamentach sprzętowych oraz niskopoziomowej warstwie oprogramowania. Wszystkie pliki związane z tym projektem są dostępne na moim repozytorium \href{https://github.com/julian428/dron}{Dron}.
+
+\section{Elektronika i PCB}
+
+\subsection{Projektowanie i zamówienie}
+Zaprojektowano trzy dedykowane moduły PCB, które zostaną zamówione w serwisie \textbf{JLCPCB}, natomiast komponenty elektroniczne zostaną sprowadzone z \textbf{LCSC}.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.3\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{core_pcb_3Drender.png}
+        \caption{Render modułu Core}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.3\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{power_pcb_3Drender.png}
+        \caption{Render modułu Power}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.3\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{sensors_pcb_3Drender.png}
+        \caption{Render modułu Sensors}
+    \end{minipage}
+\end{figure}
+
+\subsection{Monitoring zasilania}
+Do monitorowania stanu naładowania akumulatora LiPo 3S wykorzystano dzielnik napięcia, który obniża napięcie pakietu do poziomu bezpiecznego dla przetwornika ADC mikrokontrolera (poniżej 3.3V).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{vbat_divider_schematic.png}
+    \caption{Schemat dzielnika napięcia baterii}
+\end{figure}
+
+\subsection{Konfiguracja Mikrokontrolera STM32F411}
+Mikrokontroler został skonfigurowany w środowisku STM32CubeMX. Poniżej przedstawiono szczegóły konfiguracji interfejsów:
+
+\begin{itemize}
+    \item \textbf{I2C1 (400kHz)}: Wybrany tryb \textit{Fast Mode}, aby zapewnić wystarczającą przepustowość dla jednoczesnego odczytu z wielu sensorów.
+    \item \textbf{TIM2 (PWM)}: Generowanie sygnałów dla ESC (rozdzielczość 1us dla PWM 1000-2000us).
+    \item \textbf{USART1 (9600 baud)}: Dedykowany dla modułu GPS BN-220.
+    \item \textbf{USART2 (115200 baud)}: Interfejs debugowania w trybie \textbf{half-duplex (tylko TX)}. Pozwala na szybki podgląd parametrów pracy bez zajmowania dodatkowych pinów.
+    \item \textbf{USART6 (420000 baud)}: Dedykowany dla odbiornika RF \textbf{ExpressLRS (ELRS)}. Wysoka prędkość zapewnia niskie opóźnienia w sterowaniu.
+    \item \textbf{ADC1}: Pomiar napięcia akumulatora przez dzielnik.
+    \item \textbf{SPI2 + FATFS}: Obsługa karty microSD.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{stm32_pinconfig_screenshot.png}
+    \caption{Konfiguracja wyprowadzeń mikrokontrolera}
+\end{figure}
+
+\section{Oprogramowanie - Sterowniki}
+
+\subsection{IMU: MPU6050}
+Odpowiedzialny za dostarczanie surowych danych o przyspieszeniu i prędkości kątowej.
+\begin{lstlisting}[language=C]
+bool mpu6050_read_data(mpu6050_t *dev, mpu6050_data_t *data) {
+    uint8_t mpu_buf[14];
+    HAL_I2C_Mem_Read(dev->i2c, (dev->addr << 1), MPU6050_ACCEL_XOUT_H, 1, mpu_buf, 14, 100);
+    data->accel_x = (int16_t)((mpu_buf[0] << 8) | mpu_buf[1]);
+    data->gyro_x = (int16_t)((mpu_buf[8] << 8) | mpu_buf[9]);
+    return true;
+}
+\end{lstlisting}
+
+\subsection{Barometr: BMP280}
+Wykorzystywany do precyzyjnego pomiaru ciśnienia i wyznaczania wysokości względnej.
+Użyłem do tego biblioteki \href{https://github.com/ciastkolog/BMP280_STM32}{BMP280\_STM32}
+
+\subsection{Kompas: QMC5883L}
+Dostarcza danych o ziemskim polu magnetycznym w celu stabilizacji kierunku (Yaw).
+\begin{lstlisting}[language=C]
+bool qmc5883l_read_data(qmc5883l_t *dev, qmc5883l_data_t *data) {
+    uint8_t mag_buf[6];
+    HAL_I2C_Mem_Read(dev->i2c, (dev->addr << 1), QMC5883L_DATA_X_LSB, 1, mag_buf, 6, 100);
+    data->mag_x = (int16_t)((mag_buf[1] << 8) | mag_buf[0]);
+    return true;
+}
+\end{lstlisting}
+
+\subsection{Napęd: ESC}
+Sterowanie silnikami BLDC poprzez sygnały PWM generowane przez timery.
+\begin{lstlisting}[language=C]
+void esc_set_motor(uint8_t motor, uint16_t value) {
+    if (value < 1000) value = 1000;
+    if (value > 2000) value = 2000;
+    switch (motor) {
+        case 1: __HAL_TIM_SET_COMPARE(esc_htim, TIM_CHANNEL_1, value); break;
+        // ...
+    }
+}
+\end{lstlisting}
+
+\subsection{Nawigacja: GPS BN-220}
+Parsowanie komunikatów NMEA przesyłanych przez UART.
+\begin{lstlisting}[language=C]
+static void gps_parse_line(char *line) {
+    if (strncmp(line, "$GPGGA", 6) == 0) {
+        char *lat_str = get_field(line, 2);
+        gps_data.latitude = nmea_to_decimal(atof(lat_str), *get_field(line, 3));
+    }
+}
+\end{lstlisting}
+
+\subsection{Detekcja przeszkód: VL6180X i VL53L5CX}
+Obsługa czujników czasu lotu (ToF). Poniżej odczyt z punktowego wysokościomierza:
+\begin{lstlisting}[language=C]
+uint8_t vl6180x_read_range(vl6180x_t *dev) {
+    write8(dev, VL6180X_SYSRANGE_START, 0x01); // Start ranging
+    while (!(read8(dev, VL6180X_SYSRANGE_RESULT_STATUS) & 0x04)); // Wait
+    return read8(dev, VL6180X_SYSRANGE_RESULT_RANGE_VAL);
+}
+\end{lstlisting}
+Do obsługi czujnika 64 punktowego użyłem biblioteki od ST, \href{https://www.st.com/en/embedded-software/stsw-img023.html}{Ultra Lite Driver (ULD) for VL53L5CX multi-zone sensor}
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{1\textwidth}
+        \includegraphics[width=\textwidth]{flight_controller_breadboard_prototype_labeld.jpg}
+        \caption{Układ na płytkach stykowych testujący działanie sterowników sensorów.}
+    \end{minipage}
+\end{figure}
+
+\section{Konstrukcja mechaniczna}
+
+\subsection{Modularna obudowa}
+Obudowa drona charakteryzuje się modularną konstrukcją, składającą się z 4 identycznych ramion. Każde ramię zbudowane jest z dwóch elementów: \texttt{base} (podstawa) oraz \texttt{hand} (chwyt silnika). Wszystkie elementy zostały wydrukowane z materiału \textbf{PETG}, który zapewnia lepszą odporność na uderzenia i temperaturę niż standardowe PLA.
+
+\subsection{Stabilizacja drgań}
+Elementy \texttt{base} i \texttt{hand} połączone są za pomocą trzech rurek z \textbf{włókna węglowego} o wymiarach 3x80mm. Zastosowano precyzyjną geometrię połączeń w celu eliminacji rezonansów:
+\begin{itemize}
+    \item Dwie górne pałki są ustawione pod kątem \textbf{0.232 rad} względem siebie, co skutecznie stabilizuje drgania boczne.
+    \item Trzecia pałka jest skierowana w dół pod kątem \textbf{0.471 rad}, co zapewnia sztywność w osi pionowej i redukuje drgania góra-dół.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.7\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{drone-skeleton_3Dmodel.png}
+        \caption{Model 3D złożonego szkieletu}
+    \end{minipage}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.45\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{one_hand_assembled.jpg}
+        \caption{Zmontowane pojedyncze ramie}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.45\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{skeleton_assembled.jpg}
+        \caption{Kompletna konstrukcja mechaniczna}
+    \end{minipage}
+\end{figure}
+
+\section{Podsumowanie}
+Etap 1 został zakończony pomyślnie. Wszystkie komponenty zostały zaprojektowane, a prototyp mechaniczny potwierdza słuszność założeń projektowych. W kolejnym etapie skupimy się na testach komunikacji oraz integracji systemów na zmontowanej płytce PCB.
+
+\end{document}
+
