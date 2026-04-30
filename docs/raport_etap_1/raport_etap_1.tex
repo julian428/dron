@@ -94,7 +94,7 @@ Mikrokontroler został skonfigurowany w środowisku STM32CubeMX. Poniżej przeds
     \item \textbf{I2C1 (400kHz)}: Wybrany tryb \textit{Fast Mode}, aby zapewnić wystarczającą przepustowość dla jednoczesnego odczytu z wielu sensorów.
     \item \textbf{TIM2 (PWM)}: Generowanie sygnałów dla ESC (rozdzielczość 1us dla PWM 1000-2000us).
     \item \textbf{USART1 (9600 baud)}: Dedykowany dla modułu GPS BN-220.
-    \item \textbf{USART2 (115200 baud)}: Interfejs debugowania w trybie \textbf{half-duplex (tylko TX)}. Pozwala na szybki podgląd parametrów pracy bez zajmowania dodatkowych pinów.
+    \item \textbf{USART2 (115200 baud)}: Interfejs debugowania i telemetryczny w trybie \textbf{half-duplex (tylko TX)}. Wysyła ustrukturyzowane dane do aplikacji symulującej pilota.
     \item \textbf{USART6 (420000 baud)}: Dedykowany dla odbiornika RF \textbf{ExpressLRS (ELRS)}. Wysoka prędkość zapewnia niskie opóźnienia w sterowaniu.
     \item \textbf{ADC1}: Pomiar napięcia akumulatora przez dzielnik.
     \item \textbf{SPI2 + FATFS}: Obsługa karty microSD.
@@ -121,11 +121,19 @@ bool mpu6050_read_data(mpu6050_t *dev, mpu6050_data_t *data) {
 \end{lstlisting}
 
 \subsection{Barometr: BMP280}
-Wykorzystywany do precyzyjnego pomiaru ciśnienia i wyznaczania wysokości względnej.
-Użyłem do tego biblioteki \href{https://github.com/ciastkolog/BMP280_STM32}{BMP280\_STM32}
+Wykorzystywany do pomiaru ciśnienia i temperatury.
+\begin{lstlisting}[language=C]
+bool bmp280_read_float(BMP280_HandleTypedef *dev, float *temperature, float *pressure, float *humidity) {
+    int32_t adc_P, adc_T;
+    read_data(dev, BMP280_REG_PRESSURE, data, 6);
+    adc_P = (int32_t)((data[0] << 12) | (data[1] << 4) | (data[2] >> 4));
+    adc_T = (int32_t)((data[3] << 12) | (data[4] << 4) | (data[5] >> 4));
+    return true;
+}
+\end{lstlisting}
 
 \subsection{Kompas: QMC5883L}
-Dostarcza danych o ziemskim polu magnetycznym w celu stabilizacji kierunku (Yaw).
+Dostarcza danych o ziemskim polu magnetycznym.
 \begin{lstlisting}[language=C]
 bool qmc5883l_read_data(qmc5883l_t *dev, qmc5883l_data_t *data) {
     uint8_t mag_buf[6];
@@ -136,20 +144,18 @@ bool qmc5883l_read_data(qmc5883l_t *dev, qmc5883l_data_t *data) {
 \end{lstlisting}
 
 \subsection{Napęd: ESC}
-Sterowanie silnikami BLDC poprzez sygnały PWM generowane przez timery.
+Sterowanie silnikami poprzez rejestry CCR timera (PWM).
 \begin{lstlisting}[language=C]
 void esc_set_motor(uint8_t motor, uint16_t value) {
     if (value < 1000) value = 1000;
-    if (value > 2000) value = 2000;
     switch (motor) {
         case 1: __HAL_TIM_SET_COMPARE(esc_htim, TIM_CHANNEL_1, value); break;
-        // ...
     }
 }
 \end{lstlisting}
 
 \subsection{Nawigacja: GPS BN-220}
-Parsowanie komunikatów NMEA przesyłanych przez UART.
+Parsowanie komunikatów NMEA GPGGA i GPRMC.
 \begin{lstlisting}[language=C]
 static void gps_parse_line(char *line) {
     if (strncmp(line, "$GPGGA", 6) == 0) {
@@ -160,43 +166,46 @@ static void gps_parse_line(char *line) {
 \end{lstlisting}
 
 \subsection{Detekcja przeszkód: VL6180X i VL53L5CX}
-Obsługa czujników czasu lotu (ToF). Poniżej odczyt z punktowego wysokościomierza:
+Obsługa czujnika 64-punktowego (matryca 8x8) oraz punktowego wysokościomierza.
 \begin{lstlisting}[language=C]
-uint8_t vl6180x_read_range(vl6180x_t *dev) {
-    write8(dev, VL6180X_SYSRANGE_START, 0x01); // Start ranging
-    while (!(read8(dev, VL6180X_SYSRANGE_RESULT_STATUS) & 0x04)); // Wait
-    return read8(dev, VL6180X_SYSRANGE_RESULT_RANGE_VAL);
-}
+// Odczyt z matrycy VL53L5CX
+vl53l5cx_get_ranging_data(&tof2_config, &tof2_results);
+int16_t dist = tof2_results.distance_mm[target_zone];
 \end{lstlisting}
-Do obsługi czujnika 64 punktowego użyłem biblioteki od ST, \href{https://www.st.com/en/embedded-software/stsw-img023.html}{Ultra Lite Driver (ULD) for VL53L5CX multi-zone sensor}
 
-\begin{figure}[H]
-    \centering
-    \begin{minipage}{1\textwidth}
-        \includegraphics[width=\textwidth]{flight_controller_breadboard_prototype_labeld.jpg}
-        \caption{Układ na płytkach stykowych testujący działanie sterowników sensorów.}
-    \end{minipage}
-\end{figure}
+\section{Telemetria i Symulacja Pilota}
+W celu umożliwienia współpracy z aplikacją komputerową (symulującą pilota), zaimplementowano binarny protokół telemetryczny przesyłany przez USART2 oraz parser protokołu CRSF (ELRS) na USART6.
+
+\begin{lstlisting}[language=C, caption=Struktura pakietu telemetrycznego]
+typedef struct {
+    uint16_t header;     // 0x55AA
+    struct imu_data;     // MPU6050
+    struct mag_data;     // QMC5883L
+    struct baro_data;    // BMP280
+    struct tof_data;     // VL6180X + VL53L5CX (8x8)
+    struct gps_data;     // BN-220
+    struct power_data;   // Battery current
+    struct attitude;     // Roll, Pitch, Yaw (fused)
+    uint8_t checksum;
+} TelemetryPacket;
+\end{lstlisting}
 
 \section{Konstrukcja mechaniczna}
 
 \subsection{Modularna obudowa}
-Obudowa drona charakteryzuje się modularną konstrukcją, składającą się z 4 identycznych ramion. Każde ramię zbudowane jest z dwóch elementów: \texttt{base} (podstawa) oraz \texttt{hand} (chwyt silnika). Wszystkie elementy zostały wydrukowane z materiału \textbf{PETG}, który zapewnia lepszą odporność na uderzenia i temperaturę niż standardowe PLA.
+Obudowa drona charakteryzuje się modularną konstrukcją, składającą się z 4 identycznych ramion. Każde ramię zbudowane jest z dwóch elementów: \texttt{base} (podstawa) oraz \texttt{hand} (chwyt silnika). Wszystkie elementy zostały wydrukowane z materiału \textbf{PETG}.
 
 \subsection{Stabilizacja drgań}
-Elementy \texttt{base} i \texttt{hand} połączone są za pomocą trzech rurek z \textbf{włókna węglowego} o wymiarach 3x80mm. Zastosowano precyzyjną geometrię połączeń w celu eliminacji rezonansów:
+Elementy \texttt{base} i \texttt{hand} połączone są za pomocą trzech rurek z \textbf{włókna węglowego} o wymiarach 3x80mm. Zastosowano precyzyjną geometrię połączeń:
 \begin{itemize}
-    \item Dwie górne pałki są ustawione pod kątem \textbf{0.232 rad} względem siebie, co skutecznie stabilizuje drgania boczne.
-    \item Trzecia pałka jest skierowana w dół pod kątem \textbf{0.471 rad}, co zapewnia sztywność w osi pionowej i redukuje drgania góra-dół.
+    \item Dwie górne pałki są ustawione pod kątem \textbf{0.232 rad} względem siebie (stabilizacja boczna).
+    \item Trzecia pałka skierowana w dół pod kątem \textbf{0.471 rad} (sztywność pionowa).
 \end{itemize}
 
 \begin{figure}[H]
     \centering
-    \begin{minipage}{0.7\textwidth}
-        \centering
-        \includegraphics[width=\textwidth]{drone-skeleton_3Dmodel.png}
-        \caption{Model 3D złożonego szkieletu}
-    \end{minipage}
+    \includegraphics[width=0.6\textwidth]{drone-skeleton_3Dmodel.png}
+    \caption{Model 3D złożonego szkieletu}
 \end{figure}
 
 \begin{figure}[H]
@@ -218,4 +227,3 @@ Elementy \texttt{base} i \texttt{hand} połączone są za pomocą trzech rurek z
 Etap 1 został zakończony pomyślnie. Wszystkie komponenty zostały zaprojektowane, a prototyp mechaniczny potwierdza słuszność założeń projektowych. W kolejnym etapie skupimy się na testach komunikacji oraz integracji systemów na zmontowanej płytce PCB.
 
 \end{document}
-

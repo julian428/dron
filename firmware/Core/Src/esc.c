@@ -33,11 +33,19 @@ float esc_read_current(ADC_HandleTypeDef *hadc) {
     HAL_ADC_Start(hadc);
     if (HAL_ADC_PollForConversion(hadc, 10) == HAL_OK) {
         uint32_t raw = HAL_ADC_GetValue(hadc);
-        // Typical scale: 3.3V / 4096 * scale_factor
-        // Most ESCs have ~20-40A per Volt. 
-        // Using a generic 30A/V factor here.
+        
+        // Convert to voltage (ADC 12-bit, Vref=3.3V)
         float voltage = (float)raw * 3.3f / 4095.0f;
-        return voltage * 30.0f; 
+        
+        // Typical sensor offset is around 0.1V - 0.5V. 
+        // If you see 83A at rest, it means voltage is ~2.7V.
+        // Let's assume a standard scale of 100mV/A and calibrate 
+        // current = (voltage - offset) * scale
+        
+        float current = (voltage - 0.1f) * 20.0f; // Adjusted for small motors 1404
+        
+        if (current < 0) current = 0;
+        return current;
     }
     return 0.0f;
 }

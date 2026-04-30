@@ -25,7 +25,7 @@ lang: pl-PL
     - symulacja pilota RF przez program na komputerze interfejsem UART.
     - Testy komunikacji z sensorami.
     - Testy GPS.
-    - Testy z jednym silnikiem na hamowni.
+    - Testy silnikiów na hamowni.
     - złożenie płytki pcb.
 
 3. Etap 3 (do 30 maja):

@@ -1,4 +1,4 @@
-ARM GAS  /tmp/nix-shell.XhVtm4/ccDLqUly.s 			page 1
+ARM GAS  /tmp/nix-shell.NPCYnw/ccvuzk3y.s 			page 1
 
 
    1              		.cpu cortex-m4
@@ -58,7 +58,7 @@ ARM GAS  /tmp/nix-shell.XhVtm4/ccDLqUly.s 			page 1
   40              		.loc 1 16 8 is_stmt 0 view .LVU4
   41 0006 B1F5FA6F 		cmp	r1, #2000
   42 000a 04D9     		bls	.L2
-ARM GAS  /tmp/nix-shell.XhVtm4/ccDLqUly.s 			page 2
+ARM GAS  /tmp/nix-shell.NPCYnw/ccvuzk3y.s 			page 2
 
 
   43              		.loc 1 16 29 discriminator 1 view .LVU5
@@ -118,7 +118,7 @@ ARM GAS  /tmp/nix-shell.XhVtm4/ccDLqUly.s 			page 1
   86              		.loc 1 19 17 is_stmt 1 view .LVU15
   87 0040 044B     		ldr	r3, .L13
   88 0042 1B68     		ldr	r3, [r3]
-ARM GAS  /tmp/nix-shell.XhVtm4/ccDLqUly.s 			page 3
+ARM GAS  /tmp/nix-shell.NPCYnw/ccvuzk3y.s 			page 3
 
 
   89 0044 1B68     		ldr	r3, [r3]
@@ -178,7 +178,7 @@ ARM GAS  /tmp/nix-shell.XhVtm4/ccDLqUly.s 			page 1
  138 000a E0B2     		uxtb	r0, r4
  139 000c FFF7FEFF 		bl	esc_set_motor
  140              	.LVL6:
-ARM GAS  /tmp/nix-shell.XhVtm4/ccDLqUly.s 			page 4
+ARM GAS  /tmp/nix-shell.NPCYnw/ccvuzk3y.s 			page 4
 
 
   27:Core/Src/esc.c ****     for (int i = 1; i <= 4; i++) {
@@ -238,7 +238,7 @@ ARM GAS  /tmp/nix-shell.XhVtm4/ccDLqUly.s 			page 1
  187              	.LVL10:
    9:Core/Src/esc.c ****     HAL_TIM_PWM_Start(esc_htim, TIM_CHANNEL_4);
  188              		.loc 1 9 5 view .LVU35
-ARM GAS  /tmp/nix-shell.XhVtm4/ccDLqUly.s 			page 5
+ARM GAS  /tmp/nix-shell.NPCYnw/ccvuzk3y.s 			page 5
 
 
  189 0014 0821     		movs	r1, #8
@@ -298,26 +298,34 @@ ARM GAS  /tmp/nix-shell.XhVtm4/ccDLqUly.s 			page 1
  238 000c FFF7FEFF 		bl	HAL_ADC_PollForConversion
  239              	.LVL16:
  240              		.loc 1 34 8 discriminator 1 view .LVU44
-ARM GAS  /tmp/nix-shell.XhVtm4/ccDLqUly.s 			page 6
+ARM GAS  /tmp/nix-shell.NPCYnw/ccvuzk3y.s 			page 6
 
 
- 241 0010 10B1     		cbz	r0, .L27
+ 241 0010 10B1     		cbz	r0, .L29
   35:Core/Src/esc.c ****         uint32_t raw = HAL_ADC_GetValue(hadc);
-  36:Core/Src/esc.c ****         // Typical scale: 3.3V / 4096 * scale_factor
-  37:Core/Src/esc.c ****         // Most ESCs have ~20-40A per Volt. 
-  38:Core/Src/esc.c ****         // Using a generic 30A/V factor here.
-  39:Core/Src/esc.c ****         float voltage = (float)raw * 3.3f / 4095.0f;
-  40:Core/Src/esc.c ****         return voltage * 30.0f; 
-  41:Core/Src/esc.c ****     }
-  42:Core/Src/esc.c ****     return 0.0f;
- 242              		.loc 1 42 12 view .LVU45
- 243 0012 9FED0B0A 		vldr.32	s0, .L28
+  36:Core/Src/esc.c ****         
+  37:Core/Src/esc.c ****         // Convert to voltage (ADC 12-bit, Vref=3.3V)
+  38:Core/Src/esc.c ****         float voltage = (float)raw * 3.3f / 4095.0f;
+  39:Core/Src/esc.c ****         
+  40:Core/Src/esc.c ****         // Typical sensor offset is around 0.1V - 0.5V. 
+  41:Core/Src/esc.c ****         // If you see 83A at rest, it means voltage is ~2.7V.
+  42:Core/Src/esc.c ****         // Let's assume a standard scale of 100mV/A and calibrate 
+  43:Core/Src/esc.c ****         // current = (voltage - offset) * scale
+  44:Core/Src/esc.c ****         
+  45:Core/Src/esc.c ****         float current = (voltage - 0.1f) * 20.0f; // Adjusted for small motors 1404
+  46:Core/Src/esc.c ****         
+  47:Core/Src/esc.c ****         if (current < 0) current = 0;
+  48:Core/Src/esc.c ****         return current;
+  49:Core/Src/esc.c ****     }
+  50:Core/Src/esc.c ****     return 0.0f;
+ 242              		.loc 1 50 12 view .LVU45
+ 243 0012 9FED110A 		vldr.32	s0, .L30
  244              	.L23:
-  43:Core/Src/esc.c **** }
- 245              		.loc 1 43 1 view .LVU46
+  51:Core/Src/esc.c **** }
+ 245              		.loc 1 51 1 view .LVU46
  246 0016 10BD     		pop	{r4, pc}
  247              	.LVL17:
- 248              	.L27:
+ 248              	.L29:
  249              	.LBB3:
   35:Core/Src/esc.c ****         uint32_t raw = HAL_ADC_GetValue(hadc);
  250              		.loc 1 35 9 is_stmt 1 view .LVU47
@@ -328,74 +336,93 @@ ARM GAS  /tmp/nix-shell.XhVtm4/ccDLqUly.s 			page 1
  254              	.LVL18:
  255 001e 07EE900A 		vmov	s15, r0	@ int
  256              	.LVL19:
-  39:Core/Src/esc.c ****         return voltage * 30.0f; 
- 257              		.loc 1 39 9 is_stmt 1 view .LVU49
-  39:Core/Src/esc.c ****         return voltage * 30.0f; 
- 258              		.loc 1 39 25 is_stmt 0 view .LVU50
+  38:Core/Src/esc.c ****         
+ 257              		.loc 1 38 9 is_stmt 1 view .LVU49
+  38:Core/Src/esc.c ****         
+ 258              		.loc 1 38 25 is_stmt 0 view .LVU50
  259 0022 F8EE677A 		vcvt.f32.u32	s15, s15
-  39:Core/Src/esc.c ****         return voltage * 30.0f; 
- 260              		.loc 1 39 36 view .LVU51
- 261 0026 9FED077A 		vldr.32	s14, .L28+4
+  38:Core/Src/esc.c ****         
+ 260              		.loc 1 38 36 view .LVU51
+ 261 0026 9FED0D7A 		vldr.32	s14, .L30+4
  262 002a 67EE877A 		vmul.f32	s15, s15, s14
-  39:Core/Src/esc.c ****         return voltage * 30.0f; 
- 263              		.loc 1 39 15 view .LVU52
- 264 002e 9FED067A 		vldr.32	s14, .L28+8
+  38:Core/Src/esc.c ****         
+ 263              		.loc 1 38 15 view .LVU52
+ 264 002e 9FED0C7A 		vldr.32	s14, .L30+8
  265 0032 87EE870A 		vdiv.f32	s0, s15, s14
  266              	.LVL20:
-  40:Core/Src/esc.c ****     }
- 267              		.loc 1 40 9 is_stmt 1 view .LVU53
-  40:Core/Src/esc.c ****     }
- 268              		.loc 1 40 24 is_stmt 0 view .LVU54
- 269 0036 F3EE0E7A 		vmov.f32	s15, #3.0e+1
- 270 003a 20EE270A 		vmul.f32	s0, s0, s15
+  45:Core/Src/esc.c ****         
+ 267              		.loc 1 45 9 is_stmt 1 view .LVU53
+  45:Core/Src/esc.c ****         
+ 268              		.loc 1 45 34 is_stmt 0 view .LVU54
+ 269 0036 DFED0B7A 		vldr.32	s15, .L30+12
+ 270 003a 30EE670A 		vsub.f32	s0, s0, s15
  271              	.LVL21:
-  40:Core/Src/esc.c ****     }
- 272              		.loc 1 40 24 view .LVU55
- 273 003e EAE7     		b	.L23
- 274              	.L29:
- 275              		.align	2
- 276              	.L28:
- 277 0040 00000000 		.word	0
- 278 0044 33335340 		.word	1079194419
- 279 0048 00F07F45 		.word	1166012416
-ARM GAS  /tmp/nix-shell.XhVtm4/ccDLqUly.s 			page 7
+  45:Core/Src/esc.c ****         
+ARM GAS  /tmp/nix-shell.NPCYnw/ccvuzk3y.s 			page 7
 
 
- 280              	.LBE3:
- 281              		.cfi_endproc
- 282              	.LFE223:
- 284              		.section	.bss.esc_htim,"aw",%nobits
- 285              		.align	2
- 288              	esc_htim:
- 289 0000 00000000 		.space	4
- 290              		.text
- 291              	.Letext0:
- 292              		.file 2 "/nix/store/3y7lyg1ykgxhlb9sa5iy0gb8hnshb302-gcc-arm-embedded-15.2.rel1/arm-none-eabi/incl
- 293              		.file 3 "/nix/store/3y7lyg1ykgxhlb9sa5iy0gb8hnshb302-gcc-arm-embedded-15.2.rel1/arm-none-eabi/incl
- 294              		.file 4 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f411xe.h"
- 295              		.file 5 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f4xx.h"
- 296              		.file 6 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_def.h"
- 297              		.file 7 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_dma.h"
- 298              		.file 8 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_adc.h"
- 299              		.file 9 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim.h"
-ARM GAS  /tmp/nix-shell.XhVtm4/ccDLqUly.s 			page 8
+ 272              		.loc 1 45 15 view .LVU55
+ 273 003e F3EE047A 		vmov.f32	s15, #2.0e+1
+ 274 0042 20EE270A 		vmul.f32	s0, s0, s15
+ 275              	.LVL22:
+  47:Core/Src/esc.c ****         return current;
+ 276              		.loc 1 47 9 is_stmt 1 view .LVU56
+  47:Core/Src/esc.c ****         return current;
+ 277              		.loc 1 47 12 is_stmt 0 view .LVU57
+ 278 0046 B5EEC00A 		vcmpe.f32	s0, #0
+ 279 004a F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 280 004e E2D5     		bpl	.L23
+  47:Core/Src/esc.c ****         return current;
+ 281              		.loc 1 47 34 discriminator 1 view .LVU58
+ 282 0050 9FED010A 		vldr.32	s0, .L30
+ 283              	.LVL23:
+  48:Core/Src/esc.c ****     }
+ 284              		.loc 1 48 9 is_stmt 1 view .LVU59
+  48:Core/Src/esc.c ****     }
+ 285              		.loc 1 48 16 is_stmt 0 view .LVU60
+ 286 0054 DFE7     		b	.L23
+ 287              	.L31:
+ 288 0056 00BF     		.align	2
+ 289              	.L30:
+ 290 0058 00000000 		.word	0
+ 291 005c 33335340 		.word	1079194419
+ 292 0060 00F07F45 		.word	1166012416
+ 293 0064 CDCCCC3D 		.word	1036831949
+ 294              	.LBE3:
+ 295              		.cfi_endproc
+ 296              	.LFE223:
+ 298              		.section	.bss.esc_htim,"aw",%nobits
+ 299              		.align	2
+ 302              	esc_htim:
+ 303 0000 00000000 		.space	4
+ 304              		.text
+ 305              	.Letext0:
+ 306              		.file 2 "/nix/store/3y7lyg1ykgxhlb9sa5iy0gb8hnshb302-gcc-arm-embedded-15.2.rel1/arm-none-eabi/incl
+ 307              		.file 3 "/nix/store/3y7lyg1ykgxhlb9sa5iy0gb8hnshb302-gcc-arm-embedded-15.2.rel1/arm-none-eabi/incl
+ 308              		.file 4 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f411xe.h"
+ 309              		.file 5 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f4xx.h"
+ 310              		.file 6 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_def.h"
+ 311              		.file 7 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_dma.h"
+ 312              		.file 8 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_adc.h"
+ 313              		.file 9 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim.h"
+ARM GAS  /tmp/nix-shell.NPCYnw/ccvuzk3y.s 			page 8
 
 
 DEFINED SYMBOLS
                             *ABS*:00000000 esc.c
-/tmp/nix-shell.XhVtm4/ccDLqUly.s:21     .text.esc_set_motor:00000000 $t
-/tmp/nix-shell.XhVtm4/ccDLqUly.s:27     .text.esc_set_motor:00000000 esc_set_motor
-/tmp/nix-shell.XhVtm4/ccDLqUly.s:104    .text.esc_set_motor:00000054 $d
-/tmp/nix-shell.XhVtm4/ccDLqUly.s:288    .bss.esc_htim:00000000 esc_htim
-/tmp/nix-shell.XhVtm4/ccDLqUly.s:109    .text.esc_stop_all:00000000 $t
-/tmp/nix-shell.XhVtm4/ccDLqUly.s:115    .text.esc_stop_all:00000000 esc_stop_all
-/tmp/nix-shell.XhVtm4/ccDLqUly.s:156    .text.esc_init:00000000 $t
-/tmp/nix-shell.XhVtm4/ccDLqUly.s:162    .text.esc_init:00000000 esc_init
-/tmp/nix-shell.XhVtm4/ccDLqUly.s:206    .text.esc_init:0000002c $d
-/tmp/nix-shell.XhVtm4/ccDLqUly.s:211    .text.esc_read_current:00000000 $t
-/tmp/nix-shell.XhVtm4/ccDLqUly.s:217    .text.esc_read_current:00000000 esc_read_current
-/tmp/nix-shell.XhVtm4/ccDLqUly.s:277    .text.esc_read_current:00000040 $d
-/tmp/nix-shell.XhVtm4/ccDLqUly.s:285    .bss.esc_htim:00000000 $d
+/tmp/nix-shell.NPCYnw/ccvuzk3y.s:21     .text.esc_set_motor:00000000 $t
+/tmp/nix-shell.NPCYnw/ccvuzk3y.s:27     .text.esc_set_motor:00000000 esc_set_motor
+/tmp/nix-shell.NPCYnw/ccvuzk3y.s:104    .text.esc_set_motor:00000054 $d
+/tmp/nix-shell.NPCYnw/ccvuzk3y.s:302    .bss.esc_htim:00000000 esc_htim
+/tmp/nix-shell.NPCYnw/ccvuzk3y.s:109    .text.esc_stop_all:00000000 $t
+/tmp/nix-shell.NPCYnw/ccvuzk3y.s:115    .text.esc_stop_all:00000000 esc_stop_all
+/tmp/nix-shell.NPCYnw/ccvuzk3y.s:156    .text.esc_init:00000000 $t
+/tmp/nix-shell.NPCYnw/ccvuzk3y.s:162    .text.esc_init:00000000 esc_init
+/tmp/nix-shell.NPCYnw/ccvuzk3y.s:206    .text.esc_init:0000002c $d
+/tmp/nix-shell.NPCYnw/ccvuzk3y.s:211    .text.esc_read_current:00000000 $t
+/tmp/nix-shell.NPCYnw/ccvuzk3y.s:217    .text.esc_read_current:00000000 esc_read_current
+/tmp/nix-shell.NPCYnw/ccvuzk3y.s:290    .text.esc_read_current:00000058 $d
+/tmp/nix-shell.NPCYnw/ccvuzk3y.s:299    .bss.esc_htim:00000000 $d
 
 UNDEFINED SYMBOLS
 HAL_TIM_PWM_Start

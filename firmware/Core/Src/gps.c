@@ -9,23 +9,16 @@ static gps_t gps_data;
 static uint8_t gps_buffer[GPS_BUFFER_SIZE];
 static uint8_t gps_buf_idx = 0;
 static UART_HandleTypeDef *gps_huart;
-static uint8_t rx_byte;
+uint8_t gps_rx_byte;
 
 void gps_init(UART_HandleTypeDef *huart) {
     gps_huart = huart;
     memset(&gps_data, 0, sizeof(gps_t));
-    HAL_UART_Receive_IT(gps_huart, &rx_byte, 1);
+    HAL_UART_Receive_IT(gps_huart, &gps_rx_byte, 1);
 }
 
 gps_t* gps_get_data(void) {
     return &gps_data;
-}
-
-void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart) {
-    if (huart->Instance == gps_huart->Instance) {
-        gps_decode(rx_byte);
-        HAL_UART_Receive_IT(gps_huart, &rx_byte, 1);
-    }
 }
 
 static float nmea_to_decimal(float nmea_coord, char direction) {
