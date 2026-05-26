@@ -1,4 +1,4 @@
-ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 1
+ARM GAS  /tmp/nix-shell.Qlgulv/ccZZ93x6.s 			page 1
 
 
    1              		.cpu cortex-m4
@@ -58,7 +58,7 @@ ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 1
   31              		.cfi_startproc
   32              		@ args = 0, pretend = 0, frame = 0
   33              		@ frame_needed = 0, uses_anonymous_args = 0
-ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 2
+ARM GAS  /tmp/nix-shell.Qlgulv/ccZZ93x6.s 			page 2
 
 
   34              		@ link register save eliminated.
@@ -118,7 +118,7 @@ ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 1
   78              		.loc 1 35 45 is_stmt 1 view .LVU23
   79              		.loc 1 35 57 is_stmt 0 view .LVU24
   80 002c 094A     		ldr	r2, .L2+32
-ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 3
+ARM GAS  /tmp/nix-shell.Qlgulv/ccZZ93x6.s 			page 3
 
 
   81 002e 1360     		str	r3, [r2]	@ float
@@ -178,7 +178,7 @@ ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 1
   41:Core/Src/sensor_fusion.c **** 
   42:Core/Src/sensor_fusion.c ****     for (int i = 0; i < samples; i++) {
  132              		.loc 1 42 5 view .LVU30
-ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 4
+ARM GAS  /tmp/nix-shell.Qlgulv/ccZZ93x6.s 			page 4
 
 
  133              	.LBB2:
@@ -238,7 +238,7 @@ ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 1
  175              		.loc 1 48 27 is_stmt 0 view .LVU48
  176 0030 BDF90830 		ldrsh	r3, [sp, #8]
  177              		.loc 1 48 20 view .LVU49
-ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 5
+ARM GAS  /tmp/nix-shell.Qlgulv/ccZZ93x6.s 			page 5
 
 
  178 0034 9844     		add	r8, r8, r3
@@ -298,7 +298,7 @@ ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 1
  223              		.loc 1 55 35 view .LVU67
  224 007a C7EE276A 		vdiv.f32	s13, s14, s15
  225              		.loc 1 55 19 view .LVU68
-ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 6
+ARM GAS  /tmp/nix-shell.Qlgulv/ccZZ93x6.s 			page 6
 
 
  226 007e 054B     		ldr	r3, .L10+8
@@ -358,7 +358,7 @@ ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 1
  277              		.align	1
  278              		.global	sensor_fusion_update_attitude
  279              		.syntax unified
-ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 7
+ARM GAS  /tmp/nix-shell.Qlgulv/ccZZ93x6.s 			page 7
 
 
  280              		.thumb
@@ -418,7 +418,7 @@ ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 1
   65:Core/Src/sensor_fusion.c ****     float ay = (float)imu->accel_y / ACCEL_SCALE;
  332              		.loc 1 65 5 is_stmt 1 view .LVU82
  333              		.loc 1 65 26 is_stmt 0 view .LVU83
-ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 8
+ARM GAS  /tmp/nix-shell.Qlgulv/ccZZ93x6.s 			page 8
 
 
  334 0020 B0F90230 		ldrsh	r3, [r0, #2]
@@ -478,7 +478,7 @@ ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 1
  383              		.loc 1 70 28 is_stmt 0 view .LVU103
  384 0084 B0F90A30 		ldrsh	r3, [r0, #10]
  385 0088 07EE903A 		vmov	s15, r3	@ int
-ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 9
+ARM GAS  /tmp/nix-shell.Qlgulv/ccZZ93x6.s 			page 9
 
 
  386              		.loc 1 70 18 view .LVU104
@@ -538,7 +538,7 @@ ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 1
  426              		.loc 1 84 7 is_stmt 0 view .LVU124
  427 00c6 002B     		cmp	r3, #0
  428 00c8 40F08280 		bne	.L15
-ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 10
+ARM GAS  /tmp/nix-shell.Qlgulv/ccZZ93x6.s 			page 10
 
 
  429              		.loc 1 84 21 discriminator 1 view .LVU125
@@ -598,7 +598,7 @@ ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 1
   93:Core/Src/sensor_fusion.c ****             // Estimated direction of gravity
   94:Core/Src/sensor_fusion.c ****             halfvx = q1 * q3 - q0 * q2;
  475              		.loc 1 94 13 is_stmt 1 view .LVU143
-ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 11
+ARM GAS  /tmp/nix-shell.Qlgulv/ccZZ93x6.s 			page 11
 
 
  476              		.loc 1 94 25 is_stmt 0 view .LVU144
@@ -658,7 +658,7 @@ ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 1
  524              	.LVL34:
  525              		.loc 1 100 20 view .LVU163
  526 0170 30EE670A 		vsub.f32	s0, s0, s15
-ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 12
+ARM GAS  /tmp/nix-shell.Qlgulv/ccZZ93x6.s 			page 12
 
 
  527              	.LVL35:
@@ -718,7 +718,7 @@ ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 1
  561              		.loc 1 120 16 is_stmt 0 view .LVU180
  562 0196 7DEE88DA 		vadd.f32	s27, s27, s16
  563              	.LVL41:
-ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 13
+ARM GAS  /tmp/nix-shell.Qlgulv/ccZZ93x6.s 			page 13
 
 
  564              		.loc 1 120 16 view .LVU181
@@ -778,7 +778,7 @@ ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 1
  611 01fc CDED044A 		vstr.32	s9, [sp, #16]
  612              	.LVL47:
  128:Core/Src/sensor_fusion.c **** 
-ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 14
+ARM GAS  /tmp/nix-shell.Qlgulv/ccZZ93x6.s 			page 14
 
 
  129:Core/Src/sensor_fusion.c ****         // Normalise magnetometer
@@ -838,7 +838,7 @@ ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 1
  657 023e 93ED008A 		vldr.32	s16, [r3]
  658              		.loc 1 138 14 view .LVU214
  659 0242 67EE88FA 		vmul.f32	s31, s15, s16
-ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 15
+ARM GAS  /tmp/nix-shell.Qlgulv/ccZZ93x6.s 			page 15
 
 
  660              	.LVL55:
@@ -898,7 +898,7 @@ ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 1
  704 027c 2DEE0B6A 		vmul.f32	s12, s26, s22
  705              		.loc 1 148 48 view .LVU236
  706 0280 37EE067A 		vadd.f32	s14, s14, s12
-ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 16
+ARM GAS  /tmp/nix-shell.Qlgulv/ccZZ93x6.s 			page 16
 
 
  707              		.loc 1 148 82 view .LVU237
@@ -958,7 +958,7 @@ ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 1
  759              		.loc 1 150 12 discriminator 1 view .LVU257
  760 02e0 FFF7FEFF 		bl	__aeabi_d2f
  761              	.LVL73:
-ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 17
+ARM GAS  /tmp/nix-shell.Qlgulv/ccZZ93x6.s 			page 17
 
 
  762 02e4 07EE100A 		vmov	s14, r0
@@ -1018,7 +1018,7 @@ ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 1
  808              		.loc 1 158 42 view .LVU279
  809 0328 28EE276A 		vmul.f32	s12, s16, s15
  810              		.loc 1 158 16 view .LVU280
-ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 18
+ARM GAS  /tmp/nix-shell.Qlgulv/ccZZ93x6.s 			page 18
 
 
  811 032c 3DEE06DA 		vadd.f32	s26, s26, s12
@@ -1078,7 +1078,7 @@ ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 1
  164:Core/Src/sensor_fusion.c ****         halfez = (ax * halfvy - ay * halfvx) + (mx * halfwy - my * halfwx);
  860              		.loc 1 164 9 is_stmt 1 view .LVU301
  861              		.loc 1 164 22 is_stmt 0 view .LVU302
-ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 19
+ARM GAS  /tmp/nix-shell.Qlgulv/ccZZ93x6.s 			page 19
 
 
  862 0384 28EE258A 		vmul.f32	s16, s16, s11
@@ -1138,7 +1138,7 @@ ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 1
  898              		.loc 1 182 9 is_stmt 1 view .LVU318
  899              		.loc 1 182 12 is_stmt 0 view .LVU319
  900 03b2 79EEA79A 		vadd.f32	s19, s19, s15
-ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 20
+ARM GAS  /tmp/nix-shell.Qlgulv/ccZZ93x6.s 			page 20
 
 
  901              	.LVL95:
@@ -1198,7 +1198,7 @@ ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 1
  944 03ec 37EE667A 		vsub.f32	s14, s14, s13
  945              		.loc 1 193 36 view .LVU339
  946 03f0 4F4C     		ldr	r4, .L21+12
-ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 21
+ARM GAS  /tmp/nix-shell.Qlgulv/ccZZ93x6.s 			page 21
 
 
  947 03f2 94ED000A 		vldr.32	s0, [r4]
@@ -1258,7 +1258,7 @@ ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 1
  998 0456 84ED000A 		vstr.32	s0, [r4]
  197:Core/Src/sensor_fusion.c **** 
  198:Core/Src/sensor_fusion.c ****     // Normalise quaternion
-ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 22
+ARM GAS  /tmp/nix-shell.Qlgulv/ccZZ93x6.s 			page 22
 
 
  199:Core/Src/sensor_fusion.c ****     recipNorm = invSqrt(q0 * q0 + q1 * q1 + q2 * q2 + q3 * q3);
@@ -1318,7 +1318,7 @@ ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 1
  1045 04b6 78EEE00A 		vsub.f32	s1, s17, s1
  1046              		.loc 1 206 69 view .LVU384
  1047 04ba 2AEE0ABA 		vmul.f32	s22, s20, s20
-ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 23
+ARM GAS  /tmp/nix-shell.Qlgulv/ccZZ93x6.s 			page 23
 
 
  1048              		.loc 1 206 30 view .LVU385
@@ -1378,7 +1378,7 @@ ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 1
  1099              	.LCFI8:
  1100              		.cfi_restore 94
  1101              		.cfi_restore 95
-ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 24
+ARM GAS  /tmp/nix-shell.Qlgulv/ccZZ93x6.s 			page 24
 
 
  1102              		.cfi_restore 92
@@ -1438,7 +1438,7 @@ ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 1
  1155 0004 07CA     		ldm	r2, {r0, r1, r2}
  1156              	.LVL113:
  1157              		.loc 1 212 15 view .LVU409
-ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 25
+ARM GAS  /tmp/nix-shell.Qlgulv/ccZZ93x6.s 			page 25
 
 
  1158 0006 83E80700 		stm	r3, {r0, r1, r2}
@@ -1498,7 +1498,7 @@ ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 1
  229:Core/Src/sensor_fusion.c ****     if (tof_dist > 0 && tof_dist < 2000.0f) { // TOF valid up to 2m
  1198              		.loc 1 229 5 view .LVU419
  1199              		.loc 1 229 8 is_stmt 0 view .LVU420
-ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 26
+ARM GAS  /tmp/nix-shell.Qlgulv/ccZZ93x6.s 			page 26
 
 
  1200 0018 F5EEC00A 		vcmpe.f32	s1, #0
@@ -1558,7 +1558,7 @@ ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 1
  242:Core/Src/sensor_fusion.c ****     internal_altitude.vertical_velocity += beta * (measured_alt - internal_altitude.altitude);
  1242              		.loc 1 242 5 is_stmt 1 view .LVU436
  1243              		.loc 1 242 65 is_stmt 0 view .LVU437
-ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 27
+ARM GAS  /tmp/nix-shell.Qlgulv/ccZZ93x6.s 			page 27
 
 
  1244 006e 30EE670A 		vsub.f32	s0, s0, s15
@@ -1618,7 +1618,7 @@ ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 1
  1295 000e 00BF     		.align	2
  1296              	.L35:
  1297 0010 00000000 		.word	internal_altitude
-ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 28
+ARM GAS  /tmp/nix-shell.Qlgulv/ccZZ93x6.s 			page 28
 
 
  1298              		.cfi_endproc
@@ -1678,7 +1678,7 @@ ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 1
  1374              	.Letext0:
  1375              		.file 2 "/nix/store/3y7lyg1ykgxhlb9sa5iy0gb8hnshb302-gcc-arm-embedded-15.2.rel1/arm-none-eabi/incl
  1376              		.file 3 "/nix/store/3y7lyg1ykgxhlb9sa5iy0gb8hnshb302-gcc-arm-embedded-15.2.rel1/arm-none-eabi/incl
-ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 29
+ARM GAS  /tmp/nix-shell.Qlgulv/ccZZ93x6.s 			page 29
 
 
  1377              		.file 4 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f411xe.h"
@@ -1690,57 +1690,57 @@ ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 1
  1383              		.file 10 "Core/Inc/sensor_fusion.h"
  1384              		.file 11 "/nix/store/3y7lyg1ykgxhlb9sa5iy0gb8hnshb302-gcc-arm-embedded-15.2.rel1/arm-none-eabi/inc
  1385              		.file 12 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h"
-ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 30
+ARM GAS  /tmp/nix-shell.Qlgulv/ccZZ93x6.s 			page 30
 
 
 DEFINED SYMBOLS
                             *ABS*:00000000 sensor_fusion.c
-/tmp/nix-shell.bHoZUY/ccpewU2s.s:21     .text.sensor_fusion_init:00000000 $t
-/tmp/nix-shell.bHoZUY/ccpewU2s.s:27     .text.sensor_fusion_init:00000000 sensor_fusion_init
-/tmp/nix-shell.bHoZUY/ccpewU2s.s:87     .text.sensor_fusion_init:00000034 $d
-/tmp/nix-shell.bHoZUY/ccpewU2s.s:1329   .bss.internal_attitude:00000000 internal_attitude
-/tmp/nix-shell.bHoZUY/ccpewU2s.s:1323   .bss.internal_altitude:00000000 internal_altitude
-/tmp/nix-shell.bHoZUY/ccpewU2s.s:1371   .data.q0:00000000 q0
-/tmp/nix-shell.bHoZUY/ccpewU2s.s:1365   .bss.q1:00000000 q1
-/tmp/nix-shell.bHoZUY/ccpewU2s.s:1359   .bss.q2:00000000 q2
-/tmp/nix-shell.bHoZUY/ccpewU2s.s:1353   .bss.q3:00000000 q3
-/tmp/nix-shell.bHoZUY/ccpewU2s.s:1347   .bss.integralFBx:00000000 integralFBx
-/tmp/nix-shell.bHoZUY/ccpewU2s.s:1341   .bss.integralFBy:00000000 integralFBy
-/tmp/nix-shell.bHoZUY/ccpewU2s.s:1335   .bss.integralFBz:00000000 integralFBz
-/tmp/nix-shell.bHoZUY/ccpewU2s.s:100    .text.sensor_fusion_calibrate_gyro:00000000 $t
-/tmp/nix-shell.bHoZUY/ccpewU2s.s:106    .text.sensor_fusion_calibrate_gyro:00000000 sensor_fusion_calibrate_gyro
-/tmp/nix-shell.bHoZUY/ccpewU2s.s:239    .text.sensor_fusion_calibrate_gyro:0000008c $d
-/tmp/nix-shell.bHoZUY/ccpewU2s.s:1317   .bss.gyro_offset_x:00000000 gyro_offset_x
-/tmp/nix-shell.bHoZUY/ccpewU2s.s:1311   .bss.gyro_offset_y:00000000 gyro_offset_y
-/tmp/nix-shell.bHoZUY/ccpewU2s.s:1305   .bss.gyro_offset_z:00000000 gyro_offset_z
-/tmp/nix-shell.bHoZUY/ccpewU2s.s:246    .text.invSqrt:00000000 $t
-/tmp/nix-shell.bHoZUY/ccpewU2s.s:252    .text.invSqrt:00000000 invSqrt
-/tmp/nix-shell.bHoZUY/ccpewU2s.s:277    .text.sensor_fusion_update_attitude:00000000 $t
-/tmp/nix-shell.bHoZUY/ccpewU2s.s:283    .text.sensor_fusion_update_attitude:00000000 sensor_fusion_update_attitude
-/tmp/nix-shell.bHoZUY/ccpewU2s.s:569    .text.sensor_fusion_update_attitude:0000019c $d
-/tmp/nix-shell.bHoZUY/ccpewU2s.s:586    .text.sensor_fusion_update_attitude:000001d0 $t
-/tmp/nix-shell.bHoZUY/ccpewU2s.s:1123   .text.sensor_fusion_update_attitude:00000524 $d
-/tmp/nix-shell.bHoZUY/ccpewU2s.s:1136   .text.sensor_fusion_get_attitude:00000000 $t
-/tmp/nix-shell.bHoZUY/ccpewU2s.s:1142   .text.sensor_fusion_get_attitude:00000000 sensor_fusion_get_attitude
-/tmp/nix-shell.bHoZUY/ccpewU2s.s:1164   .text.sensor_fusion_get_attitude:0000000c $d
-/tmp/nix-shell.bHoZUY/ccpewU2s.s:1169   .text.sensor_fusion_update_altitude:00000000 $t
-/tmp/nix-shell.bHoZUY/ccpewU2s.s:1175   .text.sensor_fusion_update_altitude:00000000 sensor_fusion_update_altitude
-/tmp/nix-shell.bHoZUY/ccpewU2s.s:1257   .text.sensor_fusion_update_altitude:00000084 $d
-/tmp/nix-shell.bHoZUY/ccpewU2s.s:1269   .text.sensor_fusion_get_altitude:00000000 $t
-/tmp/nix-shell.bHoZUY/ccpewU2s.s:1275   .text.sensor_fusion_get_altitude:00000000 sensor_fusion_get_altitude
-/tmp/nix-shell.bHoZUY/ccpewU2s.s:1297   .text.sensor_fusion_get_altitude:00000010 $d
-/tmp/nix-shell.bHoZUY/ccpewU2s.s:1302   .bss.gyro_offset_z:00000000 $d
-/tmp/nix-shell.bHoZUY/ccpewU2s.s:1308   .bss.gyro_offset_y:00000000 $d
-/tmp/nix-shell.bHoZUY/ccpewU2s.s:1314   .bss.gyro_offset_x:00000000 $d
-/tmp/nix-shell.bHoZUY/ccpewU2s.s:1320   .bss.internal_altitude:00000000 $d
-/tmp/nix-shell.bHoZUY/ccpewU2s.s:1326   .bss.internal_attitude:00000000 $d
-/tmp/nix-shell.bHoZUY/ccpewU2s.s:1332   .bss.integralFBz:00000000 $d
-/tmp/nix-shell.bHoZUY/ccpewU2s.s:1338   .bss.integralFBy:00000000 $d
-/tmp/nix-shell.bHoZUY/ccpewU2s.s:1344   .bss.integralFBx:00000000 $d
-/tmp/nix-shell.bHoZUY/ccpewU2s.s:1350   .bss.q3:00000000 $d
-/tmp/nix-shell.bHoZUY/ccpewU2s.s:1356   .bss.q2:00000000 $d
-/tmp/nix-shell.bHoZUY/ccpewU2s.s:1362   .bss.q1:00000000 $d
-/tmp/nix-shell.bHoZUY/ccpewU2s.s:1368   .data.q0:00000000 $d
+/tmp/nix-shell.Qlgulv/ccZZ93x6.s:21     .text.sensor_fusion_init:00000000 $t
+/tmp/nix-shell.Qlgulv/ccZZ93x6.s:27     .text.sensor_fusion_init:00000000 sensor_fusion_init
+/tmp/nix-shell.Qlgulv/ccZZ93x6.s:87     .text.sensor_fusion_init:00000034 $d
+/tmp/nix-shell.Qlgulv/ccZZ93x6.s:1329   .bss.internal_attitude:00000000 internal_attitude
+/tmp/nix-shell.Qlgulv/ccZZ93x6.s:1323   .bss.internal_altitude:00000000 internal_altitude
+/tmp/nix-shell.Qlgulv/ccZZ93x6.s:1371   .data.q0:00000000 q0
+/tmp/nix-shell.Qlgulv/ccZZ93x6.s:1365   .bss.q1:00000000 q1
+/tmp/nix-shell.Qlgulv/ccZZ93x6.s:1359   .bss.q2:00000000 q2
+/tmp/nix-shell.Qlgulv/ccZZ93x6.s:1353   .bss.q3:00000000 q3
+/tmp/nix-shell.Qlgulv/ccZZ93x6.s:1347   .bss.integralFBx:00000000 integralFBx
+/tmp/nix-shell.Qlgulv/ccZZ93x6.s:1341   .bss.integralFBy:00000000 integralFBy
+/tmp/nix-shell.Qlgulv/ccZZ93x6.s:1335   .bss.integralFBz:00000000 integralFBz
+/tmp/nix-shell.Qlgulv/ccZZ93x6.s:100    .text.sensor_fusion_calibrate_gyro:00000000 $t
+/tmp/nix-shell.Qlgulv/ccZZ93x6.s:106    .text.sensor_fusion_calibrate_gyro:00000000 sensor_fusion_calibrate_gyro
+/tmp/nix-shell.Qlgulv/ccZZ93x6.s:239    .text.sensor_fusion_calibrate_gyro:0000008c $d
+/tmp/nix-shell.Qlgulv/ccZZ93x6.s:1317   .bss.gyro_offset_x:00000000 gyro_offset_x
+/tmp/nix-shell.Qlgulv/ccZZ93x6.s:1311   .bss.gyro_offset_y:00000000 gyro_offset_y
+/tmp/nix-shell.Qlgulv/ccZZ93x6.s:1305   .bss.gyro_offset_z:00000000 gyro_offset_z
+/tmp/nix-shell.Qlgulv/ccZZ93x6.s:246    .text.invSqrt:00000000 $t
+/tmp/nix-shell.Qlgulv/ccZZ93x6.s:252    .text.invSqrt:00000000 invSqrt
+/tmp/nix-shell.Qlgulv/ccZZ93x6.s:277    .text.sensor_fusion_update_attitude:00000000 $t
+/tmp/nix-shell.Qlgulv/ccZZ93x6.s:283    .text.sensor_fusion_update_attitude:00000000 sensor_fusion_update_attitude
+/tmp/nix-shell.Qlgulv/ccZZ93x6.s:569    .text.sensor_fusion_update_attitude:0000019c $d
+/tmp/nix-shell.Qlgulv/ccZZ93x6.s:586    .text.sensor_fusion_update_attitude:000001d0 $t
+/tmp/nix-shell.Qlgulv/ccZZ93x6.s:1123   .text.sensor_fusion_update_attitude:00000524 $d
+/tmp/nix-shell.Qlgulv/ccZZ93x6.s:1136   .text.sensor_fusion_get_attitude:00000000 $t
+/tmp/nix-shell.Qlgulv/ccZZ93x6.s:1142   .text.sensor_fusion_get_attitude:00000000 sensor_fusion_get_attitude
+/tmp/nix-shell.Qlgulv/ccZZ93x6.s:1164   .text.sensor_fusion_get_attitude:0000000c $d
+/tmp/nix-shell.Qlgulv/ccZZ93x6.s:1169   .text.sensor_fusion_update_altitude:00000000 $t
+/tmp/nix-shell.Qlgulv/ccZZ93x6.s:1175   .text.sensor_fusion_update_altitude:00000000 sensor_fusion_update_altitude
+/tmp/nix-shell.Qlgulv/ccZZ93x6.s:1257   .text.sensor_fusion_update_altitude:00000084 $d
+/tmp/nix-shell.Qlgulv/ccZZ93x6.s:1269   .text.sensor_fusion_get_altitude:00000000 $t
+/tmp/nix-shell.Qlgulv/ccZZ93x6.s:1275   .text.sensor_fusion_get_altitude:00000000 sensor_fusion_get_altitude
+/tmp/nix-shell.Qlgulv/ccZZ93x6.s:1297   .text.sensor_fusion_get_altitude:00000010 $d
+/tmp/nix-shell.Qlgulv/ccZZ93x6.s:1302   .bss.gyro_offset_z:00000000 $d
+/tmp/nix-shell.Qlgulv/ccZZ93x6.s:1308   .bss.gyro_offset_y:00000000 $d
+/tmp/nix-shell.Qlgulv/ccZZ93x6.s:1314   .bss.gyro_offset_x:00000000 $d
+/tmp/nix-shell.Qlgulv/ccZZ93x6.s:1320   .bss.internal_altitude:00000000 $d
+/tmp/nix-shell.Qlgulv/ccZZ93x6.s:1326   .bss.internal_attitude:00000000 $d
+/tmp/nix-shell.Qlgulv/ccZZ93x6.s:1332   .bss.integralFBz:00000000 $d
+/tmp/nix-shell.Qlgulv/ccZZ93x6.s:1338   .bss.integralFBy:00000000 $d
+/tmp/nix-shell.Qlgulv/ccZZ93x6.s:1344   .bss.integralFBx:00000000 $d
+/tmp/nix-shell.Qlgulv/ccZZ93x6.s:1350   .bss.q3:00000000 $d
+/tmp/nix-shell.Qlgulv/ccZZ93x6.s:1356   .bss.q2:00000000 $d
+/tmp/nix-shell.Qlgulv/ccZZ93x6.s:1362   .bss.q1:00000000 $d
+/tmp/nix-shell.Qlgulv/ccZZ93x6.s:1368   .data.q0:00000000 $d
 
 UNDEFINED SYMBOLS
 HAL_Delay
@@ -1750,7 +1750,7 @@ __aeabi_f2d
 sqrt
 __aeabi_d2f
 atan2f
-ARM GAS  /tmp/nix-shell.bHoZUY/ccpewU2s.s 			page 31
+ARM GAS  /tmp/nix-shell.Qlgulv/ccZZ93x6.s 			page 31
 
 
 asinf

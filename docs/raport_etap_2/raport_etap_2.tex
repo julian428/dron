@@ -1,0 +1,368 @@
+\documentclass[12pt,a4paper]{article}
+
+% --- Pakiety językowe i kodowanie ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[polish]{babel}
+\usepackage{lmodern}
+
+% --- Pakiety graficzne i układu ---
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{amsmath}
+\usepackage{listings}
+\usepackage{xcolor}
+
+% --- Ustawienia marginesów ---
+\geometry{margin=2.5cm}
+
+% --- Metadane dokumentu ---
+\title{Raport z realizacji Etapu 2 projektu:\\ \textbf{Autonomiczny dron rozpoznawczy}}
+\author{Julian Metzger}
+\date{Kwiecień 2026}
+
+\begin{document}
+
+\maketitle
+
+\section{Cel i założenia Etapu 2}
+Głównym celem drugiego etapu projektu była fizyczna integracja zaprojektowanych modułów elektronicznych oraz empiryczna weryfikacja zespołu napędowego. Założenia obejmowały:
+\begin{enumerate}
+    \item Złożenie płytki PCB (montaż komponentów SMD oraz THT).
+    \item Testy komunikacji z sensorami i modułuem GPS.
+    \item Symulację pilota RF przez program komputerowy (rozszerzoną o telemetrię).
+    \item Kompleksowe testy napędu na hamowni (z uwzględnieniem różnych śmigieł).
+\end{enumerate}
+
+\section{Integracja elektroniki i montaż}
+\subsection{Złożenie modułów PCB i integracja systemu}
+W ramach etapu zmontowano trzy dedykowane moduły PCB (Core, Power, Sensors).
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{2/MCU-T.jpg}
+        \caption{Góra płytki PCB}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{2/MCU-B.jpg}
+        \caption{Dół płytki PCB}
+    \end{subfigure}
+    \caption{Złożony moduł Core}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{2/PWR-T.jpg}
+        \caption{Góra płytki PCB}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{2/PWR-B.jpg}
+        \caption{Dół płytki PCB}
+    \end{subfigure}
+    \caption{Złożony moduł Power}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{2/SNS-T.jpg}
+        \caption{Góra płytki PCB}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{2/SNS-B.jpg}
+        \caption{Dół płytki PCB}
+    \end{subfigure}
+    \caption{Złożony moduł Sensors}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{2/connected.jpg}
+    \caption{Połączone moduły z sensorami TOF oraz GPS}
+    \label{fig:placeholder}
+\end{figure}
+
+\newpage
+
+\section{Symulacja sterowania i dwukierunkowa komunikacja}
+Zaimplementowano autorski program symulacyjny; architektura opiera się na dwóch oddzielnych interfejsach UART, co pozwala na bezkolizyjne rozdzielenie strumienia sterowania od akwizycji danych.
+
+\subsection{Symulacja protokołu CRSF (ExpressLRS)}
+Odbiornik w mikrokontrolerze naśladuje fizyczny link ExpressLRS, opierając się na protokole \textbf{CRSF (Crossfire)} działającym z prędkością 420 000 bps. Proces sterowania przebiega w następujących krokach:
+\begin{itemize}
+    \item \textbf{Aplikacja (Python):} Przechwytuje ruchy wirtualnych joysticków i suwaków z interfejsu graficznego.
+    \item \textbf{Pakowanie danych:} Wartości kanałów są skalowane i pakowane w specyficzne dla CRSF \textbf{11-bitowe ramki}.
+    \item \textbf{Wysyłanie:} Kompletny pakiet (wraz z nagłówkiem i sumą kontrolną CRC-8) trafia do drona z częstotliwością 50 Hz.
+    \item \textbf{Odbiór (STM32):} Mikrokontroler odbiera ramkę przez przerwania sprzętowe, po czym dekoduje przesunięcia bitowe z powrotem na precyzyjne sygnały sterujące (\textit{Roll, Pitch, Yaw, Throttle}).
+\end{itemize}
+
+Poniższy fragment kodu w języku Python obrazuje proces pakowania kanałów do nietypowego formatu 11-bitowego, co jest rdzeniem protokołu CRSF:
+
+\begin{lstlisting}[language=Python, frame=single, caption=Algorytm pakowania kanałów CRSF (Python), label=lst:crsf]
+def pack_crsf_channels(channels):
+    def scale(v): return int((v-1000) * (1811-172) / 1000+172)
+    bits = 0; bit_count = 0; buffer = bytearray()
+    
+    for i in range(16):
+        val = scale(channels[i]) if i < len(channels) else 992
+        bits |= (val << bit_count)
+        bit_count += 11
+        
+        while bit_count >= 8:
+            buffer.append(bits & 0xFF)
+            bits >>= 8
+            bit_count -= 8
+    return buffer
+\end{lstlisting}
+
+\newpage
+
+\subsection{Akwizycja telemetrii (UART Simplex)}
+Aby optymalnie oceniać parametry lotu, mikrokontroler agreguje dane ze wszystkich 8 czujników, w tym:
+\begin{itemize}
+    \item Surowe dane 9DoF z czujników IMU i magnetometru.
+    \item Parametry środowiskowe (temperatura oraz ciśnienie z BMP280).
+    \item 65-punktową macierz odległości z czujników ToF (VL6180X oraz VL53L5CX).
+    \item Napięcie (V) i natężenie prądu (A) pobieranego przez silniki.
+\end{itemize}
+
+Wszystkie te informacje kompilowane są do spakowanej struktury języka C. Dyrektywa \texttt{\#pragma pack(push, 1)} gwarantuje brak ukrytych paddingów (pustych bajtów) w pamięci, co minimalizuje narzut na transmisję:
+
+\begin{lstlisting}[language=C, frame=single, caption=Struktura pakietu telemetrycznego (C), label=lst:telemetry]
+#pragma pack(push, 1)
+typedef struct {
+    uint16_t header;
+    int16_t ax, ay, az, gx, gy, gz, mx, my, mz;
+    float temp, press, baro_alt;
+    uint16_t range1;
+    int16_t range2[64]; // Macierz mapowania ToF 8x8
+    float lat, lon, gps_alt;
+    uint8_t fix, sats;
+    float current, vbat;
+    float roll, pitch, yaw, fuse_alt, vvel;
+    uint16_t rc[16], motors[4];
+    uint8_t sd_status, gpio_ints, i2c_cnt;
+    uint8_t i2c_list[15], sensor_status, mpu_qmc_id[2];
+    uint8_t checksum;
+} TelemetryPacket;
+#pragma pack(pop)
+\end{lstlisting}
+
+Do fizycznej transmisji tych wrażliwych danych wykorzystano interfejs \texttt{USART2} (115 200 bps) pracujący w architekturze \textbf{Simplexu} (aktywna tylko linia TX po stronie STM32).
+\begin{itemize}
+    \item \textbf{Mikrokontroler STM32} wyłącznie "wypycha" informacje w przestrzeń, nie czekając na jakiekolwiek potwierdzenie. Drastycznie odciąża to główną pętlę programu.
+    \item \textbf{Aplikacja} otwiera asynchroniczny wątek pobierający blokowo bufory, wyszukuje preambułę (\texttt{0xAA55}) i rozpakowuje dane do czytelnego interfejsu.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{2/simulator.png}
+    \caption{Interfejs autorskiego programu: po lewej wirtualne manipulatory CRSF, po prawej zdekodowany strumień telemetrii (w tym matryca ToF 8x8).}
+\end{figure}
+
+\newpage
+
+\section{Analiza teoretyczna i ograniczenia geometryczne modelu 3D}
+Przed przystąpieniem do empirycznych testów napędu, przeprowadzono analizę teoretyczną opartą na modelu CAD platformy. Miała ona na celu wyłonienie optymalnego rozmiaru śmigła w oparciu o geometrię ramy oraz parametry elektryczne silników i masy całkowitej drona.
+
+\subsection{Ograniczenia wynikające z wymiarów ramy}
+Podstawowym ograniczeniem rozmiaru śmigła jest odległość między osiami wirników (zapobiegająca zderzeniu się łopat) oraz prześwit między końcówką łopaty a centralnym stosem awioniki (tzw. \textit{Prop Clearance}). Z modelu 3D oraz pomiarów rzeczywistych odczytano następujące wartości:
+\begin{itemize}
+    \item Odległość między osiami silników (sąsiadujących): $L_{m} = 150.0\text{ mm} \pm 0.1\text{ mm}$
+    \item Odległość od osi silnika do geometrycznego środka drona: $L_{c} = 106.5\text{ mm} \pm 0.1\text{ mm}$
+    \item Całkowita masa startowa platformy: $m \approx 250\text{ g}$
+\end{itemize}
+
+Maksymalna teoretyczna średnica śmigła $D_{max}$, przy której łopaty nie zderzą się ze sobą, wyraża się prostym przelicznikiem dystansu $L_{m}$ na cale:
+$$D_{max} = \frac{L_{m}}{25.4} = \frac{150.0}{25.4} \approx 5.9\text{ cala}$$
+
+Mimo że rama fizycznie pomieściłaby śmigła rzędu 5 cali, wygenerowałyby one ogromne zawirowania aerodynamiczne uderzające bezpośrednio w centralny korpus (płytki PCB, baterię). Wykorzystanie śmigieł 4-calowych (promień ok. $50.8\text{ mm}$) zostawia bezpieczny i niezwykle komfortowy prześwit wynoszący blisko $55.7\text{ mm}$ od geometrycznego środka drona ($106.5\text{ mm} - 50.8\text{ mm}$). Taka przestrzeń gwarantuje, że powietrze przepływa swobodnie, co drastycznie zmniejsza drgania akustyczne przenoszone na układ IMU MPU6050.
+
+\newpage
+
+\subsection{Analiza prędkości obrotowej i przepływu (Napęd 1404 2750Kv)}
+Dron zasilany jest z pakietu 3S o maksymalnym napięciu $U_{max} = 12.6\text{ V}$. Zastosowane silniki w rozmiarze 1404 charakteryzują się stosunkowo niską (dla tej klasy napędów) stałą prędkością obrotową wynoszącą 2750 Kv. 
+Teoretyczna prędkość obrotowa bez obciążenia ($RPM_{max}$) wynosi:
+$$RPM_{max} = U_{max} \cdot K_{v} = 12.6 \cdot 2750 = 34650\text{ obr/min}$$
+
+Przy wartości 34.6 tysiąca obrotów na minutę i wysokim momencie obrotowym silników 1404, kluczowy staje się wybór odpowiedniej powierzchni omiatanej przez łopaty:
+\begin{itemize}
+    \item Śmigła \textbf{3018-2} (3 cale) mają znacznie mniejszą powierzchnię i niski skok (pitch). Przy $34650\text{ obr/min}$ stawiają silnikowi niewielki opór aerodynamiczny. Powoduje to bezstresową pracę układu elektrycznego i absolutny brak zjawiska \textit{spadku napięcia}, jednak ostateczny ciąg może zapewnić bardzo wąski margines manewrowy dla platformy o masie 250 g.
+    \item Śmigła \textbf{4024-2} (4 cale) znacznie efektywniej wykorzystują wysoki moment obrotowy silników niskoobrotowych (2750 Kv). Większa średnica pozwala przy tej samej prędkości obrotowej wygenerować drastycznie większy przepływ masowy powietrza, dając wysoki TWR i potężny ciąg.
+\end{itemize}
+
+\subsection{Wnioski z analizy analitycznej}
+Z matematycznego i fizycznego modelu ramy wynika, że śmigła 4-calowe (4024-2) stanowią aerodynamiczne optimum. Perfekcyjnie wpisują się w geometrię ramion ($L_{m} = 150.0\text{ mm}$), zachowując ogromny margines na przepływ powietrza z dala od centralnej elektroniki, a ich rozmiar jest idealnie obciążony momentem obrotowym generowanym przez silniki 2750 Kv. Śmigła 3-calowe (3018-2) pozostają bardzo silnym pretendentem. Założenia te poddano następnie rygorystycznej weryfikacji na stanowisku badawczym.
+
+\newpage
+
+\section{Metodologia testów na hamowni}
+\subsection{Stanowisko badawcze}
+Testy przeprowadzono na autorskiej hamowni z tensometrem 5kg i modulem HX711, kontrolowanej przez Arduino Uno. Weryfikacja objęła kompletną platformę (4 silniki pracujące na jednej baterii), co pozwoliło na uchwycenie rzeczywistych spadków napięcia przy ekstremalnych poborach prądu.
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.7\textwidth]{2/hamownia.jpg}
+        \caption{Stanowisko bez obciążenia.}
+    \end{figure}
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.7\textwidth]{2/hamownia_dron.jpg}
+        \caption{Dron na stanowisku testowym.}
+    \end{figure}
+    %\caption{Stanowisko testowe wykorzystane do pomiarów ciągu całościowego.}
+
+\subsection{Dobór śmigieł}
+Przetestowano trzy zestawy śmigieł o różnym skoku i liczbie łopat, aby znaleźć optymalny wariant napędowy.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[a]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{2/4024-2.jpg}
+        \caption{4024-2}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{2/3018-2.jpg}
+        \caption{3018-2}
+    \end{subfigure}
+    \begin{subfigure}[c]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{2/2023-3.jpg}
+        \caption{2023-3}
+    \end{subfigure}
+    \caption{Testowane modele śmigieł.}
+\end{figure}
+
+\section{Analiza wyników i wybór napędu}
+W celu empirycznego wyłonienia optymalnego napędu dla drona rozpoznawczego, przeprowadzono trzykrotne serie testów dla każdej geometrii śmigieł. Rejestrowano ciąg, pobór prądu, spadek napięcia akumulatora oraz sygnał sterujący PWM.
+
+\subsection{Charakterystyki śmigieł 4024-2 (4 cale, dwupłatowe)}
+Śmigła o największej średnicy wygenerowały najwyższy ciąg, drastycznie obciążając przy tym pakiet zasilający w szczytowych momentach.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{2/GPWM_4024-2.png}
+        \caption{Ciąg uśredniony w funkcji PWM.}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{2/EG_4024-2.png}
+        \caption{Efektywność (g/W) vs Ciąg.}
+    \end{subfigure}
+
+    \vspace{0.5cm}
+    \begin{subfigure}[b]{0.95\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{2/VIG_4024-2.png}
+        \caption{Profil w czasie: napięcie, prąd, ciąg (3 cykle testowe).}
+    \end{subfigure}
+    \caption{Szczegółowe wyniki testów hamowni dla śmigieł 4024-2.}
+\end{figure}
+
+\href{https://youtu.be/hV3z3PeSMNU}{Nagranie z testów śmigieł 4024-2.}
+
+\subsection{Charakterystyki śmigieł 3018-2 (3 cale, dwupłatowe)}
+Śmigła 3-calowe wykazały doskonałą kulturę pracy i minimalny \textit{spadek napięcia}, co wiązało się jednak ze spadkiem ciągu o niemal połowę.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{2/GPWM_3018-2.png}
+        \caption{Ciąg uśredniony w funkcji PWM.}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{2/EG_3018-2.png}
+        \caption{Efektywność (g/W) vs Ciąg.}
+    \end{subfigure}
+
+    \vspace{0.5cm}
+    \begin{subfigure}[b]{0.95\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{2/VIG_3018-2.png}
+        \caption{Profil w czasie: napięcie, prąd, ciąg (3 cykle testowe).}
+    \end{subfigure}
+    \caption{Szczegółowe wyniki testów hamowni dla śmigieł 3018-2.}
+\end{figure}
+
+\href{https://youtu.be/dDTwkZNpPpg}{Nagranie z testów śmigieł 3018-2.}
+
+\subsection{Charakterystyki śmigieł 2023-3 (2 cale, trójpłatowe)}
+Najmniejsze śmigła okazały się fizycznie niedostosowane do charakterystyki silników 1404, generując bardzo niski ciąg.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{2/GPWM_2023-3.png}
+        \caption{Ciąg uśredniony w funkcji PWM.}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{2/EG_2023-3.png}
+        \caption{Efektywność (g/W) vs Ciąg.}
+    \end{subfigure}
+
+    \vspace{0.5cm}
+    \begin{subfigure}[b]{0.95\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{2/VIG_2023-3.png}
+        \caption{Profil w czasie: napięcie, prąd, ciąg (3 cykle testowe).}
+    \end{subfigure}
+    \caption{Szczegółowe wyniki testów hamowni dla śmigieł 2023-3.}
+\end{figure}
+
+\href{https://youtu.be/PoZNXYw9tPI}{Nagranie z testów śmigieł 2023-3.}
+
+\subsection{Zbiorcze porównanie i ostateczny wybór zwycięzcy}
+W celu rzetelnej oceny i wyłonienia optymalnego napędu, zestawiono ze sobą kluczowe charakterystyki wszystkich trzech testowanych geometrii.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{2/GPWM.png}
+        \caption{Porównanie wygenerowanego ciągu w funkcji sygnału PWM.}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{2/GA.png}
+        \caption{Zestawienie efektywności prądowej (Ciąg vs Prąd całkowity).}
+    \end{subfigure}
+    \caption{Ostateczne zestawienie porównawcze testowanych napędów.}
+\end{figure}
+
+Wykresy zbiorcze bezsprzecznie obrazują różnice w wydajności:
+\begin{itemize}
+    \item \textbf{2023-3:} Skrajnie niewydajne, dyskwalifikacja ze względu na próg maksymalny $\sim$330g.
+    \item \textbf{3018-2:} Bardzo wysoka kultura pracy i wybitna efektywność prądowa. Niskie zapotrzebowanie na energię (max $\sim$22A) czyni z nich idealny napęd rezerwowy. TWR wynosi 1.7:1.
+    \item \textbf{4024-2 (Zwycięzca):} Osiągają maksymalny całkowity ciąg $\sim$750g. Przy zmierzonej masie startowej drona ok. 250g daje to wskaźnik ciągu do masy (TWR) na bardzo bezpiecznym poziomie 3:1. Taki zapas gwarantuje błyskawiczną reakcję algorytmów PID w niespokojnych warunkach i pewną manewrowość drona w zamkniętych przestrzeniach.
+\end{itemize}
+
+Ostatecznie, jako główny docelowy napęd wytypowano śmigła \textbf{4024-2}. Zidentyfikowane na hamowni asymetrie momentu startowego (\textit{tarcie statyczne}) zostaną skorygowane programowo w Etapie 3 za pomocą kalibracji z użyciem \textit{Min Throttle}.
+\end{document}
