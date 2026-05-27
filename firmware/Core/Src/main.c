@@ -75,6 +75,8 @@ UART_HandleTypeDef huart1;
 UART_HandleTypeDef huart2;
 UART_HandleTypeDef huart6;
 
+static const int IDLE_SPEED = 1050;
+
 /* USER CODE BEGIN PV */
 BMP280_HandleTypedef bmp280;
 float pressure, temperature, humidity;
@@ -341,13 +343,12 @@ int main(void)
     if (sensor_init_status & (1 << 1)) mpu6050_read_data(&mpu6050, &mpu_data);
     if (sensor_init_status & (1 << 2)) qmc5883l_read_data(&qmc5883l, &qmc_data);
     
-    // 2. READ TOF1 (VL6180X)
+    // 2. READ TOF SENSORS
     uint16_t range1 = 0;
     if (sensor_init_status & (1 << 3)) {
         range1 = vl6180x_read_range(&tof1);
     }
 
-    // 3. READ TOF2 (VL53L5CX 8x8)
     if (sensor_init_status & (1 << 4)) {
         uint8_t ready = 0;
         vl53l5cx_check_data_ready(&tof2_config, &ready);
@@ -356,28 +357,49 @@ int main(void)
         }
     }
     
-    // 4. FUSION & ATTITUDE
+    // 3. FUSION & ATTITUDE
     sensor_fusion_update_attitude(&mpu_data, &qmc_data, 0.1f);
     float baro = 44330.0f * (1.0f - powf(pressure / 101325.0f, 0.1903f));
     sensor_fusion_update_altitude(baro, (float)range1, (float)mpu_data.accel_z, 0.1f);
     sensor_fusion_get_attitude(&drone_attitude);
     sensor_fusion_get_altitude(&drone_altitude);
 
-    // 5. MIXING (Motors)
-    uint16_t master = elrs_channels[0];
-    int16_t roll = (int16_t)elrs_channels[1] - 1500;
-    int16_t pitch = (int16_t)elrs_channels[2] - 1500;
-    for(int i=0; i<4; i++) {
-        int32_t out = master;
-        if (i == 0) out += roll + pitch;
-        if (i == 1) out -= roll + pitch;
-        if (i == 2) out -= roll - pitch;
-        if (i == 3) out += roll - pitch;
-        if (elrs_channels[5+i] > 1050) out = elrs_channels[5+i];
-        esc_set_motor(i+1, (uint16_t)out);
+    // 4. MIXING & CONTROL (Standard AETR)
+    uint16_t raw_thr = elrs_channels[2]; // Throttle (CH3)
+    int16_t roll    = (int16_t)elrs_channels[0] - 1500; // Roll (CH1)
+    int16_t pitch   = (int16_t)elrs_channels[1] - 1500; // Pitch (CH2)
+    uint16_t arm_sw = elrs_channels[4]; // SA (CH5)
+    uint16_t bz_sw  = elrs_channels[5]; // SB (CH6)
+    uint16_t cal_sw = elrs_channels[6]; // SC (CH7) - ESC Calibration
+
+    if (cal_sw > 1800) {
+        // ESC CALIBRATION MODE: Raw Throttle to ALL motors
+        for(int i=0; i<4; i++) esc_set_motor(i+1, raw_thr);
+    } else if (arm_sw > 1500) {
+        // ARMED: Idle speed to ensure all motors spin
+        uint16_t throttle = IDLE_SPEED; 
+        if (raw_thr > 1050) {
+            throttle = IDLE_SPEED + (uint16_t)((float)(raw_thr - 1050) * 0.86f);
+        }
+
+        for(int i=0; i<4; i++) {
+            int32_t out = throttle;
+            // X-Quad Mixer (Betaflight style):
+            if (i == 0) out = throttle + roll - pitch; // M1
+            if (i == 1) out = throttle - roll - pitch; // M2
+            if (i == 2) out = throttle + roll + pitch; // M3
+            if (i == 3) out = throttle - roll + pitch; // M4
+            
+            if (out < IDLE_SPEED) out = IDLE_SPEED;
+            if (out > 2000) out = 2000;
+            esc_set_motor(i+1, (uint16_t)out);
+        }
+    } else {
+        esc_stop_all(); // Disarmed: All motors 1000us
     }
 
-    if (elrs_channels[4] > 1500) HAL_GPIO_WritePin(GPIOA, EN_BUZZER_Pin, GPIO_PIN_SET);
+    // Buzzer on SB (CH6)
+    if (bz_sw > 1500) HAL_GPIO_WritePin(GPIOA, EN_BUZZER_Pin, GPIO_PIN_SET);
     else HAL_GPIO_WritePin(GPIOA, EN_BUZZER_Pin, GPIO_PIN_RESET);
 
     // 6. TELEMETRY & FIXES
