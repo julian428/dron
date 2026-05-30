@@ -27,6 +27,14 @@
 
 /* Private typedef -----------------------------------------------------------*/
 /* USER CODE BEGIN PTD */
+typedef struct {
+    float Kp, Ki, Kd;
+    float setpoint;
+    float integral;
+    float last_error;
+    float output;
+} PID_TypeDef;
+
 #pragma pack(push, 1)
 typedef struct {
     uint16_t header;
@@ -75,9 +83,9 @@ UART_HandleTypeDef huart1;
 UART_HandleTypeDef huart2;
 UART_HandleTypeDef huart6;
 
-static const int IDLE_SPEED = 1050;
 
 /* USER CODE BEGIN PV */
+static const int IDLE_SPEED = 1050;
 BMP280_HandleTypedef bmp280;
 float pressure, temperature, humidity;
 mpu6050_t mpu6050;
@@ -123,6 +131,88 @@ void quick_beep(uint8_t count);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+PID_TypeDef pid_roll, pid_pitch, pid_yaw;
+
+// Computed CRSF CRC8 (DVB-S2) - no table needed
+uint8_t crsf_crc8(uint8_t *ptr, uint8_t len) {
+    uint8_t crc = 0;
+    for (uint8_t i = 0; i < len; i++) {
+        crc ^= ptr[i];
+        for (uint8_t j = 0; j < 8; j++) {
+            if (crc & 0x80) crc = (crc << 1) ^ 0xD5;
+            else crc <<= 1;
+        }
+    }
+    return crc;
+}
+
+void crsf_send_telemetry(void) {
+    static uint8_t frame[24];
+    gps_t *gps = gps_get_data();
+    
+    // Visual Debug: Toggle LED on every telemetry send
+    HAL_GPIO_TogglePin(GPIOC, STAT_LED_Pin);
+
+    // 1. BATTERY FRAME (Type 0x08)
+    frame[0] = 0xC8; // Sync (FC)
+    frame[1] = 0x0A; // Length (Type + 8 bytes payload + CRC)
+    frame[2] = 0x08; // Type: Battery
+    
+    uint16_t v = (uint16_t)(tele_packet.vbat * 10.0f);
+    uint16_t a = (uint16_t)(tele_packet.current * 10.0f);
+    
+    frame[3] = (uint8_t)(v >> 8); frame[4] = (uint8_t)(v & 0xFF);
+    frame[5] = (uint8_t)(a >> 8); frame[6] = (uint8_t)(a & 0xFF);
+    frame[7] = 0; frame[8] = 0; frame[9] = 0; // Fuel
+    frame[10] = 100; // Fuel %
+    frame[11] = crsf_crc8(&frame[2], 9);
+    HAL_UART_Transmit(&huart6, frame, 12, 10);
+
+    // 2. GPS FRAME (Type 0x02)
+    frame[0] = 0xC8;
+    frame[1] = 0x11; // Length
+    frame[2] = 0x02; // Type: GPS
+    int32_t lat = (int32_t)(gps->latitude * 1e7);
+    int32_t lon = (int32_t)(gps->longitude * 1e7);
+    frame[3] = (uint8_t)(lat >> 24); frame[4] = (uint8_t)(lat >> 16);
+    frame[5] = (uint8_t)(lat >> 8);  frame[6] = (uint8_t)(lat & 0xFF);
+    frame[7] = (uint8_t)(lon >> 24); frame[8] = (uint8_t)(lon >> 16);
+    frame[9] = (uint8_t)(lon >> 8);  frame[10] = (uint8_t)(lon & 0xFF);
+    frame[11] = 0; frame[12] = 0; // Spd
+    frame[13] = 0; frame[14] = 0; // Hdg
+    uint16_t alt = (uint16_t)(gps->altitude + 1000.0f);
+    frame[15] = (uint8_t)(alt >> 8); frame[16] = (uint8_t)(alt & 0xFF);
+    frame[17] = (uint8_t)gps->satellites;
+    frame[18] = crsf_crc8(&frame[2], 16);
+    HAL_UART_Transmit(&huart6, frame, 19, 10);
+}
+
+float PID_Compute(PID_TypeDef *pid, float setpoint, float measured, float dt) {
+    float error = setpoint - measured;
+    
+    // Proportional
+    float p_out = pid->Kp * error;
+    
+    // Integral (with anti-windup)
+    pid->integral += error * dt;
+    if (pid->integral > 400) pid->integral = 400;
+    if (pid->integral < -400) pid->integral = -400;
+    float i_out = pid->Ki * pid->integral;
+    
+    // Derivative
+    float derivative = (error - pid->last_error) / dt;
+    float d_out = pid->Kd * derivative;
+    pid->last_error = error;
+    
+    float output = p_out + i_out + d_out;
+    
+    // Constraint
+    if (output > 400) output = 400;
+    if (output < -400) output = -400;
+    
+    return output;
+}
+
 void quick_beep(uint8_t count) {
     for(uint8_t i=0; i<count; i++) {
         HAL_GPIO_WritePin(GPIOA, EN_BUZZER_Pin, GPIO_PIN_SET);
@@ -329,101 +419,128 @@ int main(void)
   HAL_UART_Receive_IT(&huart6, &elrs_raw_byte, 1);
   HAL_UART_Receive_IT(&huart1, &gps_rx_byte, 1);
 
+  // Initialize PID Controllers with SAFER values (V3.40)
+  pid_roll.Kp = 0.8f; pid_roll.Ki = 0.01f; pid_roll.Kd = 0.02f;
+  pid_roll.integral = 0; pid_roll.last_error = 0;
+
+  pid_pitch.Kp = 0.8f; pid_pitch.Ki = 0.01f; pid_pitch.Kd = 0.02f;
+  pid_pitch.integral = 0; pid_pitch.last_error = 0;
+
+  pid_yaw.Kp = 1.5f; pid_yaw.Ki = 0.01f; pid_yaw.Kd = 0.0f;
+  pid_yaw.integral = 0; pid_yaw.last_error = 0;
+
   quick_beep(2); // READY
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
+  static uint8_t scan_idx = 1;
+  uint32_t last_loop_tick = 0;
+
   while (1)
   {
-    uint32_t start = HAL_GetTick();
+    // High-speed 500Hz loop timing (2ms)
+    uint32_t current_tick = HAL_GetTick();
+    if (current_tick - last_loop_tick < 2) continue; 
+    last_loop_tick = current_tick;
     
-    // 1. READ BASIC SENSORS
+    float dt = 0.002f; // 500Hz
+
+    // 1. READ SENSORS
     if (sensor_init_status & (1 << 0)) bmp280_read_float(&bmp280, &temperature, &pressure, &humidity);
     if (sensor_init_status & (1 << 1)) mpu6050_read_data(&mpu6050, &mpu_data);
     if (sensor_init_status & (1 << 2)) qmc5883l_read_data(&qmc5883l, &qmc_data);
     
-    // 2. READ TOF SENSORS
     uint16_t range1 = 0;
-    if (sensor_init_status & (1 << 3)) {
-        range1 = vl6180x_read_range(&tof1);
-    }
-
+    if (sensor_init_status & (1 << 3)) range1 = vl6180x_read_range(&tof1);
+    
+    /* TOF 8x8 Disabled for now
     if (sensor_init_status & (1 << 4)) {
         uint8_t ready = 0;
         vl53l5cx_check_data_ready(&tof2_config, &ready);
-        if (ready) {
-            vl53l5cx_get_ranging_data(&tof2_config, &tof2_results);
-        }
+        if (ready) vl53l5cx_get_ranging_data(&tof2_config, &tof2_results);
     }
+    */
     
-    // 3. FUSION & ATTITUDE
-    sensor_fusion_update_attitude(&mpu_data, &qmc_data, 0.1f);
+    // 2. FUSION
+    sensor_fusion_update_attitude(&mpu_data, &qmc_data, dt);
     float baro = 44330.0f * (1.0f - powf(pressure / 101325.0f, 0.1903f));
-    sensor_fusion_update_altitude(baro, (float)range1, (float)mpu_data.accel_z, 0.1f);
+    sensor_fusion_update_altitude(baro, (float)range1, (float)mpu_data.accel_z, dt);
     sensor_fusion_get_attitude(&drone_attitude);
     sensor_fusion_get_altitude(&drone_altitude);
 
-    // 4. MIXING & CONTROL (Standard AETR Mapping)
-    uint16_t raw_thr  = elrs_channels[2]; // Throttle (CH3)
-    int16_t roll      = (int16_t)elrs_channels[0] - 1500; // Roll (CH1)
-    int16_t pitch     = (int16_t)elrs_channels[1] - 1500; // Pitch (CH2)
-    uint16_t arm_sw   = elrs_channels[4]; // SA (CH5) - Arming
-    uint16_t mode_sw  = elrs_channels[5]; // SB (CH6) - 3 Pos Mode
-    uint16_t emerg_sw = elrs_channels[7]; // SD (CH8) - Emergency
-    uint16_t bz_sw    = elrs_channels[8]; // SE (CH9) - Buzzer
+    // 3. RC INPUTS
+    uint16_t raw_thr   = elrs_channels[2]; 
+    float target_roll  = ((float)elrs_channels[0] - 1500.0f) / 16.0f; 
+    float target_pitch = ((float)elrs_channels[1] - 1500.0f) / 16.0f;
+    float target_yaw   = ((float)elrs_channels[3] - 1500.0f) / 10.0f;
+    
+    uint16_t arm_sw   = elrs_channels[4]; 
+    uint16_t mode_sw  = elrs_channels[5]; 
+    uint16_t bz_sw    = elrs_channels[8]; // SE (CH9)
 
-    // Mode Selection on SB
-    if (mode_sw > 1800) {
-        // MODE 3: ESC CALIBRATION (Moved from SC to SB-UP)
-        for(int i=0; i<4; i++) esc_set_motor(i+1, raw_thr);
-    } 
-    else if (mode_sw > 1300) {
-        // MODE 2: AUTONOMOUS (Placeholder)
-        esc_stop_all(); 
+    // 4. FLIGHT LOGIC
+    if (arm_sw > 1500) {
+        if (mode_sw > 1800) {
+            // Calibration Mode
+            for(int i=0; i<4; i++) esc_set_motor(i+1, raw_thr);
+        } 
+        else {
+            // STABILIZED FLIGHT
+            uint16_t throttle = (raw_thr > IDLE_SPEED) ? raw_thr : IDLE_SPEED;
+            
+            if (raw_thr > (IDLE_SPEED + 10)) { 
+                // Add Altitude Hold contribution if active
+                if (mode_sw > 1300 && mode_sw <= 1800) {
+                    float alt_error = 1.0f - drone_altitude.altitude; 
+                    throttle += (uint16_t)(alt_error * 60.0f);
+                }
+
+                float roll_corr  = PID_Compute(&pid_roll,  target_roll,  drone_attitude.roll,  dt);
+                float pitch_corr = PID_Compute(&pid_pitch, target_pitch, drone_attitude.pitch, dt);
+                float yaw_corr   = PID_Compute(&pid_yaw,   target_yaw,   mpu_data.gyro_z / 131.0f, dt);
+
+                for(int i=0; i<4; i++) {
+                    float out = (float)throttle;
+                    if (i == 0) out = out - roll_corr + pitch_corr + yaw_corr;
+                    if (i == 1) out = out + roll_corr + pitch_corr - yaw_corr;
+                    if (i == 2) out = out - roll_corr - pitch_corr - yaw_corr;
+                    if (i == 3) out = out + roll_corr - pitch_corr + yaw_corr;
+                    
+                    if (out < IDLE_SPEED) out = IDLE_SPEED;
+                    if (out > 2000) out = 2000;
+                    esc_set_motor(i+1, (uint16_t)out);
+                }
+            } else {
+                // FIXED IDLE: Absolute smooth rotation on ground
+                for(int i=0; i<4; i++) esc_set_motor(i+1, IDLE_SPEED);
+                pid_roll.integral = 0; pid_pitch.integral = 0; pid_yaw.integral = 0;
+                pid_roll.last_error = 0; pid_pitch.last_error = 0;
+            }
+        }
     } 
     else {
-        // MODE 1: MANUAL (Standard flight)
-        if (arm_sw > 1500) {
-            uint16_t throttle = IDLE_SPEED; 
-            if (raw_thr > 1050) {
-                throttle = IDLE_SPEED + (uint16_t)((float)(raw_thr - 1050) * 0.86f);
-            }
-            for(int i=0; i<4; i++) {
-                int32_t out = throttle;
-                if (i == 0) out = throttle + roll - pitch; // M1
-                if (i == 1) out = throttle - roll - pitch; // M2
-                if (i == 2) out = throttle + roll + pitch; // M3
-                if (i == 3) out = throttle - roll + pitch; // M4
-                
-                if (out < IDLE_SPEED) out = IDLE_SPEED;
-                if (out > 2000) out = 2000;
-                esc_set_motor(i+1, (uint16_t)out);
-            }
-        } else {
-            esc_stop_all();
-        }
+        esc_stop_all();
+        pid_roll.integral = 0; pid_pitch.integral = 0; pid_yaw.integral = 0;
     }
 
-    // Emergency Switch SD (CH8) - Future use
-    if (emerg_sw > 1500) {
-        // Placeholder for emergency landing logic
-    }
-
-    // Buzzer on SE (CH9)
+    // 5. BUZZER (SE / CH9)
     if (bz_sw > 1500) HAL_GPIO_WritePin(GPIOA, EN_BUZZER_Pin, GPIO_PIN_SET);
     else HAL_GPIO_WritePin(GPIOA, EN_BUZZER_Pin, GPIO_PIN_RESET);
 
-    // 6. TELEMETRY & FIXES
-    // Fix current offset (~2.0A)
-    float raw_curr = ((float)ADC_Read_Chan(ADC_CHANNEL_9) / 4095.0f) * 3.3f / 0.01f;
-    tele_packet.current = (raw_curr > 2.1f) ? (raw_curr - 2.0f) : 0.05f;
-
+    // 6. TELEMETRY & SCAN
     send_telemetry();
-    if (HAL_GetTick() % 4000 < 50) I2C_Scan();
+    
+    if (HAL_I2C_IsDeviceReady(&hi2c1, (uint16_t)(scan_idx << 1), 1, 1) == HAL_OK) {
+        // Background probe
+    }
+    if (++scan_idx > 127) scan_idx = 1;
 
-    uint32_t wait = 100 - (HAL_GetTick() - start);
-    if (wait > 0 && wait <= 100) HAL_Delay(wait);
+    static uint32_t last_crsf = 0;
+    if (current_tick - last_crsf > 100) {
+        crsf_send_telemetry();
+        last_crsf = current_tick;
+    }
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */

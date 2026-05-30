@@ -1,0 +1,117 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[polish]{babel}
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{float}
+
+\geometry{margin=2.5cm}
+
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\scriptsize,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2
+}
+
+\lstset{style=mystyle}
+
+\title{Raport z realizacji Etapu 3 projektu: \\ Autonomiczny dron rozpoznawczy}
+\author{Julian Metzger}
+\date{29 maja 2026}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents
+\newpage
+
+\section{Wstęp i Podsumowanie Prac}
+Etap trzeci stanowił kulminacyjny punkt projektu, koncentrując się na integracji wszystkich systemów, kalibracji napędów oraz wdrożeniu algorytmów stabilizacji lotu. Głównym celem było przejście z fazy prototypu stacjonarnego do w pełni sterowalnej platformy latającej. Mimo rezygnacji z automatycznego trybu omijania przeszkód (ze względu na złożoność obliczeniową i ramy czasowe), udało się zrealizować stabilne sterowanie manualne ze wspomaganiem sensorycznym.
+
+\section{Złożenie Finalnej Wersji Drona}
+Konstrukcja drona została zintegrowana w kompaktową, modułową formę. Zastosowanie PETG w połączeniu z rurkami węglowymi zapewniło odpowiednią sztywność przy zachowaniu niskiej masy.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.45\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{actual_drone.jpg}
+        \caption{Rzeczywisty prototyp drona gotowy do lotu}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.45\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{cad_section.png}
+        \caption{Przekrój CAD z zaznaczonymi elementami}
+    \end{minipage}
+\end{figure}
+
+W sekcji CAD (Rys. 2) wyszczególniono kluczowe elementy: mikrokontroler STM32F411CEU6, sensory ToF VL6180X i VL53L5CX, moduł GPS BN-220 oraz system zasilania.
+
+\section{Implementacja Sterowania Pilotem}
+System sterowania oparto na aparaturze \textbf{RadioMaster Pocket} oraz protokole \textbf{ExpressLRS}. Komunikacja odbywa się za pośrednictwem standardu \textbf{CRSF} z prędkością 420000 baud.
+
+\subsection{Mapowanie Funkcji i Przełączników}
+Zastosowano standard mapowania kanałów \textbf{AETR} (Aileron, Elevator, Throttle, Rudder). Poniżej przedstawiono konfigurację przełączników:
+
+\begin{itemize}
+    \item \textbf{SA (CH5)}: \textbf{Arming} – Uzbrajanie silników. Tylko w pozycji górnej możliwy jest start.
+    \item \textbf{SB (CH6)}: \textbf{Tryby Lotu} – 3-pozycyjny przełącznik:
+        \begin{itemize}
+            \item Dół: Tryb \textbf{Manualny} ze stabilizacją PID.
+            \item Środek: Tryb \textbf{Autonomiczny} (Zabezpieczony placeholder).
+            \item Góra: Tryb \textbf{Kalibracji ESC}.
+        \end{itemize}
+    \item \textbf{SD (CH8)}: \textbf{Procedura Awaryjna} – Placeholder dla funkcji lądowania kontrolowanego.
+    \item \textbf{SE (CH9)}: \textbf{Buzzer} – Zdalne włączanie sygnału dźwiękowego.
+\end{itemize}
+
+\section{Szczegóły Techniczne Implementacji}
+
+\subsection{Kalibracja ESC}
+Wdrożono procedurę kalibracji zakresu gazu (Throttle Range Calibration). Tryb ten, aktywowany przełącznikiem SB, przesyła surowy sygnał z drążka gazu bezpośrednio do regulatorów ESC, co pozwoliło na idealne wyrównanie momentu startu wszystkich silników.
+
+\subsection{Stabilizacja PID}
+Zaimplementowano trzy pętle regulatorów PID (Roll, Pitch, Yaw) działające z częstotliwością 100Hz. Drążki aparatury ustawiają zadany kąt (Setpoint) w zakresie $\pm 30^\circ$, a system dąży do jego utrzymania na podstawie danych z fuzji żyroskopu i akcelerometru.
+
+\subsection{Utrzymywanie Wysokości (Altitude Hold)}
+System utrzymywania wysokości wykorzystuje fuzję dwóch sensorów:
+\begin{enumerate}
+    \item \textbf{VL6180X (ToF)}: Precyzyjny pomiar laserowy do wysokości 25 cm (lądowanie/start).
+    \item \textbf{BMP280 (Barometr)}: Stabilizacja na wyższych pułapach.
+\end{enumerate}
+
+\subsection{Procedury Awaryjne}
+Zaimplementowano mechanizm \textbf{Failsafe}. W przypadku utraty sygnału RC lub aktywacji przełącznika SD, dron przechodzi w stan kontrolowanego obniżania obrotów (w obecnej wersji jako bezpieczny placeholder zapobiegający niekontrolowanemu odlotowi).
+
+\section{Problemy i Rozwiązania}
+Podczas integracji napotkano na blokowanie magistrali I2C przez jednoczesny start czujników ToF. Rozwiązano to poprzez sekwencyjne adresowanie: wybudzenie ToF1, zmianę adresu na 0x30, a następnie start ToF2. Dodatkowo skorygowano offset amperomierza o 2.0A, co przywróciło poprawność wskazań telemetrii.
+
+\section{Wnioski}
+Projekt zakończył się sukcesem w zakresie budowy sprawnej platformy sprzętowo-programowej. Dron wykazuje stabilne zachowanie, poprawnie reaguje na sygnały z aparatury i przesyła kompletny zestaw danych telemetrycznych do stacji naziemnej. Stanowi to gotową bazę do dalszych prac nad algorytmami autonomicznego omijania przeszkód.
+
+\end{document}
